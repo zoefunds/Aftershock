@@ -11,7 +11,7 @@ import {
   ScanLine,
 } from "lucide-react";
 import { ProtocolTable } from "@/components/markets";
-import { ecosystemSummary } from "@/server/ecosystem";
+import { ecosystemSummary, venues } from "@/server/ecosystem";
 import { overview } from "@/server/read";
 import {
   Attribution,
@@ -28,10 +28,17 @@ export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ period?: string; dex?: string }>;
 }) {
-  const period = (await searchParams).period === "7d" ? "7d" : "24h";
-  const [d, eco] = await Promise.all([overview(period), ecosystemSummary()]);
+  const q = await searchParams,
+    dex = (q.dex || "").slice(0, 100),
+    period = q.period === "7d" ? "7d" : "24h",
+    dexQuery = dex ? "&dex=" + encodeURIComponent(dex) : "";
+  const [d, eco, dexes] = await Promise.all([
+    overview(period, dex),
+    ecosystemSummary(dex),
+    venues(),
+  ]);
   const r = d.featured;
   return (
     <>
@@ -44,7 +51,7 @@ export default async function Home({
               <Link
                 key={p}
                 className={p === period ? "selected" : ""}
-                href={"/?period=" + p}
+                href={"/?period=" + p + dexQuery}
               >
                 {p === "24h" ? "24 hours" : "7 days"}
               </Link>
@@ -55,6 +62,24 @@ export default async function Home({
         The investigative intelligence layer for Solana. Explore monitored
         markets and trace liquidity shocks to their source.
       </Header>
+      <form className="scope-select">
+        <label>
+          Protocol
+          <select name="dex" defaultValue={dex}>
+            <option value="">All Solana protocols</option>
+            {dexes.map((d) => (
+              <option value={d.id} key={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <input type="hidden" name="period" value={period} />
+        <button className="button">Apply scope</button>
+        <Link className="heading-link" href={"/markets?active=yes" + dexQuery}>
+          Token and valuation filters ↗
+        </Link>
+      </form>
       <div className="fresh-line">
         <span className="status-mark" />
         {d.health.freshness}
@@ -67,17 +92,17 @@ export default async function Home({
       <div className="stats">
         <Stat
           label="Monitored pools"
-          value={String(d.health.monitored)}
-          hint={"of " + d.health.discovered + " discovered pools"}
+          value={String(eco.pools)}
+          hint={"of " + eco.discovered + " discovered pools"}
           icon={<Layers3 />}
-          href="/search?type=pools"
+          href={"/markets?active=yes" + dexQuery}
         />
         <Stat
           label="Qualifying events"
           value={d.health.asOf ? String(d.kpis.events) : "—"}
           hint={"Observed in the last " + period}
           icon={<Activity />}
-          href={"/investigations?period=" + period}
+          href={"/investigations?period=" + period + dexQuery}
         />
         <Stat
           label="Gross withdrawals"
@@ -85,7 +110,7 @@ export default async function Home({
           hint="Qualifying removals · USD"
           tone="negative"
           icon={<MoveDownRight />}
-          href={"/investigations?sort=magnitude&period=" + period}
+          href={"/investigations?sort=magnitude&period=" + period + dexQuery}
         />
         <Stat
           label="Published reports"
@@ -101,14 +126,14 @@ export default async function Home({
         <Link href="/markets">
           {money(eco.reserve, true)} observed reserves
         </Link>
-        <Link href="/markets?anomaly=yes">Price anomalies ↗</Link>
+        <Link href={"/markets?anomaly=yes" + dexQuery}>Price anomalies ↗</Link>
       </div>
       <div className="overview-grid">
         <Panel
           kicker="Liquidity monitor"
           title="Observed liquidity flow"
           action={
-            <Link className="chip" href="/flows">
+            <Link className="chip" href={"/flows?period=" + period + dexQuery}>
               Direct events ↗
             </Link>
           }
@@ -182,7 +207,7 @@ export default async function Home({
         action={
           <Link
             className="text-action"
-            href={"/investigations?period=" + period}
+            href={"/investigations?period=" + period + dexQuery}
           >
             View all <ArrowRight size={15} />
           </Link>

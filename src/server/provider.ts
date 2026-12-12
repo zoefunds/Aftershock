@@ -1,5 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { gzipSync } from "node:zlib";
+import {
+  instructionSchema,
+  balanceSchema,
+  decodeLiquidityInstructions,
+} from "../domain/decoder";
 import { z } from "zod";
 import { setTimeout as delay } from "node:timers/promises";
 import {
@@ -315,6 +320,24 @@ export const cg = {
         }),
       }),
     ),
+  hourly: (p: string, mint: string, before: number) =>
+    get(
+      poolPath(p) + "/ohlcv/hour",
+      template + "/ohlcv/hour",
+      {
+        aggregate: 1,
+        currency: "usd",
+        token: address.parse(mint),
+        before_timestamp: before,
+        limit: 169,
+        include_empty_intervals: "false",
+      },
+      z.object({
+        data: z.object({
+          attributes: z.object({ ohlcv_list: z.array(candle) }),
+        }),
+      }),
+    ),
   benchmark: (from: number, to: number) =>
     get(
       "/coins/solana/market_chart/range",
@@ -330,12 +353,14 @@ const txSchema = z.object({
     signatures: z.array(signature),
     message: z.object({
       accountKeys: z.array(z.union([address, z.object({ pubkey: address })])),
-      instructions: z.array(z.object({ programId: address.optional() })),
+      instructions: z.array(instructionSchema),
     }),
   }),
   meta: z
     .object({
       err: z.unknown(),
+      preTokenBalances: z.array(balanceSchema).nullish(),
+      postTokenBalances: z.array(balanceSchema).nullish(),
       loadedAddresses: z
         .object({ readonly: z.array(address), writable: z.array(address) })
         .nullish(),
@@ -375,6 +400,16 @@ export function classifyTx(raw: unknown, sig: string, pool: string) {
       status === "found_success" && accounts.includes(pool)
         ? "matched"
         : "not_established",
+    decoded:
+      status === "found_success" && tx
+        ? decodeLiquidityInstructions(
+            tx.transaction.message.instructions,
+            accounts,
+            pool,
+            tx.meta?.preTokenBalances ?? [],
+            tx.meta?.postTokenBalances ?? [],
+          )
+        : [],
     semantic: "not_checked",
   };
 }
@@ -421,7 +456,7 @@ export async function rpcEvidence(sig: string, pool: string) {
     );
   }
   await rows(
-    "insert into rpc_transactions(signature,status,slot,block_time,accounts,programs) values($1,$2,$3,$4,$5,$6) on conflict(signature) do update set retrieved_at=now(),status=excluded.status,slot=excluded.slot,block_time=excluded.block_time,accounts=excluded.accounts,programs=excluded.programs",
+    "insert into rpc_transactions(signature,status,slot,block_time,accounts,programs) values($1,$2,$3,$4,$5,$6) on conflict(signature) do update set retrieved_at=now(),status=excluded.status,slot=excluded.slot,block_time=excluded.block_time,accounts=excluded.accounts,programs=excluded.programs where excluded.status='found_success' or rpc_transactions.status<>'found_success'",
     [
       sig,
       result.status,
@@ -431,5 +466,20 @@ export async function rpcEvidence(sig: string, pool: string) {
       result.programs,
     ],
   );
+  for (const instruction of result.decoded)
+    await rows(
+      "insert into decoded_liquidity(signature,pool,ordinal,program,instruction,kind,version,vaults,direction_matched) select $1,$2,$3,$4,$5,$6,$7,$8,$9 where exists(select 1 from pools where address=$2) on conflict do nothing",
+      [
+        sig,
+        pool,
+        instruction.ordinal,
+        instruction.program,
+        instruction.instruction,
+        instruction.kind,
+        instruction.version,
+        JSON.stringify(instruction.vaults),
+        instruction.directionMatched,
+      ],
+    );
   return result;
 }

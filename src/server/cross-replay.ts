@@ -44,13 +44,13 @@ export async function crossReplay(
     dex: string;
     active: boolean;
   }>(
-    `select p.address,p.name,p.dex,p.active from pools p where p.address=$1 or ((p.mint=$2 or p.quote=$2) and (p.created_at is null or p.created_at<=$3) and (p.active or exists(select 1 from candles c where c.pool=p.address and c.mint=$2 and c.start_at between $4 and $3))) order by (p.address=$1) desc,p.active desc,p.dex,p.address limit 70`,
+    `select p.address,p.name,p.dex,p.active from pools p where p.address=$1 or ((p.mint=$2 or p.quote=$2) and (p.created_at is null or p.created_at<=$3) and (p.active or exists(select 1 from candles c where c.pool=p.address and c.seconds=300 and c.mint=$2 and c.start_at between $4 and $3))) order by (p.address=$1) desc,p.active desc,p.dex,p.address limit 70`,
     [pool, mint, hi, lo],
   );
   const addresses = pools.map((p) => p.address);
   const [bars, reserves, markers, sol] = await Promise.all([
     rows<{ pool: string; t: number; value: string }>(
-      `select pool,extract(epoch from start_at)::int+seconds t,c value from candles where pool=any($1) and mint=$2 and start_at>=$3 and start_at+seconds*interval '1 second'<=$4 order by start_at,pool`,
+      `select pool,extract(epoch from start_at)::int+seconds t,c value from candles where pool=any($1) and mint=$2 and seconds=300 and start_at>=$3 and start_at+seconds*interval '1 second'<=$4 order by start_at,pool`,
       [addresses, mint, lo, hi],
     ),
     rows<{ pool: string; t: number; value: string }>(

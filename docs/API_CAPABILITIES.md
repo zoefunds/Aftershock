@@ -6,7 +6,7 @@ On 12 December 2026 a private authenticated probe against CoinGecko Pro returned
 - A restricted one-hour range trade query returned two records at the requested page size. The response contained the anomaly flag, token direction, amounts, actor, volume and signature.
 - Selected-mint five-minute OHLCV returned five buckets. SOL/USD range returned eleven observations in the requested hour. Granularity is validated per aligned horizon.
 - Mainnet RPC getHealth returned ok. A health response alone cannot establish transaction existence.
-- Meteora, holders, streaming and webhooks are disabled. The issuer excludes webhook access.
+- At the original PumpSwap-only probe, Meteora and holders had not been enabled. The multi-DEX checks below supersede those two findings. Streaming remains disabled. The issuer excludes webhook access.
 
 ## Multi-DEX verification · 12 December 2026
 
@@ -15,3 +15,11 @@ The authenticated directory supplied 40 provider identifiers and a null next-pag
 Market snapshots use provider base/quote relationships, both valuation fields, reserve USD, trailing volume, price change and buy/sell counts. Token context uses the token-pools and token-info endpoints. The archive retains compressed private market responses for 24 hours with scheduled expiry. Provider key responses are excluded. Discovery follows the directory pagination links, then interleaves volume-ranked pool samples per protocol. Unsupported direct-event endpoints are excluded from the polling schedule. Both documented integrations returned direct event records with finalized mainnet transaction success and matching pool accounts. Instruction-level event semantics remain a separate evidence level.
 
 [CoinGecko endpoint catalog](https://docs.coingecko.com/reference/endpoint-overview) · [Direct liquidity events](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) · [Solana account retrieval](https://solana.com/developers/docs/rpc/http/getmultipleaccounts) · [Raydium deployments](https://docs.raydium.io/reference/program-addresses) · [Orca program](https://github.com/orca-so/whirlpools) · [Meteora DAMM v1](https://github.com/MeteoraAg/dynamic-amm-sdk) · [DAMM v2](https://github.com/MeteoraAg/damm-v2) · [DLMM](https://github.com/MeteoraAg/dlmm-sdk).
+
+## Pool-level evidence
+
+Hourly OHLCV is requested for the base mint with empty intervals disabled. A closed candle retains its provider source. The latest seven days appear on the pool record. Event study returns continue to use five-minute bars. Actual captured quotes can still be inspected when CoinGecko supplies no candles. Collection leases, per-pool retry windows, a shared request budget and scheduled jobs bound retrieval.
+
+The pool capabilities API returns label/value pairs and a detailed explanation per row. A queue state requires a matching job. The panel checks holder observations by mint and reserve history against distinct non-null pool snapshots. Transaction association requires a successful finalized transaction containing the account. Migration candidates require two matching event legs. An RPC association alone cannot establish a migration.
+
+The decoder recognizes selected outer instructions and compares their vaults against recorded pre/post raw balances. Live checks matched PumpSwap `withdraw` and Meteora DAMM v2 `remove_all_liquidity` with matching vault directions. Other decoder branches have contract tests, with live coverage dependent on observed instructions. [PumpSwap IDL](https://github.com/pump-fun/pump-public-docs/blob/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl/pump_amm.json) · [Meteora IDL](https://github.com/MeteoraAg/damm-v2-sdk/blob/10e8ca3171e467265438bad0de234f5e487c962d/src/idl/cp_amm.json) · [Raydium IDLs](https://github.com/raydium-io/raydium-idl/tree/e7e0c96fe77bcf6a020b84a44c47a722aac8e359) · [Orca instruction definitions](https://github.com/orca-so/whirlpools/tree/044d08286c12eff1948b78f8cb692bb9e05ebdcd/ts-sdk/client/src/generated/instructions).

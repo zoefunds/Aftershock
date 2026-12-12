@@ -9,7 +9,7 @@ export const venues = () =>
   );
 export function ecosystemSummary(dex = "") {
   return first(
-    `select count(*)::int pools,count(distinct dex)::int protocols,(select count(distinct mint)::int from (select mint from market_latest where active and ($1='' or dex=$1) union select quote from market_latest where active and ($1='' or dex=$1)) t) tokens,sum(reserve) reserve,sum(volume) volume,count(reserve)::int priced,max(captured_at) as_of from market_latest where active and ($1='' or dex=$1)`,
+    `select count(*)::int pools,(select count(*)::int from pools where ($1='' or dex=$1)) discovered,count(distinct dex)::int protocols,(select count(distinct mint)::int from (select mint from market_latest where active and ($1='' or dex=$1) union select quote from market_latest where active and ($1='' or dex=$1)) t) tokens,sum(reserve) reserve,sum(volume) volume,count(reserve)::int priced,max(captured_at) as_of from market_latest where active and ($1='' or dex=$1)`,
     [dex],
   );
 }
@@ -60,10 +60,10 @@ export async function tokenMarkets(mint: string) {
   ]);
   return { token, pools, history, events, holder };
 }
-export function flowLedger(dex = "", hours = 24) {
+export function flowLedger(dex = "", hours = 24, kind = "") {
   return rows(
-    `select p.dex,p.name,p.mint,e.pool,e.provider_id,e.t,e.kind,e.usd,e.signature,e.actor,r.status from liquidity_events e join pools p on p.address=e.pool left join rpc_transactions r on r.signature=e.signature where e.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1) order by e.t desc,e.provider_id limit 75`,
-    [dex, hours],
+    `select p.dex,p.name,p.mint,e.pool,e.provider_id,e.t,e.kind,e.usd,e.signature,e.actor,r.status from liquidity_events e join pools p on p.address=e.pool left join rpc_transactions r on r.signature=e.signature where e.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1) and ($3='' or e.kind=$3) order by e.t desc,e.provider_id limit 75`,
+    [dex, hours, kind],
   );
 }
 export function historicalReserves(dex = "") {
@@ -75,59 +75,137 @@ export function historicalReserves(dex = "") {
 }
 export async function poolCapabilities(pool: string) {
   const r = await first(
-    `select m.*,d.name venue,d.discovery_state,d.direct_events,r.program,r.slot,
-    exists(select 1 from candles where pool=m.address) bars,
-    (select status from coverage_windows where scope=m.address and kind='trades' order by hi desc limit 1) trades,
-    (select status from coverage_windows where scope=m.address and kind='liquidity' order by hi desc limit 1) liquidity,
-    exists(select 1 from liquidity_events l join rpc_transactions x on x.signature=l.signature where l.pool=m.address and x.status='found_success' and m.address=any(x.accounts)) rpc,
-    exists(select 1 from holder_observations where mint=m.mint and holders is not null) holders,
-    exists(select 1 from pool_snapshots s where s.pool=m.address and s.captured_at<m.captured_at) history,
-    exists(select 1 from investigations i join investigation_metrics im on im.investigation=i.id where i.pool=m.address and im.metrics->'peer'->>'value' is not null) study
-    from market_latest m left join protocols d on d.id=m.dex left join pool_programs r on r.pool=m.address where m.address=$1`,
+    `select m.*,d.name venue,d.direct_events,r.program,r.slot,h.state price_check,h.next_attempt,
+      exists(select 1 from candles c where c.pool=m.address and c.mint=m.mint and c.start_at>=now()-interval '7 days') bars,
+      (select status from coverage_windows where scope=m.address and kind='trades' order by hi desc,created_at desc limit 1) trades,
+      (select status from coverage_windows where scope=m.address and kind='liquidity' order by hi desc,created_at desc limit 1) liquidity,
+      exists(select 1 from liquidity_events l join rpc_transactions x on x.signature=l.signature where l.pool=m.address and x.status='found_success' and m.address=any(x.accounts)) rpc,
+      (select o.holders from holder_observations o where o.mint=m.mint order by observed_at desc limit 1) holders,
+      exists(select 1 from holder_observations o where o.mint=m.mint) holder_checked,
+      (select count(*)::int from (select 1 from pool_snapshots s where s.pool=m.address and s.reserve is not null limit 2) s) reserves,
+      exists(select 1 from investigations i where i.pool=m.address) investigation,
+      exists(select 1 from investigations i join investigation_metrics im on im.investigation=i.id where i.pool=m.address and im.metrics->'peer'->>'value' is not null) study,
+      exists(select 1 from liquidity_events a join liquidity_events b on ${migrationPair} where (a.pool=m.address or b.pool=m.address) and a.t>=now()-interval '7 days') candidate
+    from market_latest m left join protocols d on d.id=m.dex left join pool_programs r on r.pool=m.address
+    left join pool_history_checks h on h.pool=m.address where m.address=$1`,
     [pool],
   );
   if (!r) return null;
-  const observed = (yes: boolean) => (yes ? "Available" : "Awaiting ingestion");
-  const covered = (state: string) =>
-    state === "complete"
+  const jobs = await rows<{ kind: string; status: string }>(
+    `select distinct on(kind) kind,status from jobs
+    where ((payload ? 'pool' and payload->>'pool'=$1) or (kind='token_context' and payload->>'mint'=$2))
+    order by kind,(status='running') desc,(status='queued') desc,created_at desc`,
+    [pool, r.mint],
+  );
+  const state = (kind: string) => jobs.find((j) => j.kind === kind)?.status;
+  const waiting = (kind: string) => {
+    const s = state(kind);
+    if (s === "queued") return "Queued";
+    if (s === "running") return "Collecting";
+    if (s === "failed") return "Collection failed";
+    return r.active ? "No stored coverage" : "Outside active sample";
+  };
+  const windowState = (coverage: string | null, kind: string) =>
+    coverage === "complete"
       ? "Available"
-      : state === "partial"
+      : coverage === "partial"
         ? "Partial coverage"
-        : state === "unavailable"
-          ? "Currently unavailable"
-          : "Awaiting ingestion";
+        : coverage === "unsupported"
+          ? "Unsupported"
+          : coverage === "unavailable"
+            ? "Currently unavailable"
+            : waiting(kind);
+  const direct = r.direct_events || documentsEvents(r.venue || "");
+  const details = [
+    [
+      "Market snapshots",
+      !r.captured_at
+        ? "No snapshot"
+        : Date.now() - Date.parse(r.captured_at) > 3600000
+          ? "Last seen over 1h ago"
+          : "Available",
+      "Latest market observation from CoinGecko.",
+    ],
+    [
+      "Historical price",
+      r.bars
+        ? "Available"
+        : r.price_check === "degraded"
+          ? "Temporarily degraded"
+          : r.price_check === "no_observations"
+            ? "No candles in window"
+            : r.price_check === "collecting" &&
+                Date.parse(r.next_attempt) > Date.now()
+              ? "Collecting"
+              : waiting("pool_history"),
+      "Closed USD candles for the base mint during the last seven days.",
+    ],
+    [
+      "Historical trades",
+      windowState(r.trades, "market_trades"),
+      "Coverage of the latest requested trade window. A completed window can contain zero trades.",
+    ],
+    [
+      "Liquidity snapshots",
+      r.reserve != null ? "Available" : "No reserve reported",
+      "USD reserve reported in the latest pool snapshot.",
+    ],
+    [
+      "Direct liquidity events",
+      direct || r.liquidity
+        ? windowState(r.liquidity, "liquidity")
+        : "Unsupported",
+      "CoinGecko provides direct deposit and withdrawal history for PumpSwap and Meteora DAMM v2.",
+    ],
+    [
+      "RPC transaction association",
+      r.rpc ? "Available" : "No linked transaction",
+      "A successful finalized liquidity-event transaction must list this pool account. Account ownership is checked separately.",
+    ],
+    [
+      "Holder count",
+      r.holders != null
+        ? "Available"
+        : r.holder_checked
+          ? "Provider omitted count"
+          : waiting("token_context"),
+      "Latest holder count returned for the base token mint.",
+    ],
+    [
+      "Reserve history",
+      r.reserves >= 2
+        ? "Available"
+        : r.reserves === 1
+          ? "One snapshot"
+          : "No reserve observations",
+      "Comparing reserves requires two priced snapshots captured at different times.",
+    ],
+    [
+      "Migration evidence",
+      r.candidate ? "Candidate found" : "No matching event pair",
+      "A candidate needs a withdrawal and a similar deposit for the same mint in another pool within 30 minutes during the last seven days. A verified migration requires a transaction trail.",
+    ],
+    [
+      "Matched event studies",
+      r.study
+        ? "Available"
+        : r.investigation
+          ? "No matched result"
+          : "No qualifying event",
+      "A measured response needs a qualifying withdrawal and at least three eligible peers with aligned price observations.",
+    ],
+  ];
   return {
     program: r.program,
     implementation: programs[r.program],
     slot: r.slot,
-    capabilities: [
-      [
-        "Market snapshots",
-        !r.captured_at
-          ? "Awaiting ingestion"
-          : Date.now() - Date.parse(r.captured_at) > 3600000
-            ? "Partial coverage"
-            : "Available",
-      ],
-      ["Historical price", observed(r.bars)],
-      ["Historical trades", covered(r.trades)],
-      ["Liquidity snapshots", observed(r.reserve != null)],
-      [
-        "Direct liquidity events",
-        r.liquidity
-          ? covered(r.liquidity)
-          : documentsEvents(r.venue || "")
-            ? "Awaiting ingestion"
-            : "Unsupported",
-      ],
-      ["RPC pool association", observed(r.rpc)],
-      ["Holder count", observed(r.holders)],
-      ["Reserve history", observed(r.history)],
-      ["Migration evidence", r.rpc ? "Partial coverage" : "Awaiting ingestion"],
-      ["Matched event studies", observed(r.study)],
-    ],
+    capabilities: details.map(([label, value]) => [label, value]),
+    details,
   };
 }
+
+const migrationPair = `a.kind='remove' and b.kind='add' and a.pool<>b.pool and a.base_mint=b.base_mint
+  and b.t between a.t and a.t+interval '30 minutes' and a.base_amount>0 and b.base_amount between a.base_amount*0.8 and a.base_amount/0.8`;
 
 export async function migrations(dex = "", hours = 168) {
   const matches = await rows<{
@@ -144,8 +222,8 @@ export async function migrations(dex = "", hours = 168) {
     in_amount: string;
   }>(
     `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(a.actor=b.actor) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds
-  from liquidity_events a join liquidity_events b on a.base_mint=b.base_mint and a.pool<>b.pool and b.t between a.t and a.t+interval '30 minutes' and b.kind='add'
-  join pools p on p.address=a.pool join pools q on q.address=b.pool where a.kind='remove' and a.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1 or q.dex=$1) and a.base_amount>0 and b.base_amount between a.base_amount*0.8 and a.base_amount/0.8
+  from liquidity_events a join liquidity_events b on ${migrationPair}
+  join pools p on p.address=a.pool join pools q on q.address=b.pool where a.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1 or q.dex=$1)
   order by a.t desc,a.provider_id,b.provider_id limit 50`,
     [dex, hours],
   );

@@ -34,7 +34,7 @@ import {
 import { enqueue } from "./queue";
 export async function eventById(id: string) {
   return first(
-    "select i.*,l.usd,l.signature,l.actor,l.kind,l.source_id,p.mint,p.quote,p.name,p.dex,p.created_at,coalesce(r.status,'not_checked') rpc_status,coalesce(e.association,'not_established') association,coalesce(e.semantic,'not_checked') semantic,r.slot,r.block_time,r.retrieved_at,r.programs from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) left join investigation_evidence e on e.investigation=i.id left join rpc_transactions r on r.signature=l.signature where i.id=$1",
+    "select i.*,l.usd,l.signature,l.actor,l.kind,l.source_id,p.mint,p.quote,p.name,p.dex,p.created_at,coalesce(r.status,'not_checked') rpc_status,coalesce(e.association,'not_established') association,coalesce(e.semantic,'not_checked') semantic,r.slot,r.block_time,r.retrieved_at,r.programs,(select jsonb_agg(jsonb_build_object('name',d.instruction,'program',d.program,'version',d.version,'direction',d.direction_matched,'kind',d.kind,'vaults',d.vaults) order by d.ordinal) from decoded_liquidity d where d.signature=l.signature and d.pool=i.pool) decoded from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) left join investigation_evidence e on e.investigation=i.id left join rpc_transactions r on r.signature=l.signature where i.id=$1",
     [id],
   );
 }
@@ -47,7 +47,7 @@ export async function enrich(id: string) {
   await rows("update investigations set status='enriching' where id=$1", [id]);
   const tx = await rpcEvidence(e.signature, e.pool);
   await rows(
-    "insert into investigation_evidence(investigation,source_id,signature,association) values($1,$2,$3,$4) on conflict(investigation) do update set association=excluded.association",
+    "insert into investigation_evidence(investigation,source_id,signature,association) values($1,$2,$3,$4) on conflict(investigation) do update set association=excluded.association where excluded.association='matched' or investigation_evidence.association<>'matched'",
     [id, e.source_id, e.signature, tx.association],
   );
   await storeCandles(e.pool, e.mint, t0 - 4200, hi);
@@ -121,7 +121,7 @@ export async function captureInputs(
   );
   // A study can hold a repeatable-read transaction on a single pg client.
   const bars = await rows(
-    "select pool,extract(epoch from start_at)::int as t,o,h,l,c,v,source_id as source from candles cdl where mint=(select p.mint from pools p where p.address=cdl.pool) and pool=any($1) and start_at between $2 and $3 order by start_at,pool",
+    "select pool,extract(epoch from start_at)::int as t,o,h,l,c,v,source_id as source from candles cdl where mint=(select p.mint from pools p where p.address=cdl.pool) and seconds=300 and pool=any($1) and start_at between $2 and $3 order by start_at,pool",
     [addresses, iso(t0 - 4200), iso(hi)],
   );
   const snapshots = await rows(

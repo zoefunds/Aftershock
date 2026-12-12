@@ -1,3 +1,4 @@
+import { decodeLiquidityInstructions } from "../domain/decoder";
 import { cg, ProviderError, rpcEvidence } from "./provider";
 import { rows } from "./db";
 
@@ -17,6 +18,7 @@ export function protocolAdapter(id: string, name: string, provider = cg) {
     history: provider.candles,
     trades: provider.trades,
     verify: rpcEvidence,
+    decode: decodeLiquidityInstructions,
     events: (pool: string, cursor?: string) => {
       if (!documentsEvents(name)) throw new ProviderError("EVENTS_UNSUPPORTED");
       return provider.liquidity(pool, cursor);

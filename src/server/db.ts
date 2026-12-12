@@ -11,12 +11,16 @@ const singleton = globalThis as typeof globalThis & {
 };
 export function db() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");
-  return (singleton.aftershockPool ??= new pg.Pool({
+  if (singleton.aftershockPool) return singleton.aftershockPool;
+  const pool = new pg.Pool({
     connectionString: process.env.DATABASE_URL,
     max: 8,
     connectionTimeoutMillis: 12000,
     query_timeout: 45000,
-  }));
+  });
+  pool.on("error", () => console.warn("Idle database connection closed"));
+  singleton.aftershockPool = pool;
+  return pool;
 }
 export async function rows<T extends pg.QueryResultRow = pg.QueryResultRow>(
   sql: string,

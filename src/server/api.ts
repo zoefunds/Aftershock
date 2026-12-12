@@ -336,6 +336,7 @@ export async function handle(req: NextRequest, path: string[]) {
     if (root === "overview" && path.length === 1)
       data = await overview(
         z.enum(["24h", "7d"]).default("24h").parse(q.period),
+        (q.dex || "").slice(0, 100),
       );
     if (root === "events" && path.length === 1) {
       const p = await events({ ...q, q: q.q ?? q.search ?? "" });
@@ -375,6 +376,7 @@ export async function handle(req: NextRequest, path: string[]) {
               rpcStatus: item.event.rpc_status,
               poolAssociation: item.event.association,
               semanticStatus: item.event.semantic,
+              decodedInstructions: item.event.decoded ?? [],
               slot: item.event.slot,
               coverage: item.coverage.slice(0, limit),
             };

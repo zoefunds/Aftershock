@@ -165,8 +165,11 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
                       )}
                     <circle cx={x(b.t)} cy={y(b.y)} r="2">
                       <title>
-                        {s.name} · {stamp(new Date(b.t * 1000).toISOString())} ·{" "}
-                        {fmt(b.y)}
+                        {s.name +
+                          " · " +
+                          stamp(new Date(b.t * 1000).toISOString()) +
+                          " · " +
+                          fmt(b.y)}
                       </title>
                     </circle>
                   </g>
@@ -174,7 +177,7 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
               </g>
             ))}
             <text x="62" y="183">
-              {new Date(data.lo * 1000).toISOString().slice(11, 16)} UTC
+              {new Date(data.lo * 1000).toISOString().slice(11, 16) + " UTC"}
             </text>
             <text x="753" y="183">
               {new Date(data.hi * 1000).toISOString().slice(11, 16)}

@@ -312,6 +312,40 @@ export function ReplayDesk({
                     </div>
                   ))}
                 </dl>
+                {Array.isArray(e.decoded) && e.decoded.length > 0 && (
+                  <details>
+                    <summary>
+                      Decoded liquidity instructions ({e.decoded.length})
+                    </summary>
+                    {e.decoded.map(
+                      (
+                        d: {
+                          name: string;
+                          program: string;
+                          version: string;
+                          direction: boolean;
+                        },
+                        i: number,
+                      ) => (
+                        <p key={i}>
+                          <b>{d.name}</b> ·{" "}
+                          <a
+                            href={
+                              "https://explorer.solana.com/address/" + d.program
+                            }
+                          >
+                            Program ↗
+                          </a>{" "}
+                          · {d.version}
+                          <br />
+                          {d.direction
+                            ? "Both vault balances support the net transaction direction."
+                            : "Net vault direction is inconclusive."}
+                        </p>
+                      ),
+                    )}
+                  </details>
+                )}
                 <p className="sub">
                   RPC checks the signature, transaction outcome and account
                   list. Event type and USD value come from CoinGecko.

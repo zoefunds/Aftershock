@@ -25,6 +25,7 @@ const filterSchema = z
         "mismatch",
       ])
       .optional(),
+    pool: address.optional(),
     q: z.string().trim().max(100).optional(),
     sort: z.enum(["latest", "magnitude"]).default("latest"),
     limit: z.coerce.number().int().min(1).max(50).default(20),
@@ -80,6 +81,7 @@ export async function events(query: Record<string, string> = {}) {
     args.push(v);
     clauses.push(sql.replaceAll("?", "$" + args.length));
   };
+  if (f.pool) add(f.pool, "p.address=?");
   if (f.dex) add(f.dex, "p.dex=?");
   if (f.severity) add(f.severity, "i.severity=?");
   if (f.q)
@@ -192,17 +194,17 @@ export async function reports(q = "", limit = 20, cursor?: string) {
       items.length > limit ? encode([last.published_at, last.id]) : null,
   };
 }
-export async function overview(period: "24h" | "7d") {
+export async function overview(period: "24h" | "7d", dex = "") {
   const [health, featured, feed] = await Promise.all([
     status(),
     reports("", 1),
-    events({ period, limit: "6" }),
+    events({ period, dex, limit: "6" }),
   ]);
   const to = new Date().toISOString(),
     lo = iso(sec(to) - (period === "24h" ? 86400 : 604800));
   const kpis = await first(
-    "select count(*)::int events,sum(l.usd) withdrawals,(select count(*)::int from reports where latest>0) publications from investigations i join liquidity_events l using(pool,provider_id) where i.t0 between $1 and $2",
-    [lo, to],
+    "select count(*)::int events,sum(l.usd) withdrawals,((select count(*) from reports where latest>0)+(select count(*) from market_publications))::int publications from investigations i join liquidity_events l using(pool,provider_id) join pools p on p.address=i.pool where i.t0 between $1 and $2 and ($3='' or p.dex=$3)",
+    [lo, to, dex],
   );
   const step = period === "24h" ? 3600 : 21600;
   const flow = await rows<{
@@ -211,8 +213,8 @@ export async function overview(period: "24h" | "7d") {
     removes: string;
     count: number;
   }>(
-    "select date_bin(make_interval(secs=>$3),t,'2000-01-01') as t,coalesce(sum(usd) filter(where kind='add'),0)::text adds,coalesce(sum(usd) filter(where kind='remove'),0)::text removes,count(*)::int count from liquidity_events where t between $1 and $2 group by 1 order by 1",
-    [lo, to, step],
+    "select date_bin(make_interval(secs=>$3),t,'2000-01-01') as t,coalesce(sum(usd) filter(where kind='add'),0)::text adds,coalesce(sum(usd) filter(where kind='remove'),0)::text removes,count(*)::int count from liquidity_events l join pools p on p.address=l.pool where t between $1 and $2 and ($4='' or p.dex=$4) group by 1 order by 1",
+    [lo, to, step, dex],
   );
   return {
     health,
@@ -249,18 +251,22 @@ export async function poolDetail(addr: string) {
     [addr],
   );
   if (!p) return null;
-  const [snapshot, related, siblings] = await Promise.all([
+  const [snapshot, related, siblings, recent] = await Promise.all([
     first(
       "select captured_at,reserve,price,volume,transactions from pool_snapshots where pool=$1 order by captured_at desc limit 1",
       [addr],
     ),
-    events({ q: addr, limit: "10" }),
+    events({ pool: addr, limit: "10" }),
     rows(
       "select name,address,dex from pools where mint=$1 and address<>$2 order by address limit 8",
       [p.mint, addr],
     ),
+    rows(
+      `select * from ((select t,signature,usd,case kind when 'add' then 'Liquidity addition' else 'Liquidity removal' end kind from liquidity_events where pool=$1 and t>=now()-interval '7 days' order by t desc limit 4) union all (select t,signature,usd,'Trade' kind from trades where pool=$1 and t>=now()-interval '7 days' order by t desc limit 4)) a order by t desc limit 4`,
+      [addr],
+    ),
   ]);
-  return { pool: p, snapshot, events: related.items, siblings };
+  return { pool: p, snapshot, events: related.items, siblings, recent };
 }
 export async function bars(addr: string, lo: string, hi: string) {
   return rows<{
@@ -271,7 +277,7 @@ export async function bars(addr: string, lo: string, hi: string) {
     close: string;
     volume: string;
   }>(
-    "select extract(epoch from start_at)::int time,o as open,h as high,l as low,c as close,v as volume from candles where mint=(select mint from pools where address=$1) and pool=$1 and start_at>=$2 and start_at+interval '5 minutes'<=$3 order by start_at limit 1500",
+    "select extract(epoch from start_at)::int time,o as open,h as high,l as low,c as close,v as volume from candles where mint=(select mint from pools where address=$1) and seconds=300 and pool=$1 and start_at>=$2 and start_at+interval '5 minutes'<=$3 order by start_at limit 1500",
     [addr, lo, hi],
   );
 }

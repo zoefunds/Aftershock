@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { poolCapabilities } from "@/server/ecosystem";
-import { poolDetail, bars } from "@/server/read";
+import { PoolPrice } from "@/components/pool-price";
+import { poolPriceHistory } from "@/server/pool-history";
+import { poolDetail } from "@/server/read";
 import { address } from "@/domain/schemas";
-import { Header, Stat, Panel, SourceFoot, Empty } from "@/components/ui";
+import { Header, Stat, Panel, SourceFoot } from "@/components/ui";
 import { Feed } from "@/components/feed";
 import { CopyAction } from "@/components/actions";
 import { money, stamp } from "@/domain/display";
@@ -19,29 +21,11 @@ export default async function Page({
   if (!d) notFound();
   const p = d.pool,
     s = d.snapshot;
-  const hi = new Date().toISOString(),
-    lo = new Date(Date.parse(hi) - 7 * 86400000).toISOString();
-  const [history, capability] = await Promise.all([
-    bars(addr, lo, hi),
-    poolCapabilities(addr),
-  ]);
-  const values = history.map((v) => +v.close),
-    min = Math.min(...values),
-    max = Math.max(...values);
-  const start = Date.parse(lo) / 1000,
-    end = Date.parse(hi) / 1000;
-  const path = history
-    .map(
-      (v, i) =>
-        (i && v.time - history[i - 1].time <= 300 ? "L" : "M") +
-        (48 + ((v.time - start) / (end - start)) * 635).toFixed(2) +
-        " " +
-        (
-          135 -
-          ((+v.close - min) / Math.max(Number.EPSILON, max - min)) * 100
-        ).toFixed(2),
-    )
-    .join(" ");
+  const history = await poolPriceHistory(addr, p.mint);
+  const capability = await poolCapabilities(addr);
+  const direct = capability?.capabilities.find(
+    ([label]) => label === "Direct liquidity events",
+  )?.[1];
   return (
     <>
       <Header eyebrow={"Pool intelligence · " + p.dex} title={p.name}>
@@ -85,50 +69,72 @@ export default async function Page({
           hint="Reported buys and sells"
         />
       </div>
-      <Panel title="Historical USD close" kicker="Price history">
-        {history.length ? (
-          <div className="plot-wrap">
-            <svg
-              className="plot"
-              viewBox="0 0 720 165"
-              role="img"
-              aria-label={
-                "Stored five-minute closes range from " +
-                money(min) +
-                " to " +
-                money(max) +
-                " over the last seven days"
-              }
-            >
-              <path
-                d={path}
-                stroke="var(--accent)"
-                fill="none"
-                strokeWidth="1.7"
-              />
-              <text x="4" y="25">
-                {money(max)}
-              </text>
-              <text x="4" y="145">
-                {money(min)}
-              </text>
-            </svg>
-            <p className="sub">
-              {history.length} stored bars · gaps represent missing
-              observations.
-            </p>
-          </div>
-        ) : (
-          <Empty title="No stored candles">
-            Price history becomes available when the worker collects an eligible
-            investigation window.
-          </Empty>
-        )}
-        <SourceFoot>Closed five-minute buckets · last seven days</SourceFoot>
-      </Panel>
+      <PoolPrice history={history} />
       <Panel title="Related investigations">
-        <Feed items={d.events} />
-        <SourceFoot>Pool-specific events</SourceFoot>
+        {d.events.length ? (
+          <Feed items={d.events} />
+        ) : (
+          <div className="content">
+            <h3>
+              {direct === "Unsupported"
+                ? "Direct withdrawal detection is unavailable for this protocol"
+                : "No qualifying withdrawal recorded for this pool in the last seven days"}
+            </h3>
+            <p className="sub">
+              {direct === "Unsupported"
+                ? "CoinGecko supplies market prices and trading activity for this pool. Its direct liquidity-event endpoint currently covers PumpSwap and Meteora DAMM v2."
+                : direct === "Available"
+                  ? "An event must pass the documented withdrawal threshold before it enters the investigation ledger."
+                  : direct
+                    ? "Direct event coverage for this pool: " + direct + "."
+                    : "No direct event coverage has been recorded for this pool."}
+            </p>
+            {d.recent.length > 0 && (
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Recorded activity</th>
+                      <th>UTC</th>
+                      <th>Observed USD</th>
+                      <th>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.recent.map((a, i) => (
+                      <tr key={i}>
+                        <td>{a.kind}</td>
+                        <td>{stamp(a.t)}</td>
+                        <td>{money(a.usd)}</td>
+                        <td>
+                          <a
+                            href={
+                              "https://explorer.solana.com/tx/" + a.signature
+                            }
+                          >
+                            Inspect transaction ↗
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <div className="market-links">
+              <Link className="button" href={"/tokens/" + p.mint}>
+                Explore this token across pools
+              </Link>
+              <Link className="button" href="/investigations">
+                Browse observed withdrawals
+              </Link>
+            </div>
+          </div>
+        )}
+        <SourceFoot>
+          Pool-specific qualifying withdrawals · separate activity rows show
+          recorded trades or direct events.
+        </SourceFoot>
       </Panel>
       <Panel title="Analytical capabilities">
         <div className="content">
@@ -153,10 +159,13 @@ export default async function Page({
               · slot {capability.slot}
             </p>
           )}
-          <dl className="meta-list">
-            {capability?.capabilities.map(([label, state]) => (
+          <dl className="meta-list capability-list">
+            {capability?.details.map(([label, state, reason]) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  <small>{reason}</small>
+                </dt>
                 <dd>{state}</dd>
               </div>
             ))}

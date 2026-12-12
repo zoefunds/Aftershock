@@ -5,6 +5,7 @@ export type Kind =
   | "token_context"
   | "market_trades"
   | "programs"
+  | "pool_history"
   | "peer_history"
   | "related_history"
   | "snapshot"

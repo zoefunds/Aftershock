@@ -44,3 +44,10 @@ The track rewards an original insight that people can inspect and share. AFTERSH
 | Submit via the official listing before cutoff | Owner reviews links, verifies eligibility and confirms submission through Earn. A deployment or repository push creates no submission receipt. | Entrant filing pending |
 
 The sponsor encourages public progress updates. The public repository records development. Any social post or entrant declaration is an owner action. Prize activation terms apply only if selected and impose no additional application feature. The core workflow reads market evidence, performs research calculations and publishes findings. Its transaction links go to an explorer.
+
+## Additional evidence for judging
+
+| Criterion | Implementation and check | Status |
+| --- | --- | --- |
+| Original, shareable comparative analysis | A second immutable edition compares the distribution of reserve and volume across 40 pools and 11 protocol IDs. Source records, sample composition, outlier and scope are disclosed. See `src/server/market-study.ts`, `GET /api/v1/market-studies/{id}` and the [published edition](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226). | Verified against stored original responses and an independent aggregate |
+| Meaningful Solana evidence | `src/domain/decoder.ts` and `src/server/protocols.ts` associate successful finalized outer instructions with the pool and compare token vault balance directions. | Live PumpSwap withdrawal and Meteora DAMM v2 removal confirmed |

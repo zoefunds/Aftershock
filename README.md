@@ -26,6 +26,12 @@ Expected result for revision 1: **37 tokens · 24 matched five-minute outcomes �
 
 ![AFTERSHOCK Market Observatory with actual monitored withdrawals](docs/screenshots/observatory.png)
 
+## Cross-DEX evidence to inspect
+
+The [published market activity study](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226) compares 40 pools across 11 protocols at a frozen cutoff. Raydium CLMM accounted for 98.18% of the sample’s reported USD reserves and 9.96% of its trailing volume. A single large provider reserve mark drives the difference. The report includes the pool-level inputs, inclusion criteria, independent verification digest and limits on interpretation.
+
+Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigations/3b7dc52d-15a5-4342-885f-267f828212b6) and toggle its aligned pools to inspect the timing on Meteora and Orca. The [SOL / USDC pool record](https://after--shock.vercel.app/pools/3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv) shows seven days of available hourly USD closes and the basis for each coverage label. A queued label corresponds to a collection job. A migration needs linked event legs and a matched study needs a qualifying withdrawal with usable comparison pools.
+
 ## First publication
 
 The first frozen study contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.
@@ -38,7 +44,7 @@ The [ALM / SOL investigation](https://after--shock.vercel.app/investigations/e6f
 
 A server-side Analyst key authenticates to CoinGecko Pro. The Solana DEX directory resolves protocol identities. The collector interleaves volume-ranked pools from each sampled protocol. Token-pool and token-information lookups supply related markets and holder counts where available. Finalized Solana account owners identify specific market programs. The original frozen study used Megafilter on PumpSwap. Batched pool data supplies captured reserves and activity. Cursor-paged liquidity events identify actual removals using the combined USD value of both legs. Selected-mint five-minute OHLCV, trade ranges and SOL/USD benchmark observations supply the research windows. Missing history, capped pages and stale data have explicit states. Every public chart and report cites CoinGecko.
 
-The complimentary key expires on **31 December 2026**. Public page views use stored observations. The provider matrix records actual entitlement probes and sample sizes. [CoinGecko documentation](https://docs.coingecko.com/reference/endpoint-overview) · [Capability record](docs/API_CAPABILITIES.md)
+The complimentary key expires on **31 December 2026**. Public pages read stored observations. Opening a known pool with missing hourly history can trigger one bounded, cached CoinGecko request. The provider matrix records actual entitlement probes and sample sizes. [CoinGecko documentation](https://docs.coingecko.com/reference/endpoint-overview) · [Capability record](docs/API_CAPABILITIES.md)
 
 ## How Solana is used
 

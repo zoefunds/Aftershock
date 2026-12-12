@@ -87,3 +87,58 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
     rows("update market_studies set result='{}' where id=$1", [id]),
   ).rejects.toThrow("Frozen");
 });
+
+it("labels real coverage and queued work independently of event eligibility", async () => {
+  const { collectPoolHistory, poolPriceHistory } =
+    await import("../../src/server/pool-history");
+  const { enqueue } = await import("../../src/server/queue");
+  const { bars } = await import("../../src/server/read");
+  const pool = key(2),
+    mint = key(12),
+    hi = Math.floor(Date.now() / 3600000) * 3600;
+  let calls = 0;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    if (new URL(input.toString()).pathname.endsWith("/ohlcv/hour")) {
+      calls++;
+      return Response.json({
+        data: { attributes: { ohlcv_list: [[hi - 3600, 1, 2, 1, 2, 10]] } },
+      });
+    }
+    return syntheticFetch(input);
+  });
+  await discover(iso(fixtureTime + 3600));
+  await enqueue("market_trades", "coverage:trade", { pool });
+  await Promise.all([
+    collectPoolHistory(pool, mint),
+    collectPoolHistory(pool, mint),
+  ]);
+  const history = await poolPriceHistory(pool, mint);
+  expect(calls).toBe(1);
+  expect(
+    (await first("select state from pool_history_checks where pool=$1", [pool]))
+      .state,
+  ).toBe("available");
+  expect(history).toMatchObject({ interval: 3600, points: [{ value: "2" }] });
+  expect(await bars(pool, iso(hi - 7200), iso(hi))).toEqual([]);
+  const states = Object.fromEntries(
+    (await poolCapabilities(pool))!.capabilities,
+  );
+  expect(states).toMatchObject({
+    "Historical price": "Available",
+    "Historical trades": "Queued",
+    "Migration evidence": "No matching event pair",
+    "Matched event studies": "No qualifying event",
+    "RPC transaction association": "No linked transaction",
+  });
+  vi.stubGlobal("fetch", async () =>
+    Response.json({ data: { attributes: { ohlcv_list: [] } } }),
+  );
+  const quiet = await poolPriceHistory(key(3), key(13));
+  expect(quiet).toMatchObject({ interval: 0, state: "no_observations" });
+  expect(quiet.points.length).toBeGreaterThan(0);
+  expect(
+    Object.fromEntries((await poolCapabilities(key(3)))!.capabilities)[
+      "Historical price"
+    ],
+  ).toBe("No candles in window");
+});

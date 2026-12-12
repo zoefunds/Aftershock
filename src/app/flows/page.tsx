@@ -7,16 +7,22 @@ export const metadata = { title: "Liquidity flows" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ dex?: string; period?: string }>;
+  searchParams: Promise<{ dex?: string; period?: string; kind?: string }>;
 }) {
   const q = await searchParams,
     dex = (q.dex || "").slice(0, 100),
     hours = q.period === "24h" ? 24 : 168;
-  const [list, links, registry] = await Promise.all([
-    flowLedger(dex, hours),
+  const [ledger, links, registry] = await Promise.all([
+    flowLedger(
+      dex,
+      hours,
+      q.kind === "add" || q.kind === "remove" ? q.kind : "",
+    ),
     migrations(dex, hours),
     venues(),
   ]);
+  const kind = q.kind === "add" || q.kind === "remove" ? q.kind : "";
+  const list = ledger;
   return (
     <>
       <Header eyebrow="Liquidity intelligence" title="Liquidity flows">
@@ -40,6 +46,14 @@ export default async function Page({
           <select name="period" defaultValue={hours === 24 ? "24h" : "7d"}>
             <option value="24h">24 hours</option>
             <option value="7d">7 days</option>
+          </select>
+        </label>
+        <label>
+          Event type
+          <select name="kind" defaultValue={kind}>
+            <option value="">All direct events</option>
+            <option value="add">Deposits</option>
+            <option value="remove">Withdrawals</option>
           </select>
         </label>
         <button className="primary">Apply</button>
