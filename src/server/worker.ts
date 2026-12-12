@@ -13,6 +13,7 @@ import {
 import { enrich } from "./investigation";
 import { runStudy } from "./study";
 import { tokenContext, sampleTrades } from "./market-history";
+import { scheduleRelatedHistory } from "./cross-replay";
 import { verifyPoolPrograms } from "./programs";
 const bucket = (minutes: number) =>
   new Date(
@@ -90,6 +91,14 @@ export async function workOne(kinds?: Kind[]) {
         break;
       case "discover":
         counts = await discover(j.payload.asOf || bucket(60));
+        break;
+      case "related_history":
+        await scheduleRelatedHistory(
+          j.payload.pool,
+          j.payload.mint,
+          Number(j.payload.t0),
+          Number(j.payload.hi),
+        );
         break;
       case "peer_history":
         await storeCandles(

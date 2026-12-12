@@ -30,7 +30,8 @@
     "test:live": "tsx scripts/cli.ts test:live",
     "reproduce": "tsx scripts/cli.ts reproduce",
     "setup:local": "tsx scripts/setup-local.ts",
-    "judge:verify": "node scripts/judge.mjs"
+    "judge:verify": "node scripts/judge.mjs",
+    "market:study": "tsx scripts/market-study.ts"
   },
   "dependencies": {
     "bs58": "6.0.0",

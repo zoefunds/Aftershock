@@ -271,7 +271,7 @@ export async function bars(addr: string, lo: string, hi: string) {
     close: string;
     volume: string;
   }>(
-    "select extract(epoch from start_at)::int time,o as open,h as high,l as low,c as close,v as volume from candles where pool=$1 and start_at>=$2 and start_at+interval '5 minutes'<=$3 order by start_at limit 1500",
+    "select extract(epoch from start_at)::int time,o as open,h as high,l as low,c as close,v as volume from candles where mint=(select mint from pools where address=$1) and pool=$1 and start_at>=$2 and start_at+interval '5 minutes'<=$3 order by start_at limit 1500",
     [addr, lo, hi],
   );
 }

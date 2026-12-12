@@ -1,16 +1,78 @@
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { session } from "@/server/auth";
+import { idSchema } from "@/server/read";
+import { marketReports, marketReport } from "@/server/market-study";
+import { MarketPublication } from "@/components/market-publication";
+import { StudioControls } from "@/components/studio-controls";
 import Link from "next/link";
 import { reports } from "@/server/read";
 import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Research Studio" };
-export default async function Page() {
-  const list = await reports();
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string }>;
+}) {
+  const signedIn = await session(
+    (await cookies()).get("aftershock_session")?.value,
+  );
+  const { preview } = await searchParams;
+  if (preview) {
+    if (!signedIn || !idSchema.safeParse(preview).success) notFound();
+    const r = await marketReport(preview, true);
+    if (!r) notFound();
+    return (
+      <>
+        <MarketPublication study={r} />
+        {!r.published_at && (
+          <StudioControls id={r.id} digest={r.result_digest} />
+        )}
+      </>
+    );
+  }
+  const [list, editions] = await Promise.all([
+    reports(),
+    marketReports("", signedIn),
+  ]);
   return (
     <>
       <Header eyebrow="Evidence-backed publication" title="Research Studio">
         Review the immutable inputs, analytical method and published revision of
         a market investigation.
       </Header>
+      <Panel title="Market research editions">
+        <div className="content">
+          <p>
+            Freeze a paired sample to study protocol activity or token-level
+            liquidity fragmentation. Every edition retains its sample, time
+            bounds, calculation method and source references.
+          </p>
+          {signedIn ? (
+            <StudioControls />
+          ) : (
+            <Link className="button" href="/admin">
+              Sign in to generate research
+            </Link>
+          )}
+          {editions.map((e) => (
+            <p key={e.id}>
+              <Link
+                className="text-action"
+                href={
+                  e.published_at
+                    ? "/reports/market/" + e.id
+                    : "/studio?preview=" + e.id
+                }
+              >
+                {e.title} · {e.published_at ? "Read edition" : "Review draft"} →
+              </Link>
+            </p>
+          ))}
+        </div>
+        <SourceFoot>Reviewed reports share a permanent URL.</SourceFoot>
+      </Panel>
       <Panel title="Reviewed investigations">
         {list.items.length ? (
           <div className="content registry-list">

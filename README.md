@@ -75,6 +75,10 @@ pnpm worker
 
 Open [the local Observatory](http://localhost:3000), [status](http://localhost:3000/status) and [readiness check](http://localhost:3000/api/health/ready). The worker collects markets, enriches qualifying events, and stores coverage. An empty ledger immediately after setup means collection or enrichment is pending. To use a local production build, stop the development server and run `pnpm build && pnpm start`. [Operations and troubleshooting](docs/OPERATIONS.md)
 
+### Clean-checkout result · 12 December 2026
+
+A fresh anonymous GitHub clone on Node 24.15.0, pnpm 9.15.9 and a new PostgreSQL 16 instance passed the public verifier, frozen-lockfile install, local secret setup, migrations, live provider probe, bootstrap, worker, build and integration tests. That run sampled **192 pools across 13 protocols**, retained 50 active pools, found 26 qualifying withdrawals and produced a reviewed 10-token study. Its local revision returned HTTP 200 and the same digest printed at publication. These are historical run counts; today's samples will differ. The native PostgreSQL path was exercised. Docker Compose needs an available Docker daemon.
+
 ## Research and verification
 
 ```sh
@@ -91,6 +95,17 @@ pnpm exec tsx scripts/verify-study.ts
 Sign in at [the local operator console](http://localhost:3000/admin) with the password saved by setup. Select the generated draft, open its exact preview, inspect the sample and sources, then confirm publication. Open the resulting link in a private window. A fresh collection can legitimately yield no qualifying events or no matched peers. The workflow surfaces those conditions.
 
 A frozen revision includes the method version, study input digest, data as-of, source references and code revision. The archive stores compressed private calculation inputs. Reproduction reruns control selection, per-horizon analytics and cohort statistics from those inputs without calling a provider.
+
+### Comparative market editions
+
+In Research Studio, an authenticated operator can freeze a cross-DEX activity or base-mint fragmentation study, inspect its paired sample and publish its exact edition. Public readers can inspect the reserve and trading-volume denominators and follow pool and source references. The equivalent local commands are:
+
+```sh
+pnpm market:study draft activity
+pnpm market:study verify <edition-uuid>
+# After reviewing /studio?preview=<edition-uuid> as an operator
+pnpm market:study publish <edition-uuid> <reviewed-result-digest> --reviewed
+```
 
 ## Tests
 

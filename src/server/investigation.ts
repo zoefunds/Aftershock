@@ -75,6 +75,12 @@ export async function enrich(id: string) {
         : "partial",
       iso(hi),
     ]);
+    await enqueue(
+      "related_history",
+      "related:" + id + ":" + Math.floor(hi / 3600),
+      { pool: e.pool, mint: e.mint, t0: String(t0), hi: String(hi) },
+      7,
+    );
     const next = horizons.find((h) => t0 + h > now);
     if (next)
       await enqueue(
@@ -115,7 +121,7 @@ export async function captureInputs(
   );
   // A study can hold a repeatable-read transaction on a single pg client.
   const bars = await rows(
-    "select pool,extract(epoch from start_at)::int as t,o,h,l,c,v,source_id as source from candles where pool=any($1) and start_at between $2 and $3 order by start_at,pool",
+    "select pool,extract(epoch from start_at)::int as t,o,h,l,c,v,source_id as source from candles cdl where mint=(select p.mint from pools p where p.address=cdl.pool) and pool=any($1) and start_at between $2 and $3 order by start_at,pool",
     [addresses, iso(t0 - 4200), iso(hi)],
   );
   const snapshots = await rows(

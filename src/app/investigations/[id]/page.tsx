@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { detail, replay, idSchema } from "@/server/read";
+import { crossReplay } from "@/server/cross-replay";
+import { CrossPoolReplay } from "@/components/cross-replay";
 import { ReplayDesk } from "@/components/replay";
 import { CopyAction } from "@/components/actions";
 import { Header, Stat } from "@/components/ui";
@@ -21,6 +23,7 @@ export default async function Page({
   if (!record || !data) notFound();
   const e = record.event,
     lwi = record.metrics[0]?.lwi;
+  const comparison = await crossReplay(e.pool, e.mint, e.t0, data.lo, data.hi);
   return (
     <>
       <Link className="heading-link" href="/investigations">
@@ -66,6 +69,7 @@ export default async function Page({
         />
       </div>
       <ReplayDesk key={id + w} data={data} record={record} windowName={w} />
+      <CrossPoolReplay data={comparison} />
       <section className="article-card">
         <h2>What the evidence shows</h2>
         <p>

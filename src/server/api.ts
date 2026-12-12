@@ -1,4 +1,5 @@
 import "server-only";
+import { freezeMarkets, publishMarkets, marketReport } from "./market-study";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
@@ -31,6 +32,14 @@ import { enqueue } from "./queue";
 import { draft, publish, editDraft } from "./study";
 const pageSize = z.coerce.number().int().min(1).max(50).default(20);
 const feedback: Record<string, [number, string]> = {
+  MULTI_DEX_COHORT_REQUIRED: [
+    409,
+    "Run multi-DEX discovery before creating a market study.",
+  ],
+  INSUFFICIENT_PROTOCOL_COVERAGE: [
+    409,
+    "At least two protocols with eligible paired snapshots are required.",
+  ],
   INVALID_INPUT: [400, "Check the requested parameters."],
   UNAUTHENTICATED: [401, "Operator sign-in required."],
   FORBIDDEN: [403, "This action requires the trusted application origin."],
@@ -146,6 +155,27 @@ export async function handle(req: NextRequest, path: string[]) {
         return res;
       }
       if (!(await session(raw))) throw new Error("UNAUTHENTICATED");
+      if (key === "market-studies" && req.method === "POST") {
+        if (path.length === 2) {
+          const { kind } = z
+            .object({ kind: z.enum(["activity", "fragmentation"]) })
+            .strict()
+            .parse(await body(req));
+          return respond({ id: await freezeMarkets(kind) }, 201);
+        }
+        if (path.length === 4 && action === "publish") {
+          const b = z
+            .object({
+              digest: z.string().regex(/^[a-f0-9]{64}$/),
+              reviewed: z.literal(true),
+            })
+            .strict()
+            .parse(await body(req));
+          return respond(
+            await publishMarkets(idSchema.parse(sub), b.digest, b.reviewed),
+          );
+        }
+      }
       if (key === "logout" && req.method === "POST" && path.length === 2) {
         await logout(raw!);
         const res = respond({ signedIn: false });
@@ -288,6 +318,12 @@ export async function handle(req: NextRequest, path: string[]) {
       nextCursor: string | null = null;
     let archive = false,
       dataTime: string | null = null;
+    if (root === "market-studies" && key && path.length === 2) {
+      const record = await marketReport(idSchema.parse(key));
+      data = record;
+      dataTime = record?.as_of ?? null;
+      archive = true;
+    }
     if (root === "protocols" && path.length === 1) data = await protocolTable();
     if (root === "markets" && path.length === 1) data = await marketList(q);
     if (root === "ecosystem" && path.length === 1) {

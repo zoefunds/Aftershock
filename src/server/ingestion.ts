@@ -339,10 +339,12 @@ export async function storeCandles(
   lo: number,
   hi: number,
 ) {
+  const asset = await first("select mint from pools where address=$1", [pool]);
+  const kind = asset?.mint === mint ? "candles" : "candles:" + mint;
   if (
     await first(
-      "select 1 from coverage_windows where scope=$1 and kind='candles' and lo<=$2 and hi>=$3 ",
-      [pool, iso(lo), iso(hi)],
+      "select 1 from coverage_windows where scope=$1 and kind=$4 and lo<=$2 and hi>=$3 ",
+      [pool, iso(lo), iso(hi), kind],
     )
   )
     return;
@@ -365,7 +367,7 @@ export async function storeCandles(
     if (!times.has(t)) gaps++;
   await coverage(
     pool,
-    "candles",
+    kind,
     lo,
     hi,
     gaps ? "partial" : "complete",

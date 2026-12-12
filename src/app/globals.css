@@ -1414,3 +1414,19 @@ details summary {
 .page-head p a {
   overflow-wrap: anywhere;
 }
+.cross-chart {
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+  margin: 12px 0;
+}
+.cross-chart text {
+  fill: var(--muted);
+  font: 12px var(--mono);
+}
+.filters input[type="checkbox"],
+.registry-list input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}

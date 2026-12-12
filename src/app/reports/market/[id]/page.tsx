@@ -1,0 +1,16 @@
+import { notFound } from "next/navigation";
+import { marketReport } from "@/server/market-study";
+import { idSchema } from "@/server/read";
+import { MarketPublication } from "@/components/market-publication";
+export const dynamic = "force-dynamic";
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!idSchema.safeParse(id).success) notFound();
+  const s = await marketReport(id);
+  if (!s) notFound();
+  return <MarketPublication study={s} />;
+}

@@ -6,6 +6,7 @@ export type Kind =
   | "market_trades"
   | "programs"
   | "peer_history"
+  | "related_history"
   | "snapshot"
   | "liquidity"
   | "enrich"

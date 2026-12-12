@@ -29,3 +29,32 @@ it("quantifies matching token legs without verifying migration from amount and t
   ])
     expect(classifyMigration({ ...pair, ...v })).toBe("Insufficient evidence");
 });
+import {
+  summarizeMarkets,
+  type MarketInput,
+} from "../../src/domain/market-study";
+it("keeps unpriced pools outside paired denominators and computes base-mint reserve concentration", () => {
+  const market: MarketInput = {
+    pool: "p",
+    dex: "a",
+    mint: "m",
+    quote: "q",
+    name: "M",
+    source: "s",
+    captured: "2026-12-12T00:00:00Z",
+    reserve: "20",
+    volume: "5",
+  };
+  const r = summarizeMarkets(
+    [
+      market,
+      { ...market, pool: "s", dex: "b", reserve: "80" },
+      { ...market, pool: "t", volume: null },
+    ],
+    "fragmentation",
+  );
+  expect(r.excluded).toBe(1);
+  expect(r.totalReserve).toBe("100");
+  expect(r.groups[0].hhi).toBe("0.68");
+  expect(r.groups[0].protocols).toBe(2);
+});
