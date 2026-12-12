@@ -28,7 +28,9 @@
     "publish": "tsx scripts/cli.ts publish",
     "admin:hash": "tsx scripts/cli.ts admin:hash",
     "test:live": "tsx scripts/cli.ts test:live",
-    "reproduce": "tsx scripts/cli.ts reproduce"
+    "reproduce": "tsx scripts/cli.ts reproduce",
+    "setup:local": "tsx scripts/setup-local.ts",
+    "judge:verify": "node scripts/judge.mjs"
   },
   "dependencies": {
     "bs58": "6.0.0",

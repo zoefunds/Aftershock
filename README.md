@@ -2,9 +2,25 @@
 
 **Every market move has a story. Find the evidence.**
 
-AFTERSHOCK helps researchers and journalists investigate liquidity withdrawals on Solana. Open an event, replay its price and trading history, inspect the finalized transaction and compare the response with contemporaneous peer pools.
+**The investigative intelligence layer for Solana.** AFTERSHOCK connects CoinGecko market observations to Solana transactions and reproducible research. Its market directory spans multiple protocols. Deep liquidity forensics follows protocols for which the direct event endpoint has been verified.
 
-[Open the Market Observatory](https://after--shock.vercel.app) · [Read Report No. 001](https://after--shock.vercel.app/reports/anatomy-of-a-liquidity-shock-cbd279457a/1) · [Inspect the frozen study](https://after--shock.vercel.app/research/d2f7a3c0-0024-42b7-87e1-a9789e6c80ad)
+## Judge walkthrough · start here
+
+| Step | Open | What to verify |
+| --- | --- | --- |
+| 1. Discover | [Live Observatory](https://after--shock.vercel.app) → [DEX Intelligence](https://after--shock.vercel.app/dex) | Compare the monitored sample, reserve USD, 24h volume and capture times. Select a protocol to see its actual pools. |
+| 2. Investigate | [ALM / SOL replay](https://after--shock.vercel.app/investigations/e6f7df17-4f9b-4b45-b545-d3bbe78e64ba) | Scrub the historical playhead, select the five-minute horizon, then open the RPC tab and its Solana Explorer transaction. |
+| 3. Check the research | [Frozen cohort](https://after--shock.vercel.app/research/d2f7a3c0-0024-42b7-87e1-a9789e6c80ad) → [Report 001, revision 1](https://after--shock.vercel.app/reports/anatomy-of-a-liquidity-shock-cbd279457a/1) | Follow the attrition from 61 withdrawals to 37 tokens and 24 eligible five-minute comparisons. Inspect sources, limitations and the exact revision permalink. |
+
+**Run the published research check.** With Git and Node 24 installed, these commands work from an empty directory. The check makes three public reads. It verifies the revision SHA-256, checks the frozen study reference, independently recomputes the median from its observed distribution, and checks the linked evidence record and signature.
+
+```sh
+git clone https://github.com/zoefunds/Aftershock.git
+cd Aftershock
+node scripts/judge.mjs
+```
+
+Expected result for revision 1: **37 tokens · 24 matched five-minute outcomes · median −0.657808 pp**. It also prints the transaction URL. Readers can inspect the published report at any time. To run your own collection and publishing workflow, follow the local setup below.
 
 ![AFTERSHOCK Market Observatory with actual monitored withdrawals](docs/screenshots/observatory.png)
 
@@ -28,41 +44,41 @@ AFTERSHOCK decodes case-sensitive addresses and signatures, then queries Solana 
 
 ## Run locally
 
-Use Node 24.15.0, pnpm 9.15.9 and PostgreSQL 16 or newer. This repository was created from an empty workspace on 12 December 2026. Real production data resides in private PostgreSQL storage. Test fixtures are isolated from application routes.
+Start in the cloned repository. Use Node **24.15.0**, pnpm **9.15.9**, and Docker with the Compose plugin or a local PostgreSQL **16+** server. A CoinGecko **Analyst** key provides access to real liquidity events and range trades. Your local database starts empty. Historical research links above point to the hosted database.
 
 ```sh
+nvm install
 nvm use
 corepack enable
+corepack prepare pnpm@9.15.9 --activate
 pnpm install --frozen-lockfile
-cp .env.example .env.local
+pnpm setup:local
 ```
 
-Set a private DATABASE_URL, COINGECKO_API_KEY, SESSION_SECRET, CRON_SECRET and ADMIN_PASSWORD_HASH in .env.local. APP_URL must exactly match the browser origin. Supply a trusted mainnet SOLANA_RPC_URL where archive access is needed. Generate each session/cron secret separately with `openssl rand -hex 32`. To generate the scrypt hash without putting a password in shell history:
+The setup command creates a loopback database URL, separate test URL, independent session and cron secrets, and an operator password in the ignored file `.local/operator-password`. It preserves existing configuration. Open `.env.local` in your editor and set **COINGECKO_API_KEY** to your own key. **APP_URL** defaults to `http://localhost:3000`. **SOLANA_RPC_URL** defaults to the public mainnet endpoint. If another server occupies port 5432, run `AFTERSHOCK_DB_PORT=55432 pnpm setup:local` instead on a fresh clone.
 
 ```sh
-read -rs 'operator_password?Operator password (at least 14 characters): '
-printf '%s' "$operator_password" | pnpm --silent run admin:hash
-unset operator_password
-```
-
-For the included Docker database, provide POSTGRES_PASSWORD to Compose and use the matching private password in DATABASE_URL. The service binds only to loopback. An existing local PostgreSQL installation works as well.
-
-```sh
-docker compose --env-file .env.local up -d db
+docker compose --env-file .env.local up -d --wait db
 pnpm db:migrate
 pnpm probe
 pnpm bootstrap
 pnpm dev
-# Second terminal in this checkout
+```
+
+For **native PostgreSQL**, create an empty database owned by your local role, update DATABASE_URL in .env.local, and start at `pnpm db:migrate`. The migration command prints `Migrations current`. The probe checks paid API access, candles, trades, SOL prices and a real mainnet transaction. Bootstrap prints its cohort ID and pool counts. Counts vary with the provider window. In a **second terminal in the checkout**, run:
+
+```sh
 pnpm worker
 ```
 
-Open http://localhost:3000 for public reads and /admin for protected operations. With a migrated database and no key, public views show setup/coverage states. For a production build, run `pnpm build` and `pnpm start`. Local operating defaults and the hosted Hobby cadence are documented in [operations](docs/OPERATIONS.md).
+Open [the local Observatory](http://localhost:3000), [status](http://localhost:3000/status) and [readiness check](http://localhost:3000/api/health/ready). The worker collects markets, enriches qualifying events, and stores coverage. An empty ledger immediately after setup means collection or enrichment is pending. To use a local production build, stop the development server and run `pnpm build && pnpm start`. [Operations and troubleshooting](docs/OPERATIONS.md)
 
 ## Research and verification
 
 ```sh
+# After the worker has enriched actual qualifying withdrawals
 pnpm study
+# Copy the study UUID printed above
 pnpm reproduce --id <study-uuid>
 # Review the draft and its sources at /admin before publication
 pnpm run publish --id <report-uuid> --digest <reviewed-draft-digest> --reviewed
@@ -70,11 +86,13 @@ pnpm test:live
 pnpm exec tsx scripts/verify-study.ts
 ```
 
+Sign in at [the local operator console](http://localhost:3000/admin) with the password saved by setup. Select the generated draft, open its exact preview, inspect the sample and sources, then confirm publication. Open the resulting link in a private window. A fresh collection can legitimately yield no qualifying events or no matched peers. The workflow surfaces those conditions.
+
 A frozen revision includes the method version, study input digest, data as-of, source references and code revision. The archive stores compressed private calculation inputs. Reproduction reruns control selection, per-horizon analytics and cohort statistics from those inputs without calling a provider.
 
 ## Tests
 
-Create a separate local database whose name ends in `_test`. Set TEST_DATABASE_URL to that database. Each integration/browser suite uses a fresh disposable schema and synthetic upstream responses.
+For a fresh Docker database, run `docker compose --env-file .env.local exec -T db createdb -U aftershock aftershock_test` once. With native PostgreSQL, create a separate local database whose name ends in `_test`. Set TEST_DATABASE_URL to that database. Each integration/browser suite uses a fresh disposable schema and synthetic upstream responses.
 
 ```sh
 pnpm format:check
