@@ -29,3 +29,12 @@ Reviewed three actual provider records against the stored provider ID, kind, sig
 
 ## Browser and security gate
 The browser suite found an SVG title hydration mismatch and horizontal overflow in the ledger and zoomed top bar. Fixed title serialization, scoped the accessible table label and added container-aware layout. A rebuilt production app passed all three browser scenarios, covering search, filter, replay, clipboard, operator correction, CSRF denial, invalid requests, 360/768/1440px viewports, 200% zoom and WCAG A/AA automated checks. PostgreSQL and synthetic upstream regression tests passed independently. Production dependency audit reported zero known vulnerabilities. Gitleaks scanned the then-current Git history with redaction and reported zero findings.
+
+## Multi-DEX amendment audit and release tracker
+
+The original event, pool, trade, RPC and frozen research records can be retained. Discovery selected a single provider name, removed additional pools sharing a base mint, and scheduled liquidity calls indiscriminately. Observatory, filter, status and research detail had fixed protocol labels. Public copy, fixtures, probe and study scope require corresponding updates.
+
+- P0 in progress · dynamic directory, independently probed event access, multi-pool cohorts, normalized market and capability views, protocol comparison, hosted migration and production validation.
+- P0 baseline verified · reviewed immutable Report 001, prior replay, RPC and comparison workflows. Recheck after migration.
+- P1 pending verification · cross-pool replay, lifecycle, flow and migration investigation, program identification and resilience.
+- P2 pending · propagation, advanced decoders and registration. Never infer migration from reserve USD changes alone.

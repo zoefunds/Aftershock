@@ -1,6 +1,6 @@
 # AFTERSHOCK — Master Build Specification
 
-**Version:** 1.0 | **Date:** 12 December 2026 | **Target:** Long Tail Hackathon — Analytics, Data & Media  
+**Version:** 2.0 | **Date:** 12 December 2026 | **Target:** Long Tail Hackathon — Analytics, Data & Media  
 **Product:** AFTERSHOCK — Solana Market Intelligence  
 **Tagline:** Every market move has a story. Find the evidence.  
 **Status:** Implementation specification, not a claim that the product already exists.
@@ -8,6 +8,21 @@
 > **Instruction to the coding agent:** Treat this entire file as the project specification and definition of done. Build the application end to end, not a scaffold, design mockup, or a generic crypto dashboard. Work autonomously through the implementation phases, use real CoinGecko and Solana data, run tests, document decisions and blockers, and deliver a reproducible, deployable application. Never manufacture a successful integration, deployment, research result, or onchain verification. Do not stop at planning. Where a dependency is unavailable, implement and test the real integration boundary, expose the limitation clearly, and complete all independent work. Ask the owner only for essential credentials or actions that cannot be performed without authorization.
 
 ---
+
+## Mandatory multi-DEX amendment · 12 December 2026
+
+**AFTERSHOCK — The investigative intelligence layer for Solana.** This section supersedes narrower protocol assumptions throughout the original design. The first frozen publication retains its historical universe.
+
+1. **Market intelligence (default).** Discover the Solana DEX directory dynamically. Sample pools across available protocols, preserving Raydium AMM, CPMM and CLMM, Meteora DAMM v1, v2 and DLMM, Orca Whirlpool, PumpSwap and other markets where evidenced. Provider DEX labels can group programs. Identify a specific implementation only with supporting evidence. Follow base and quote mint relationships across multiple pools. Capture historical price/volume, reserve, buys/sells, valuation, trades, age, holder context, anomalies and benchmark comparisons with explicit coverage.
+2. **Deep forensics.** Verify the dedicated liquidity endpoint on each officially documented integration, initially PumpSwap and Meteora DAMM v2. Preserve provider event identity, token legs, wallets, signatures, times and source. Reconstruct shocks, replenishment, event replay and studies across compatible records.
+3. **Extended forensics.** Add independently testable adapters, canonical normalized records and versioned program/decoder references. Use official protocol documents, IDLs and confirmed transaction structures for semantic decoding. Ordinary transfers cannot establish a withdrawal. Retain source responses privately within retention and rights limits.
+4. **Persistence and reliability.** Track DEX and program registries, capabilities and provenance at protocol and pool granularity, multiple pool relationships, historical aggregates, candidate migrations, lifecycle and cross-pool evidence. Add migrations safely, preserve immutable old study inputs, and isolate failures with per-protocol checkpoints and bounded retries.
+5. **Observatory and cross-DEX intelligence.** Display monitored pools, mints, reserve USD, protocol trading activity, anomalies, event evidence and freshness. Support filters by protocol, mint, pool, age, market cap, reserves, event type, magnitude, verification and time. Aggregate each unique pool once. Distinguish changes in marked USD reserve from observed liquidity instructions.
+6. **Migration, lifecycle and propagation.** For same-mint movements consider direction, token quantities, timing, wallet, signature, verified transfers, creation and graduation. Classify insufficient, possible, strong, or verified, reserving verified for a traced transaction trail. Present relationship graphs, chronological evidence, lifecycle milestones and flow comparison without causal inference.
+7. **Replay and resilience.** Synchronize selectable pools and DEXes on UTC, preserve gaps, align price, reserve, trades and actual events. Compare benchmark-adjusted responses, intensity, replenishment, volatility, concentration and recovery only with eligible, comparable pre-event matches and explicit denominators.
+8. **Research Studio.** Support scoped shock, migration, resilience, lifecycle, fragmentation, long-tail, comparative DEX activity and propagation research when inputs support the question. Reviewed permanent reports include frozen inputs, methodology, sample size, graphics, attribution, evidence links and limitations. At least one substantive genuine publication is mandatory.
+9. **Navigation and disclosure.** Observatory, Markets, DEX Intelligence, Investigations, Event Replay, Liquidity Flows, Token Intelligence, Research Lab, Research Studio, Published Reports and Methodology. Render functional controls with loading, missing, stale and failure states. Capability vocabulary covers available, partial, unavailable, unsupported, awaiting ingestion and temporarily degraded. Unknown numeric values remain null.
+10. **Release order.** P0 includes dynamic discovery and normalization, capability registry, multi-DEX Observatory, token/pool relationships, supported deep forensics, replay, RPC, cross-DEX comparison, research publication and deployment. P1 includes flows, migration, multi-pool replay, lifecycle, resilience and verified adapters. P2 includes propagation, extended graphs, automation, more decoders and optional onchain registration. Additional release checks cover real provider results, deduplication, same-mint relationships, aggregation, historical alignment, evidence classification, protocol failures, registry migrations and browser interactions. Release claims require actual tests and deployed behavior.
 
 ## 0. Agent operating contract
 
@@ -51,8 +66,8 @@ The primary users are crypto journalists, independent analysts, and ecosystem re
 
 | Priority | Deliverables |
 |---|---|
-| P0 | Observatory; pool discovery/search; tracked PumpSwap universe; liquidity-event ingestion; historical price/trade windows; event detail and interactive replay; SOL-adjusted and peer comparison when supported; Solana transaction evidence; reproducible research study/report generator; at least one real public sample report; methodology; status/freshness; protected job runner; responsive UI; deployment, tests and README. |
-| P1 | Meteora DAMM v2 after capability probe; more event types; pool migration candidates; dedicated Research Lab with reusable cohorts; holder/ownership context; daily briefing; public report revisions; printable report and derived-data export where permitted; bookmarks and optional authenticated research drafts. |
+| P0 | Observatory; pool discovery/search; dynamic multi-DEX Solana universe; liquidity-event ingestion; historical price/trade windows; event detail and interactive replay; SOL-adjusted and peer comparison when supported; Solana transaction evidence; reproducible research study/report generator; at least one real public sample report; methodology; status/freshness; protected job runner; responsive UI; deployment, tests and README. |
+| P1 | more event types; pool migration candidates; dedicated Research Lab with reusable cohorts; holder/ownership context; daily briefing; public report revisions; printable report and derived-data export where permitted; bookmarks and optional authenticated research drafts. |
 | P2 | WebSocket live updates, richer network graphs, optional LLM narrative drafting, optional onchain memo attestation, image/embeddable report cards, notifications, additional DEX support where the API explicitly supports it. |
 
 P0 must include a **working** event study, not a visual placeholder. Aim for 100–250 discovered pools; start with 30–50 actively monitored pools and scale within budget. Aim for at least 20 eligible event observations across distinct tokens for the sample study, but never inflate or fabricate results to hit a target. A smaller real, clearly labeled exploratory study is preferable. If peer data are inadequate, display the reason and obtain a second real example with adequate coverage before claiming the peer comparison is complete.
@@ -244,7 +259,7 @@ Ensure CLI scripts load `.env.local` safely (e.g. `@next/env`) and accept explic
 
 ### 6.1 Provider contract
 
-Use `GET https://pro-api.coingecko.com/api/v3/...` with header `x-cg-pro-api-key` and `Accept: application/json`. Authenticate server side only. Use the onchain network ID `solana`; do not lowercase Solana addresses (case sensitive). Use `/onchain/networks/solana/dexes` to resolve real provider DEX IDs; do not guess string IDs. Resolve a valid PumpSwap pool from discovery and probe it. Start with PumpSwap, then enable Meteora DAMM v2 only on a successful probe. Do not claim that the liquidity endpoint covers all Solana DEXes.
+Use `GET https://pro-api.coingecko.com/api/v3/...` with header `x-cg-pro-api-key` and `Accept: application/json`. Authenticate server side only. Use the onchain network ID `solana`; do not lowercase Solana addresses (case sensitive). Use `/onchain/networks/solana/dexes` to resolve real provider DEX IDs; do not guess string IDs. Resolve a valid PumpSwap pool from discovery and probe it. Discover market protocols from the network registry. Probe both documented direct-event integrations independently. Do not claim that the liquidity endpoint covers all Solana DEXes.
 
 Define provider methods with normalized inputs/outputs; do not expose raw provider response shapes to the frontend.
 
@@ -498,7 +513,7 @@ Example synthetic test: event -40%; controls [-6,-3,0] -> median -3%, adjusted -
 
 Title: **Anatomy of a Liquidity Shock: How Solana's Long-Tail Markets Respond to Major Liquidity Withdrawals**.
 
-Use a real covered period, one or more supported DEXes (PumpSwap default), documented discovered sample and true results. Target 100–250 discovered pools, but adjust to capacity. Select a compelling actual event for replay and another contrasting event if possible. Publish observed counts and denominators, price-response charts, control comparison, replenishment when coverage permits, independent transaction evidence and limitations. If no qualifying event found, broaden discovery or time window within quota and documentation rather than create fake cases. If benchmark or controls fail, choose another valid real case; document failures and do not describe incomplete features as done. Never cherry-pick a headline based solely on spectacular losses; describe how example was selected. Produce a report generator, not just a hardcoded article.
+Use a real covered period, one or more supported DEXes (explicitly state the observed DEX composition), documented discovered sample and true results. Target 100–250 discovered pools, but adjust to capacity. Select a compelling actual event for replay and another contrasting event if possible. Publish observed counts and denominators, price-response charts, control comparison, replenishment when coverage permits, independent transaction evidence and limitations. If no qualifying event found, broaden discovery or time window within quota and documentation rather than create fake cases. If benchmark or controls fail, choose another valid real case; document failures and do not describe incomplete features as done. Never cherry-pick a headline based solely on spectacular losses; describe how example was selected. Produce a report generator, not just a hardcoded article.
 
 ## 12. Backend application API
 
