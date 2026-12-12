@@ -57,7 +57,7 @@ export async function pollLiquidity(args:Record<string,string>){
  await coverage(pool,'liquidity',lo,hi,'partial','CONTINUATION_QUEUED',sources);await enqueue('liquidity','continue:'+hash([pool,lo,hi,cursor]),{...args,cursor:cursor!,page:String(page),last:String(last),ordered:String(ordered),sources:JSON.stringify(sources),seen:JSON.stringify(seen)},4);return {count,page}
 }
 export async function storeCandles(pool:string,mint:string,lo:number,hi:number){
- if(await first("select 1 from coverage_windows where scope=$1 and kind='candles' and lo<=$2 and hi>=$3 and status='complete'",[pool,iso(lo),iso(hi)]))return;
+ if(await first("select 1 from coverage_windows where scope=$1 and kind='candles' and lo<=$2 and hi>=$3 ",[pool,iso(lo),iso(hi)]))return;
  const packet=await cg.candles(pool,mint,hi+1,Math.ceil((hi-lo)/300)+4);
  const items=packet.value.data.attributes.ohlcv_list.filter(v=>v[0]+300<=hi&&v[0]>=lo-300).map(([t,o,h,l,c,v])=>({start_at:iso(t),o,h,l,c,v}));
  await rows("insert into candles(pool,mint,start_at,o,h,l,c,v,source_id) select $1,$2,x.*,$3 from jsonb_to_recordset($4) as x(start_at timestamptz,o numeric,h numeric,l numeric,c numeric,v numeric) on conflict do nothing",[pool,mint,packet.source,JSON.stringify(items)]);

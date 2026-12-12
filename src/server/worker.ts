@@ -31,3 +31,16 @@ export async function workOne(kinds?:Kind[]){
  await finish(j,null,counts);return {id:j.id,kind:j.kind,status:'done',counts}
  }catch(e){const msg=e instanceof Error?e.message:'';const code=/^[A-Z_0-9]{2,80}$/.test(msg)?msg:'JOB_FAILED';await finish(j,code,{},e instanceof ProviderError&&!e.retryable);return {id:j.id,kind:j.kind,status:'attempt_failed',code}}finally{clearInterval(heartbeat)}
 }
+
+/** Run inside the scheduler's invocation. Unfinished jobs remain durable for later runs. */
+export async function scheduledBatch(maxSeconds=170){
+ const run=await first('insert into scheduler_runs default values returning id');
+ const end=Date.now()+maxSeconds*1000;let processed=0;
+ try{
+ const size=await first('select pg_database_size(current_database()) bytes');
+ if(Number(size.bytes)>800_000_000){await rows("update scheduler_runs set status='storage_budget',finished_at=now() where id=$1",[run.id]);return {id:run.id,processed,status:'storage_budget'}}
+ await schedule();
+ while(Date.now()<end&&processed<100){const r=await workOne();if(!r)break;processed++;if(r.code==='RATE_LIMIT'||r.code==='CREDIT_BUDGET')break}
+ await rows("update scheduler_runs set status='done',processed=$2,finished_at=now() where id=$1",[run.id,processed]);return {id:run.id,processed,status:'done'}
+ }catch(e){await rows("update scheduler_runs set status='failed',processed=$2,finished_at=now() where id=$1",[run.id,processed]);throw e}
+}

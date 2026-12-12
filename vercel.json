@@ -1,0 +1,8 @@
+{
+  "$schema":"https://openapi.vercel.sh/vercel.json",
+  "framework":"nextjs",
+  "regions":["iad1"],
+  "buildCommand":"pnpm build",
+  "installCommand":"pnpm install --frozen-lockfile",
+  "schedules":{"collect-markets":{"schedule":"*/15 * * * *","timezone":"UTC","jitter":15,"path":"/api/internal/tick","requestMethod":"POST"}}
+}

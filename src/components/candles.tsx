@@ -16,7 +16,7 @@ export default function CandleChart({data,cursor,benchmark,onSelect}:{data:Repla
  const volume=chart.addSeries(HistogramSeries,{priceScaleId:'volume',priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false});volume.priceScale().applyOptions({scaleMargins:{top:.83,bottom:0}});
  const sol=chart.addSeries(LineSeries,{priceScaleId:'left',color:'#8daaf2',lineWidth:1,visible:benchmark,title:'SOL/USD',lastValueVisible:false,priceLineVisible:false});chart.priceScale('left').applyOptions({visible:benchmark});
  const times=bars.map(b=>b.time+300);const lo=Date.parse(data.lo)/1000,hi=Date.parse(data.hi)/1000,t0=Date.parse(data.t0)/1000;
- const axis=chart.addSeries(LineSeries,{priceLineVisible:false,lastValueVisible:false,lineVisible:false});axis.setData([...new Set([lo,t0,hi,...times])].sort((a,b)=>a-b).map(t=>({time:timestamp(t)})));
+ const axis=chart.addSeries(LineSeries,{priceLineVisible:false,lastValueVisible:false,lineVisible:false});axis.setData([...new Set([lo,t0,hi,...times,...Array.from({length:Math.floor((hi-lo)/300)+1},(_,i)=>Math.floor(lo/300)*300+i*300)])].sort((a,b)=>a-b).map(t=>({time:timestamp(t)})));
  const markers=createSeriesMarkers(price,[]);const draw=(t:number)=>{
  price.setData(bars.filter(b=>b.time+300<=t).map(b=>({time:timestamp(b.time+300),open:+b.open,high:+b.high,low:+b.low,close:+b.close})));
  volume.setData(bars.filter(b=>b.time+300<=t).map(b=>({time:timestamp(b.time+300),value:+b.volume,color:+b.close>=+b.open?'#276658':'#774948'})));

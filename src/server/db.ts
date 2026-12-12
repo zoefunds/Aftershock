@@ -9,7 +9,7 @@ const context=new AsyncLocalStorage<pg.PoolClient>();
 const singleton=globalThis as typeof globalThis & {aftershockPool?:pg.Pool};
 export function db(){
  if(!process.env.DATABASE_URL)throw new Error('DATABASE_NOT_CONFIGURED');
- return singleton.aftershockPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:8,connectionTimeoutMillis:3500,options:'-c timezone=UTC -c statement_timeout=45000'});
+ return singleton.aftershockPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:8,connectionTimeoutMillis:12000,query_timeout:45000});
 }
 export async function rows<T extends pg.QueryResultRow=pg.QueryResultRow>(sql:string,params:unknown[]=[]):Promise<T[]>{
  return (await (context.getStore()??db()).query<T>(sql,params)).rows;
@@ -40,7 +40,7 @@ export async function migrate(){
  })
 }
 export async function take(scope:string,unit:'minute'|'day'|'month'|'hour',limit:number){
- const r=await first("insert into rate_limits(scope,window_at,count) values($1,date_trunc($2,now()),1) on conflict(scope,window_at) do update set count=rate_limits.count+1 where rate_limits.count<$3 returning count",[scope,unit,limit]);
+ const r=await first("insert into rate_limits(scope,window_at,count) values($1,date_trunc($2,now(),'UTC'),1) on conflict(scope,window_at) do update set count=rate_limits.count+1 where rate_limits.count<$3 returning count",[scope,unit,limit]);
  if(!r)throw new Error('RATE_LIMIT');
  return Number(r.count);
 }
