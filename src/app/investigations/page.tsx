@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { venues } from "@/server/ecosystem";
 import { events, plain } from "@/server/read";
 import { Feed } from "@/components/feed";
 import { Header, Panel, SourceFoot } from "@/components/ui";
@@ -10,7 +11,7 @@ export default async function Page({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const q = plain(await searchParams);
-  const result = await events(q);
+  const [result, dexes] = await Promise.all([events(q), venues()]);
   const next = new URLSearchParams(q);
   if (result.nextCursor) next.set("cursor", result.nextCursor);
   return (
@@ -48,10 +49,7 @@ export default async function Page({
             [
               "dex",
               "DEX",
-              [
-                ["", "All DEXes"],
-                ["pumpswap", "PumpSwap"],
-              ],
+              [["", "All DEXes"], ...dexes.map((d) => [d.id, d.name])],
             ],
             [
               "severity",

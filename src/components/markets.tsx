@@ -1,0 +1,234 @@
+import Link from "next/link";
+import { money, fmt, signed, stamp, short } from "@/domain/display";
+import { venues, marketList, protocolTable } from "@/server/ecosystem";
+import { programs } from "@/server/programs";
+import { Panel, Empty, SourceFoot } from "./ui";
+export async function MarketFilters({
+  q,
+  action = "/markets",
+}: {
+  q: Record<string, string>;
+  action?: string;
+}) {
+  const dexes = await venues();
+  return (
+    <form className="filters" action={action}>
+      <label>
+        Protocol
+        <select name="dex" defaultValue={q.dex || ""}>
+          <option value="">All protocols</option>
+          {dexes.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Token or pool
+        <input
+          name="q"
+          defaultValue={q.q}
+          maxLength={100}
+          placeholder="Name, mint or address"
+        />
+      </label>
+      <label>
+        Minimum reserve USD
+        <input name="reserve" type="number" min="0" defaultValue={q.reserve} />
+      </label>
+      <label>
+        Minimum market cap USD
+        <input name="cap" type="number" min="0" defaultValue={q.cap} />
+      </label>
+      <label>
+        Pool age, maximum days
+        <input
+          name="days"
+          type="number"
+          min="0"
+          max="36500"
+          defaultValue={q.days}
+        />
+      </label>
+      <label>
+        Coverage
+        <select name="active" defaultValue={q.active || ""}>
+          <option value="">Discovered sample</option>
+          <option value="yes">Actively monitored</option>
+        </select>
+      </label>
+      <label>
+        24h price movement
+        <select name="anomaly" defaultValue={q.anomaly || ""}>
+          <option value="">Any movement</option>
+          <option value="yes">Absolute change ≥20%</option>
+        </select>
+      </label>
+      <button className="primary">Apply filters</button>
+      <Link className="button" href={action}>
+        Reset
+      </Link>
+    </form>
+  );
+}
+export async function MarketsTable({ q }: { q: Record<string, string> }) {
+  const list = await marketList(q);
+  return (
+    <Panel
+      title="Pool markets"
+      action={<span className="chip">{list.length} displayed</span>}
+    >
+      <MarketFilters q={q} />
+      {!list.length ? (
+        <Empty title="No matching markets">
+          Adjust the protocol, valuation or age filters.
+        </Empty>
+      ) : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Pool / base mint",
+                  "Protocol",
+                  "Reserve USD",
+                  "Volume · 24h",
+                  "Price · 24h",
+                  "Market cap / FDV",
+                  "Captured",
+                ].map((k) => (
+                  <th key={k}>{k}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((p) => (
+                <tr key={p.address}>
+                  <td>
+                    <Link href={"/pools/" + p.address}>{p.name}</Link>
+                    <small className="subline">
+                      <Link href={"/tokens/" + p.mint}>{short(p.mint)}</Link> ·{" "}
+                      {p.active ? "Monitoring" : "Discovered"}
+                    </small>
+                  </td>
+                  <td>{programs[p.program] || p.venue || p.dex}</td>
+                  <td>{money(p.reserve, true)}</td>
+                  <td>{money(p.volume, true)}</td>
+                  <td>{signed(p.change_h24)}</td>
+                  <td>
+                    {money(p.market_cap, true)} / {money(p.fdv, true)}
+                  </td>
+                  <td>{stamp(p.captured_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <SourceFoot>
+        Latest captured pool record · up to 100 results · pool age measured from
+        provider creation time
+      </SourceFoot>
+    </Panel>
+  );
+}
+export async function ProtocolTable({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
+  const data = await protocolTable(),
+    shown = compact ? data.filter((d) => d.active > 0).slice(0, 6) : data;
+  const total = data.reduce((n, d) => n + Number(d.reserve || 0), 0);
+  return (
+    <Panel
+      kicker="Cross-DEX comparison"
+      title="Liquidity by protocol"
+      action={
+        compact ? (
+          <Link className="heading-link" href="/dex">
+            Explore protocols →
+          </Link>
+        ) : undefined
+      }
+    >
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              {[
+                "Protocol",
+                "Active pools",
+                "Observed reserve",
+                "Share of sample",
+                "Volume · 24h",
+                ...(compact
+                  ? []
+                  : [
+                      "Buys / sells · 24h",
+                      "Directory coverage",
+                      "Direct event endpoint",
+                    ]),
+              ].map((k) => (
+                <th key={k}>{k}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((d) => (
+              <tr key={d.id}>
+                <td>
+                  <Link href={"/markets?dex=" + d.id}>{d.name}</Link>
+                </td>
+                <td>{d.active}</td>
+                <td>{money(d.reserve, true)}</td>
+                <td>
+                  {d.reserve != null && total > 0 ? (
+                    <span className="share-meter">
+                      <i
+                        style={{
+                          width:
+                            Math.max(1, (100 * Number(d.reserve)) / total) +
+                            "%",
+                        }}
+                      />
+                      {fmt((100 * Number(d.reserve)) / total, 1)}%
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+                <td>{money(d.volume, true)}</td>
+                {!compact && (
+                  <>
+                    <td>
+                      {fmt(d.buys)} / {fmt(d.sells)}
+                    </td>
+                    <td>{d.discovery_state}</td>
+                    <td>
+                      {d.direct_events
+                        ? "Authenticated"
+                        : d.last_error?.startsWith("CG_")
+                          ? "Check pending"
+                          : "See pool coverage"}
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!shown.length && (
+        <Empty title="Awaiting protocol sampling">
+          The directory and observed pools populate after discovery.
+        </Empty>
+      )}
+      <SourceFoot>
+        One latest record per monitored pool · USD reserve includes both assets
+        · sample shares exclude missing reserves
+      </SourceFoot>
+    </Panel>
+  );
+}

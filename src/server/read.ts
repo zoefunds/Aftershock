@@ -172,11 +172,12 @@ export async function reports(q = "", limit = 20, cursor?: string) {
     slug: string;
     latest: number;
     title: string;
+    study: string;
     published_at: string;
     as_of: string;
     n: number;
   }>(
-    "select r.id,r.slug,r.latest,v.payload->>'title' title,v.published_at,s.as_of,(s.result->>'uniqueTokens')::int n from reports r join report_versions v on v.report=r.id and v.version=r.latest join study_runs s on s.id=r.study where v.payload->>'title' ilike $1 and ($2::timestamptz is null or (v.published_at,r.id)<($2,$3::uuid)) order by v.published_at desc,r.id desc limit $4",
+    "select r.id,r.study,r.slug,r.latest,v.payload->>'title' title,v.published_at,s.as_of,(s.result->>'uniqueTokens')::int n from reports r join report_versions v on v.report=r.id and v.version=r.latest join study_runs s on s.id=r.study where v.payload->>'title' ilike $1 and ($2::timestamptz is null or (v.published_at,r.id)<($2,$3::uuid)) order by v.published_at desc,r.id desc limit $4",
     [
       "%" + q.slice(0, 100) + "%",
       boundary?.[0] ?? null,

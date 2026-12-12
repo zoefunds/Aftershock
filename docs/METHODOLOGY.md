@@ -1,5 +1,5 @@
 # Research methodology 1.0.0
-The Observatory monitors a disclosed, volume-ranked PumpSwap sample on Solana. Six Megafilter pages supply up to 120 distinct pools. We choose the first pool for each new base mint up to the monitoring limit. Listing, survivor and indexer biases affect all interpretations. The selected universe was observed after some historical events.
+The first frozen study used a volume-ranked PumpSwap sample on Solana. Six Megafilter pages supply up to 120 distinct pools. We choose the first pool for each new base mint up to the monitoring limit. Listing, survivor and indexer biases affect all interpretations. The selected universe was observed after some historical events.
 
 ## Event and response
 1. A source removal qualifies at combined USD ≥5,000, or ≥500 with reliable withdrawal intensity ≥20%. Large means ≥25,000 USD or reliable intensity ≥50%. A relative trigger above 100% is inconsistent and excluded.
@@ -26,3 +26,8 @@ pnpm exec tsx scripts/verify-study.ts
 ```
 
 Re-running acquisition later can change provider coverage and source IDs. Verify the frozen study input digest before comparing freshly collected data. Missing outcomes, inactive markets, routers grouping users, retrospective discovery and price resolution all constrain interpretation.
+
+## Ecosystem monitoring and reproducibility
+Current monitoring samples multiple DEXes, with a round-robin selection across volume-ranked provider lists. Additional directory entries rotate hourly. Each pool is counted once by address. A token is identified by its case-sensitive mint and can participate on either side of several pools. Figures describe the captured sample. One-hour reserve changes compare the same pools with paired snapshots. USD valuation changes alone cannot establish liquidity flow. A 20% absolute provider-reported 24h price move is an exploratory screen, independent of the withdrawal detector.
+
+The immutable first study can be reproduced from normalized frozen evidence with `pnpm reproduce --id d2f7a3c0-0024-42b7-87e1-a9789e6c80ad` in its research database. Reproduction recalculates 185 horizon records across 37 observations and verifies the original summary and evidence digests.

@@ -12,7 +12,13 @@ import {
 } from "../../src/server/db";
 import { enqueue, lease, finish } from "../../src/server/queue";
 import { cg } from "../../src/server/provider";
-import { publish, editDraft, draft, runStudy } from "../../src/server/study";
+import {
+  publish,
+  editDraft,
+  draft,
+  runStudy,
+  reproduceStudy,
+} from "../../src/server/study";
 import { report, study, events } from "../../src/server/read";
 import { login, passwordHash, session, logout } from "../../src/server/auth";
 import { discover, iso, pollLiquidity } from "../../src/server/ingestion";
@@ -83,6 +89,11 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
   it("freezes deterministic input and per-horizon denominators", async () => {
     const s = await first("select * from study_runs where id=$1", [data.study]);
     expect(hash(s.inputs)).toBe(s.digest);
+    expect(await reproduceStudy(data.study)).toMatchObject({
+      reproduced: true,
+      events: 1,
+      horizonRecords: 5,
+    });
     expect(
       await runStudy(
         data.cohort,

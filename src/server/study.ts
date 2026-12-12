@@ -1,7 +1,14 @@
+import { gzipSync, gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import Decimal from "decimal.js";
 import { first, rows, transaction, hash } from "./db";
-import { eventById, calculate } from "./investigation";
+import {
+  eventById,
+  calculate,
+  captureInputs,
+  deriveMetrics,
+  type EventInputs,
+} from "./investigation";
 import { iso, sec } from "./ingestion";
 import { horizons, method, quantile } from "../domain/analytics";
 export const title =
@@ -102,6 +109,7 @@ export async function runStudy(
     );
     const used = new Set<string>(),
       observations: Observation[] = [];
+    const windows: { id: string; digest: string; compressed: Buffer }[] = [];
     const excluded: { id: string; reason: string }[] = [];
     for (const c of candidates) {
       if (used.has(c.mint)) {
@@ -110,7 +118,13 @@ export async function runStudy(
       }
       used.add(c.mint);
       const e = await eventById(c.id);
-      const metrics = await calculate(e, sec(asOf), cohort.id);
+      const input = await captureInputs(e, sec(asOf), cohort.id);
+      const metrics = deriveMetrics(input);
+      windows.push({
+        id: e.id,
+        digest: hash(input),
+        compressed: gzipSync(JSON.stringify(input), { level: 3 }),
+      });
       observations.push({
         id: e.id,
         pool: e.pool,
@@ -188,6 +202,13 @@ export async function runStudy(
           m.horizon,
           m,
         ]);
+    for (const w of windows)
+      await rows("insert into study_evidence_windows values($1,$2,$3,$4)", [
+        stored.id,
+        w.id,
+        w.digest,
+        w.compressed,
+      ]);
     return stored.id as string;
   }, true);
 }
@@ -300,4 +321,70 @@ export async function publish(id: string, expected: string, reviewed: boolean) {
     ]);
     return { slug: r.slug, version, digest: expected };
   });
+}
+
+/** Backfill archives for pre-archive studies only when every recomputed metric agrees. */
+export async function archiveLegacyStudy(id: string) {
+  return transaction(async () => {
+    const s = await first(
+      "select cohort,as_of,inputs,digest from study_runs where id=$1",
+      [id],
+    );
+    if (!s || hash(s.inputs) !== s.digest) throw new Error("STUDY_DIGEST");
+    for (const o of s.inputs.observations as Observation[]) {
+      if (
+        await first(
+          "select 1 from study_evidence_windows where study=$1 and investigation=$2",
+          [id, o.id],
+        )
+      )
+        continue;
+      const e = await eventById(o.id);
+      const input = await captureInputs(
+        { ...e, rpc_status: o.rpc, association: o.association },
+        sec(s.as_of),
+        s.cohort,
+      );
+      if (hash(deriveMetrics(input)) !== hash(o.metrics))
+        throw new Error("ARCHIVE_SOURCE_CHANGED");
+      await rows("insert into study_evidence_windows values($1,$2,$3,$4)", [
+        id,
+        o.id,
+        hash(input),
+        gzipSync(JSON.stringify(input), { level: 3 }),
+      ]);
+    }
+  }, true);
+}
+export async function reproduceStudy(id: string) {
+  const s = await first(
+    "select digest,inputs,result from study_runs where id=$1",
+    [id],
+  );
+  if (!s || hash(s.inputs) !== s.digest) throw new Error("STUDY_DIGEST");
+  const observations: Observation[] = [];
+  for (const o of s.inputs.observations as Observation[]) {
+    const archive = await first(
+      "select digest,compressed_inputs from study_evidence_windows where study=$1 and investigation=$2",
+      [id, o.id],
+    );
+    if (!archive) throw new Error("ARCHIVE_UNAVAILABLE");
+    const input = JSON.parse(
+      gunzipSync(archive.compressed_inputs).toString("utf8"),
+    ) as EventInputs;
+    if (hash(input) !== archive.digest) throw new Error("ARCHIVE_DIGEST");
+    const metrics = deriveMetrics(input);
+    if (hash(metrics) !== hash(o.metrics))
+      throw new Error("FROZEN_METRIC_MISMATCH");
+    observations.push({ ...o, metrics });
+  }
+  if (hash(summarize(observations)) !== hash(s.result.summary))
+    throw new Error("FROZEN_SUMMARY_MISMATCH");
+  return {
+    id,
+    digest: s.digest,
+    events: observations.length,
+    horizonRecords: observations.reduce((n, o) => n + o.metrics.length, 0),
+    reproduced: true,
+  };
 }

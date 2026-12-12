@@ -4,6 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  ChartNoAxesCombined,
+  Network,
+  History,
+  Waves,
+  Coins,
+  NotebookPen,
   ArrowUpRight,
   BookOpen,
   ChevronRight,
@@ -20,9 +26,15 @@ import {
 } from "lucide-react";
 const navigation = [
   { name: "Observatory", href: "/", icon: Activity },
+  { name: "Markets", href: "/markets", icon: ChartNoAxesCombined },
+  { name: "DEX Intelligence", href: "/dex", icon: Network },
   { name: "Investigations", href: "/investigations", icon: ScanLine },
+  { name: "Event Replay", href: "/event-replay", icon: History },
+  { name: "Liquidity Flows", href: "/flows", icon: Waves },
+  { name: "Token Intelligence", href: "/tokens", icon: Coins },
   { name: "Research Lab", href: "/research", icon: FlaskConical },
-  { name: "Reports", href: "/reports", icon: FileText },
+  { name: "Research Studio", href: "/studio", icon: NotebookPen },
+  { name: "Published Reports", href: "/reports", icon: FileText },
 ];
 const resources = [
   { name: "Methodology", href: "/methodology", icon: BookOpen },

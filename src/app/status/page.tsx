@@ -6,6 +6,9 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "System status" };
 export default async function Page() {
   const s = await status();
+  const counts = await first(
+    "select count(distinct dex)::int n from pools where active",
+  );
   const run = await first(
     "select max(finished_at) at from job_runs where status='done'",
   );
@@ -77,7 +80,7 @@ export default async function Page() {
         <div className="content">
           <dl className="meta-list">
             {[
-              ["Tracked DEX", s.monitored ? "PumpSwap" : "Awaiting discovery"],
+              ["Monitored protocols", String(counts.n)],
               ["Last pool snapshot", stamp(s.last_snapshot)],
               ["Last completed liquidity window", stamp(s.asOf)],
               ["Last successful job", stamp(run?.at)],

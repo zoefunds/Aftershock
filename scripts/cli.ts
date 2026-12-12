@@ -3,10 +3,11 @@ import { writeFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { db, first, rows } from "../src/server/db";
-import { cg, resolveDex, rpcEvidence } from "../src/server/provider";
+import { cg, rpcEvidence } from "../src/server/provider";
+import { directory, documentsEvents } from "../src/server/protocols";
 import { discover, sec, storeCandles } from "../src/server/ingestion";
 import { schedule, workOne } from "../src/server/worker";
-import { runStudy, draft, publish } from "../src/server/study";
+import { runStudy, draft, publish, reproduceStudy } from "../src/server/study";
 import { passwordHash } from "../src/server/auth";
 const [command, ...args] = process.argv.slice(2);
 const { values } = parseArgs({
@@ -28,7 +29,8 @@ async function probe() {
   outputs.auth = "accepted";
   const usage = await cg.usage();
   outputs.rpm = usage.value.rate_limit_request_per_minute;
-  const dex = await resolveDex();
+  const dex = (await directory()).find((p) => documentsEvents(p.name))?.id;
+  if (!dex) throw new Error("NO_DOCUMENTED_EVENT_DEX");
   outputs.dex = dex;
   const p = (await cg.discover(dex, 1)).value.data[0];
   if (!p) throw new Error("NO_DISCOVERED_POOL");
@@ -108,6 +110,10 @@ async function main() {
     case "ingest":
       await schedule();
       console.log(await workOne());
+      break;
+    case "reproduce":
+      if (!values.id) throw new Error("STUDY_ID_REQUIRED");
+      console.log(await reproduceStudy(values.id));
       break;
     case "study": {
       const id = await runStudy(values.cohort, values.asOf, values.from);

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { poolSchema } from "../domain/schemas";
-import { cg, resolveDex, ProviderError } from "./provider";
+import { cg, ProviderError } from "./provider";
 import { rows, first, transaction, hash, limit } from "./db";
+import { directory, documentsEvents } from "./protocols";
 import { enqueue } from "./queue";
 const day = 86400;
 export const sec = (iso: string) => Math.floor(Date.parse(iso) / 1000);
@@ -20,43 +21,50 @@ export async function coverage(
     [scope, kind, iso(lo), iso(hi), status, reason, sources],
   );
 }
-async function savePool(
-  p: z.infer<typeof poolSchema>,
-  source: string,
-  at: string,
-) {
-  const a = p.attributes,
-    r = p.relationships;
-  const [base, quote] = [r.base_token.data.id, r.quote_token.data.id];
-  const symbols = a.name.split(" / ");
-  await rows(
-    "insert into tokens(mint,symbol) values($1,$2),($3,$4) on conflict(mint) do nothing",
-    [base, symbols[0] ?? null, quote, symbols[1] ?? null],
+type PoolRecord = { p: z.infer<typeof poolSchema>; source: string; at: string };
+export async function saveMarkets(records: PoolRecord[]) {
+  if (!records.length) return;
+  const input = JSON.stringify(
+    records.map(({ p, source, at }) => {
+      const a = p.attributes,
+        r = p.relationships;
+      return {
+        pool: a.address,
+        dex: r.dex.data.id,
+        mint: r.base_token.data.id,
+        quote: r.quote_token.data.id,
+        name: a.name,
+        created: a.pool_created_at,
+        source,
+        at,
+        reserve: a.reserve_in_usd,
+        price: a.base_token_price_usd,
+        volume: a.volume_usd.h24,
+        transactions: a.transactions?.h24,
+        cap: a.market_cap_usd,
+        fdv: a.fdv_usd,
+        change: a.price_change_percentage?.h24,
+      };
+    }),
   );
-  await rows(
-    "insert into pools(address,dex,mint,quote,name,created_at,source_id) values($1,$2,$3,$4,$5,$6,$7) on conflict(address) do update set name=excluded.name,source_id=excluded.source_id",
-    [
-      a.address,
-      r.dex.data.id,
-      base,
-      quote,
-      a.name,
-      a.pool_created_at ?? null,
-      source,
-    ],
-  );
-  await rows(
-    "insert into pool_snapshots(pool,bucket,captured_at,reserve,price,volume,transactions,source_id) values($1,date_bin(interval '5 minutes',$2::timestamptz,'2000-01-01'),$2,$3,nullif($4::numeric,0),$5,$6,$7) on conflict(pool,bucket) do nothing",
-    [
-      a.address,
-      at,
-      a.reserve_in_usd,
-      a.base_token_price_usd,
-      a.volume_usd.h24,
-      a.transactions?.h24 ?? null,
-      source,
-    ],
-  );
+  await transaction(async () => {
+    await rows(
+      `insert into tokens(mint,symbol)
+      select distinct on(mint) mint,symbol from (select x->>'mint' mint,split_part(x->>'name',' / ',1) symbol from jsonb_array_elements($1::jsonb) x union all select x->>'quote',split_part(x->>'name',' / ',2) from jsonb_array_elements($1::jsonb) x) t order by mint,symbol on conflict do nothing`,
+      [input],
+    );
+    await rows(
+      `insert into pools(address,dex,mint,quote,name,created_at,source_id)
+      select x->>'pool',x->>'dex',x->>'mint',x->>'quote',x->>'name',(x->>'created')::timestamptz,(x->>'source')::uuid from jsonb_array_elements($1::jsonb) x
+      on conflict(address) do update set name=excluded.name,source_id=excluded.source_id`,
+      [input],
+    );
+    await rows(
+      `insert into pool_snapshots(pool,bucket,captured_at,reserve,price,volume,transactions,source_id,market_cap,fdv,change_h24)
+      select x->>'pool',date_bin(interval '5 minutes',(x->>'at')::timestamptz,'2000-01-01'),(x->>'at')::timestamptz,(x->>'reserve')::numeric,nullif((x->>'price')::numeric,0),(x->>'volume')::numeric,x->'transactions',(x->>'source')::uuid,(x->>'cap')::numeric,(x->>'fdv')::numeric,(x->>'change')::numeric from jsonb_array_elements($1::jsonb) x on conflict do nothing`,
+      [input],
+    );
+  });
 }
 export async function discover(bucket: string) {
   const existing = await first(
@@ -64,24 +72,68 @@ export async function discover(bucket: string) {
     [bucket],
   );
   if (existing) return { cohort: existing.id };
-  const dex = await resolveDex(),
-    all = new Map<
-      string,
-      { p: z.infer<typeof poolSchema>; source: string; at: string }
-    >();
-  for (let page = 1; page <= 6; page++) {
-    const packet = await cg.discover(dex, page);
-    for (const p of packet.value.data)
-      if (p.relationships.dex.data.id === dex && !all.has(p.attributes.address))
-        all.set(p.attributes.address, {
-          p,
-          source: packet.source,
-          at: packet.at,
-        });
-    if (packet.value.data.length < 20) break;
+  const protocols = await directory();
+  // Core market families every cycle. Other directory entries rotate in bounded groups.
+  const core = protocols.filter((d) =>
+    /^(pumpswap|raydium(?:-clmm|-cpmm)?|orca|meteora(?:-damm-v[12]|-dlmm(?:-pro)?)?)$/.test(
+      d.id,
+    ),
+  );
+  const extra = protocols
+    .filter((d) => !core.includes(d))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const offset = extra.length
+    ? (Math.floor(sec(bucket) / 3600) * 6) % extra.length
+    : 0;
+  const sample = [
+    ...core,
+    ...[...extra.slice(offset), ...extra.slice(0, offset)].slice(0, 6),
+  ];
+  const groups: PoolRecord[][] = [];
+  const failures: string[] = [];
+  for (const adapter of sample) {
+    try {
+      const packet = await adapter.discover();
+      const records = packet.value.data
+        .filter((p) => p.relationships.dex.data.id === adapter.id)
+        .map((p) => ({ p, source: packet.source, at: packet.at }));
+      groups.push(records);
+      await rows(
+        "update protocols set discovery_state=$2,last_checked=now(),last_error=null where id=$1",
+        [adapter.id, records.length ? "Available" : "Currently unavailable"],
+      );
+      if (documentsEvents(adapter.name) && records.length) {
+        try {
+          const probe = await adapter.events(records[0].p.attributes.address);
+          await rows(
+            "update protocols set direct_events=true,event_source=$2 where id=$1",
+            [adapter.id, probe.source],
+          );
+        } catch (e) {
+          await rows("update protocols set last_error=$2 where id=$1", [
+            adapter.id,
+            e instanceof ProviderError ? e.code : "EVENT_PROBE_FAILED",
+          ]);
+        }
+      }
+    } catch (e) {
+      failures.push(adapter.id);
+      await rows(
+        "update protocols set discovery_state='Temporarily degraded',last_checked=now(),last_error=$2 where id=$1",
+        [adapter.id, e instanceof ProviderError ? e.code : "DISCOVERY_FAILED"],
+      );
+    }
   }
-  if (!all.size) throw new ProviderError("DISCOVERY_EMPTY");
-  const max = limit("MONITOR_POOL_LIMIT", 40, 1, 250);
+  const all = new Map<string, PoolRecord>();
+  for (let i = 0; i < Math.max(0, ...groups.map((g) => g.length)); i++)
+    for (const group of groups) {
+      const record = group[i];
+      if (record && !all.has(record.p.attributes.address))
+        all.set(record.p.attributes.address, record);
+    }
+  if (!all.size) throw new ProviderError("DISCOVERY_EMPTY", true);
+  const max = limit("MONITOR_POOL_LIMIT", 40, 1, 250),
+    addresses = [...all.keys()];
   return transaction(async () => {
     const cohort = await first(
       "insert into monitor_cohorts(as_of,criteria) values($1,$2) on conflict(as_of) do nothing returning id",
@@ -89,43 +141,36 @@ export async function discover(bucket: string) {
         bucket,
         {
           network: "solana",
-          dex,
-          sort: "h24_volume_usd_desc",
-          pageCap: 6,
+          dexes: sample.map((p) => p.id),
+          failed: failures,
+          sort: "round robin across DEXes, descending provider 24h volume within each",
+          pageCap: 1,
           limit: max,
-          primaryPool: "first discovered per base mint",
           prospective: false,
         },
       ],
     );
     if (!cohort) return {};
-    await rows("update pools set active=false where active");
-    const mints = new Set<string>();
-    let rank = 0;
-    for (const { p, source, at } of all.values()) {
-      await savePool(p, source, at);
-      const mint = p.relationships.base_token.data.id;
-      const reason = mints.has(mint)
-        ? "DUPLICATE_MINT"
-        : mints.size >= max
-          ? "MONITOR_LIMIT"
-          : null;
-      await rows("insert into cohort_members values($1,$2,$3,$4,$5)", [
-        cohort.id,
-        p.attributes.address,
-        ++rank,
-        !reason,
-        reason,
-      ]);
-      if (!reason) {
-        mints.add(mint);
-        await rows("update pools set active=true where address=$1", [
-          p.attributes.address,
-        ]);
-        await scheduleLiquidity(p.attributes.address, at);
-      }
-    }
-    return { discovered: all.size, selected: mints.size, cohort: cohort.id };
+    await saveMarkets([...all.values()]);
+    await rows(
+      "insert into cohort_members(cohort,pool,rank,selected,reason) select $1,p,i,i<=$3,case when i>$3 then 'MONITOR_LIMIT' end from unnest($2::text[]) with ordinality a(p,i)",
+      [cohort.id, addresses, max],
+    );
+    await rows(
+      "update pools set active=(address=any($1)) where active or address=any($1)",
+      [addresses.slice(0, max)],
+    );
+    const deep = await rows(
+      "select p.address from pools p join protocols d on d.id=p.dex where p.active and d.direct_events order by p.address",
+    );
+    for (const p of deep) await scheduleLiquidity(p.address, bucket);
+    return {
+      cohort: cohort.id,
+      discovered: all.size,
+      selected: Math.min(max, all.size),
+      protocols: groups.filter((g) => g.length).length,
+      failures,
+    };
   });
 }
 export async function snapshot() {
@@ -134,10 +179,13 @@ export async function snapshot() {
   );
   for (let i = 0; i < pools.length; i += 30) {
     const packet = await cg.multi(pools.slice(i, i + 30).map((p) => p.address));
-    await transaction(async () => {
-      for (const p of packet.value.data)
-        await savePool(p, packet.source, packet.at);
-    });
+    await saveMarkets(
+      packet.value.data.map((p) => ({
+        p,
+        source: packet.source,
+        at: packet.at,
+      })),
+    );
   }
   return { requested: pools.length };
 }

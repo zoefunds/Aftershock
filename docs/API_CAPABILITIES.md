@@ -7,3 +7,11 @@ On 12 December 2026 a private authenticated probe against CoinGecko Pro returned
 - Selected-mint five-minute OHLCV returned five buckets. SOL/USD range returned eleven observations in the requested hour. Granularity is validated per aligned horizon.
 - Mainnet RPC getHealth returned ok. A health response alone cannot establish transaction existence.
 - Meteora, holders, streaming and webhooks are disabled. The issuer excludes webhook access.
+
+## Multi-DEX verification · 12 December 2026
+
+The authenticated directory supplied 40 provider identifiers and a null next-page link. The first multi-DEX cohort returned 217 distinct pools, 40 selected across 12 DEX identifiers. One additional sampled DEX returned no pools. The registry reflects the live response. One provider identifier can encompass more than one deployed program. The Solana account-owner check identified Raydium AMM v4, CPMM and CLMM, Orca Whirlpool, Meteora DLMM and DAMM v2 in actual discovered pools. DAMM v1 has a documented program mapping; observed counts depend on the collected pools.
+
+Market snapshots use provider base/quote relationships, both valuation fields, reserve USD, trailing volume, price change and buy/sell counts. Token context uses the token-pools and token-info endpoints. The archive retains compressed private market responses for 24 hours with scheduled expiry. Provider key responses are excluded. Discovery follows the directory pagination links, then interleaves volume-ranked pool samples per protocol. Unsupported direct-event endpoints are excluded from the polling schedule. Both documented integrations returned direct event records with finalized mainnet transaction success and matching pool accounts. Instruction-level event semantics remain a separate evidence level.
+
+[CoinGecko endpoint catalog](https://docs.coingecko.com/reference/endpoint-overview) · [Direct liquidity events](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) · [Solana account retrieval](https://solana.com/developers/docs/rpc/http/getmultipleaccounts) · [Raydium deployments](https://docs.raydium.io/reference/program-addresses) · [Orca program](https://github.com/orca-so/whirlpools) · [Meteora DAMM v1](https://github.com/MeteoraAg/dynamic-amm-sdk) · [DAMM v2](https://github.com/MeteoraAg/damm-v2) · [DLMM](https://github.com/MeteoraAg/dlmm-sdk).

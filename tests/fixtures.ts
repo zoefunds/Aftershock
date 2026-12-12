@@ -68,7 +68,10 @@ export async function syntheticFetch(input: RequestInfo | URL) {
     };
   else if (path.endsWith("/dexes"))
     payload = { data: [{ id: "pumpswap", attributes: { name: "PumpSwap" } }] };
-  else if (path.endsWith("/megafilter"))
+  else if (
+    path.endsWith("/megafilter") ||
+    path.endsWith("/dexes/pumpswap/pools")
+  )
     payload = { data: [1, 2, 3, 4, 5].map(pool) };
   else if (path.endsWith("/liquidity_events")) {
     const treated = path.includes("/" + key(1) + "/");

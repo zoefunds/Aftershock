@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { rows, first, transaction, limit } from "./db";
 export type Kind =
   | "discover"
+  | "token_context"
+  | "market_trades"
+  | "programs"
   | "peer_history"
   | "snapshot"
   | "liquidity"

@@ -27,7 +27,8 @@
     "study": "tsx scripts/cli.ts study",
     "publish": "tsx scripts/cli.ts publish",
     "admin:hash": "tsx scripts/cli.ts admin:hash",
-    "test:live": "tsx scripts/cli.ts test:live"
+    "test:live": "tsx scripts/cli.ts test:live",
+    "reproduce": "tsx scripts/cli.ts reproduce"
   },
   "dependencies": {
     "bs58": "6.0.0",

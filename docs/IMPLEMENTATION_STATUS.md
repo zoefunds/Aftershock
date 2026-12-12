@@ -38,3 +38,6 @@ The original event, pool, trade, RPC and frozen research records can be retained
 - P0 baseline verified · reviewed immutable Report 001, prior replay, RPC and comparison workflows. Recheck after migration.
 - P1 pending verification · cross-pool replay, lifecycle, flow and migration investigation, program identification and resilience.
 - P2 pending · propagation, advanced decoders and registration. Never infer migration from reserve USD changes alone.
+
+### Ecosystem foundation release
+Live local and hosted discovery both persisted 217 pools and selected 40 across 12 DEXes. The hosted validation retrieved actual direct-event records and matched RPC evidence for both documented protocols. Additive migrations retain historical cohorts and Report 001. New read models power protocol reserve shares, token profiles, observed liquidity flows, candidate migration pairs, pool coverage states, and the market filters. The first post-migration test run passed 13 unit and 7 PostgreSQL integration tests. Hosted browser and scheduler checks are still in progress.

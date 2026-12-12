@@ -1337,3 +1337,80 @@ details summary {
 .replay-flow svg {
   max-height: 65px;
 }
+.subline {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  margin-top: 5px;
+}
+.share-meter {
+  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  min-width: 70px;
+  align-items: center;
+  padding: 3px 5px;
+  font-variant-numeric: tabular-nums;
+}
+.share-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #24453e;
+  z-index: -1;
+  border-left: 2px solid var(--accent);
+}
+.shell > aside nav {
+  overflow-y: auto;
+  min-height: 0;
+}
+.market-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.registry-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.registry-list section,
+.evidence-row {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.sample-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 0.83rem;
+}
+.sample-strip a:hover,
+.table-scroll td a:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.lifecycle-row {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.lifecycle-row time {
+  color: var(--muted);
+}
+.lifecycle-row a {
+  margin-left: auto;
+  color: var(--accent);
+}
+.page-head p a {
+  overflow-wrap: anywhere;
+}

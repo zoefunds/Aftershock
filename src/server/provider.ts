@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { z } from "zod";
 import { setTimeout as delay } from "node:timers/promises";
 import {
@@ -111,7 +112,8 @@ async function request<T extends z.ZodType>(
           response.status === 429 || response.status >= 500,
         );
       }
-      const parsed = schema.safeParse(await limitedJson(response));
+      const raw = await limitedJson(response);
+      const parsed = schema.safeParse(raw);
       if (!parsed.success)
         throw new ProviderError("CG_SCHEMA_" + template.split("/").pop());
       const stored = await first(
@@ -127,6 +129,11 @@ async function request<T extends z.ZodType>(
           hash(parsed.data),
         ],
       );
+      if (path.startsWith("/onchain/"))
+        await rows(
+          "insert into market_response_archive(source,compressed) values($1,$2)",
+          [stored.id, gzipSync(JSON.stringify(raw), { level: 1 })],
+        );
       await health("coingecko", "ok");
       return { value: parsed.data, source: stored.id, at: stored.fetched_at };
     } catch (e) {
@@ -180,6 +187,7 @@ const poolPath = (p: string) => root + "/pools/" + address.parse(p);
 const template = root + "/pools/{pool}";
 const poolList = z.object({ data: z.array(poolSchema) });
 const dexList = z.object({
+  links: z.object({ next: z.string().nullable() }).optional(),
   data: z.array(
     z.object({ id: z.string(), attributes: z.object({ name: z.string() }) }),
   ),
@@ -211,6 +219,41 @@ export const cg = {
   },
   dexes: (page: number) =>
     get(root + "/dexes", root + "/dexes", { page }, dexList),
+  dexPools: (dex: string, page = 1) =>
+    get(
+      root +
+        "/dexes/" +
+        z
+          .string()
+          .regex(/^[a-zA-Z0-9_-]{1,100}$/)
+          .parse(dex) +
+        "/pools",
+      root + "/dexes/{dex}/pools",
+      { page, sort: "h24_volume_usd_desc" },
+      poolList,
+    ),
+  tokenPools: (mint: string) =>
+    get(
+      root + "/tokens/" + address.parse(mint) + "/pools",
+      root + "/tokens/{mint}/pools",
+      { page: 1 },
+      poolList,
+    ),
+  tokenInfo: (mint: string) =>
+    get(
+      root + "/tokens/" + address.parse(mint) + "/info",
+      root + "/tokens/{mint}/info",
+      {},
+      z.object({
+        data: z.object({
+          attributes: z.object({
+            holders: z
+              .object({ count: z.number().int().nonnegative().nullish() })
+              .nullish(),
+          }),
+        }),
+      }),
+    ),
   discover: (dex: string, page: number) =>
     get(
       "/onchain/pools/megafilter",
@@ -273,17 +316,6 @@ export const cg = {
       benchmark,
     ),
 };
-export async function resolveDex() {
-  for (let page = 1; page <= 8; page++) {
-    const { value } = await cg.dexes(page);
-    const dex = value.data.find(
-      (d) => d.attributes.name.toLowerCase().replaceAll(" ", "") === "pumpswap",
-    );
-    if (dex) return dex.id;
-    if (!value.data.length) break;
-  }
-  throw new ProviderError("PUMPSWAP_UNRESOLVED");
-}
 const txSchema = z.object({
   slot: z.number().int(),
   blockTime: z.number().int().nullable(),

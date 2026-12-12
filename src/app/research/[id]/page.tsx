@@ -26,7 +26,8 @@ export default async function Page({
           </Link>
         }
       >
-        {stamp(s.params.start)} — {stamp(s.asOf)} · PumpSwap
+        {stamp(s.params.start)} — {stamp(s.asOf)} ·{" "}
+        {s.params.criteria.dex ?? s.params.criteria.dexes?.join(", ")}
       </Header>
       <div className="stats">
         {[

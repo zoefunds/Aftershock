@@ -91,7 +91,7 @@ export async function enrich(id: string) {
     matched: analysis.some((x) => x.peer.value !== null),
   };
 }
-export async function calculate(
+export async function captureInputs(
   e: NonNullable<Awaited<ReturnType<typeof eventById>>>,
   asOf: number,
   cohortId?: string,
@@ -142,6 +142,53 @@ export async function calculate(
     "select extract(epoch from t)::double precision as t,price as p,source_id as source from benchmark_points where t between $1 and $2 order by t",
     [iso(t0 - 4200), iso(hi)],
   );
+  return {
+    e: {
+      pool: e.pool,
+      mint: e.mint,
+      quote: e.quote,
+      dex: e.dex,
+      created_at: e.created_at,
+      t0: e.t0,
+      usd: e.usd,
+      source_id: e.source_id,
+      provider_id: e.provider_id,
+      rpc_status: e.rpc_status,
+      association: e.association,
+    },
+    t0,
+    asOf,
+    members,
+    bars,
+    snapshots,
+    windows,
+    shocks,
+    flows,
+    trades,
+    sol,
+  };
+}
+export type EventInputs = Awaited<ReturnType<typeof captureInputs>>;
+export async function calculate(
+  e: NonNullable<Awaited<ReturnType<typeof eventById>>>,
+  asOf: number,
+  cohortId?: string,
+) {
+  return deriveMetrics(await captureInputs(e, asOf, cohortId));
+}
+export function deriveMetrics({
+  e,
+  t0,
+  asOf,
+  members,
+  bars,
+  snapshots,
+  windows,
+  shocks,
+  flows,
+  trades,
+  sol,
+}: EventInputs) {
   const win = (pool: string, kind: string) =>
     windows.filter((w) => w.scope === pool && w.kind === kind) as Window[];
   const candidates: Candidate[] = members.map((p) => ({

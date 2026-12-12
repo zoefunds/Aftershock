@@ -18,6 +18,12 @@ import {
   idSchema,
   slugSchema,
 } from "./read";
+import {
+  protocolTable,
+  marketList,
+  poolCapabilities,
+  ecosystemSummary,
+} from "./ecosystem";
 import { rows, first, take, transaction, hash } from "./db";
 import { login, logout, session } from "./auth";
 import { address } from "../domain/schemas";
@@ -280,7 +286,17 @@ export async function handle(req: NextRequest, path: string[]) {
     const limit = pageSize.parse(q.limit);
     let data: unknown = null,
       nextCursor: string | null = null;
-    let archive = false;
+    let archive = false,
+      dataTime: string | null = null;
+    if (root === "protocols" && path.length === 1) data = await protocolTable();
+    if (root === "markets" && path.length === 1) data = await marketList(q);
+    if (root === "ecosystem" && path.length === 1) {
+      const summary = await ecosystemSummary((q.dex || "").slice(0, 100));
+      data = summary;
+      dataTime = summary.as_of;
+    }
+    if (root === "pools" && sub === "capabilities" && path.length === 3)
+      data = await poolCapabilities(address.parse(key));
     if (root === "overview" && path.length === 1)
       data = await overview(
         z.enum(["24h", "7d"]).default("24h").parse(q.period),
@@ -354,20 +370,25 @@ export async function handle(req: NextRequest, path: string[]) {
       ]);
       data = { pools: p.items, events: e.items, reports: r.items };
     }
-    if (root === "studies" && path.length <= 2)
-      data = key ? await study(key) : await studies();
+    if (root === "studies" && path.length <= 2) {
+      const record = key ? await study(key) : null;
+      data = key ? record : await studies();
+      dataTime = record?.asOf ?? null;
+    }
     if (root === "reports" && path.length === 1) {
       const p = await reports(q.q, limit, q.cursor);
       data = p.items;
       nextCursor = p.nextCursor;
     }
     if (root === "reports" && path.length === 2) {
-      data = await report(
+      const revision = await report(
         slugSchema.parse(key),
         q.version
           ? z.coerce.number().int().positive().max(10000).parse(q.version)
           : undefined,
       );
+      data = revision;
+      dataTime = revision?.payload.asOf ?? null;
       archive = !!q.version;
     }
     if (root === "status" && path.length === 1) data = await status();
@@ -378,7 +399,7 @@ export async function handle(req: NextRequest, path: string[]) {
       200,
       {
         nextCursor,
-        asOf: health.asOf,
+        asOf: dataTime ?? health.asOf,
         freshness: archive ? "historical revision" : health.freshness,
       },
       archive

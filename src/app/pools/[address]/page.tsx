@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { poolCapabilities } from "@/server/ecosystem";
 import { poolDetail, bars } from "@/server/read";
 import { address } from "@/domain/schemas";
 import { Header, Stat, Panel, SourceFoot, Empty } from "@/components/ui";
@@ -20,7 +21,10 @@ export default async function Page({
     s = d.snapshot;
   const hi = new Date().toISOString(),
     lo = new Date(Date.parse(hi) - 7 * 86400000).toISOString();
-  const history = await bars(addr, lo, hi);
+  const [history, capability] = await Promise.all([
+    bars(addr, lo, hi),
+    poolCapabilities(addr),
+  ]);
   const values = history.map((v) => +v.close),
     min = Math.min(...values),
     max = Math.max(...values);
@@ -125,6 +129,43 @@ export default async function Page({
       <Panel title="Related investigations">
         <Feed items={d.events} />
         <SourceFoot>Pool-specific events</SourceFoot>
+      </Panel>
+      <Panel title="Analytical capabilities">
+        <div className="content">
+          <div className="market-links">
+            <Link className="button" href={"/tokens/" + p.mint}>
+              Base token lifecycle
+            </Link>
+            <Link className="button" href={"/tokens/" + p.quote}>
+              Quote token lifecycle
+            </Link>
+          </div>
+          {capability?.program && (
+            <p>
+              Finalized pool account owner ·{" "}
+              <a
+                href={
+                  "https://explorer.solana.com/address/" + capability.program
+                }
+              >
+                {capability.implementation || capability.program} ↗
+              </a>{" "}
+              · slot {capability.slot}
+            </p>
+          )}
+          <dl className="meta-list">
+            {capability?.capabilities.map(([label, state]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{state}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <SourceFoot>
+          Availability follows stored evidence for this pool. Account ownership
+          identifies the deployed program.
+        </SourceFoot>
       </Panel>
       <Panel title="Identity and coverage">
         <div className="content">

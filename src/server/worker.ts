@@ -12,6 +12,8 @@ import {
 } from "./ingestion";
 import { enrich } from "./investigation";
 import { runStudy } from "./study";
+import { tokenContext, sampleTrades } from "./market-history";
+import { verifyPoolPrograms } from "./programs";
 const bucket = (minutes: number) =>
   new Date(
     Math.floor(Date.now() / (minutes * 60000)) * minutes * 60000,
@@ -32,11 +34,25 @@ export async function schedule() {
   const s = bucket(limit("SNAPSHOT_INTERVAL_MIN", 5, 1, 1440));
   await enqueue("snapshot", "snapshot:" + s, {}, 2);
   const active = await rows(
-    "select address,mint from pools where active order by address",
+    "select p.address,p.mint,d.direct_events from pools p left join protocols d on d.id=p.dex where p.active order by p.address",
   );
   const end = sec(bucket(60));
+  await enqueue("programs", "owners:" + bucket(60), {}, 4);
   for (const p of active) {
-    await scheduleLiquidity(p.address, new Date().toISOString());
+    await enqueue(
+      "token_context",
+      "token:" + p.mint + ":" + bucket(1440),
+      { mint: p.mint },
+      7,
+    );
+    await enqueue(
+      "market_trades",
+      "trades:" + p.address + ":" + end,
+      { pool: p.address, hi: String(end) },
+      7,
+    );
+    if (p.direct_events)
+      await scheduleLiquidity(p.address, new Date().toISOString());
     await enqueue(
       "peer_history",
       "history:" + p.address + ":" + end,
@@ -63,6 +79,15 @@ export async function workOne(kinds?: Kind[]) {
   try {
     let counts: object = {};
     switch (j.kind) {
+      case "token_context":
+        await tokenContext(j.payload.mint);
+        break;
+      case "market_trades":
+        await sampleTrades(j.payload.pool, Number(j.payload.hi));
+        break;
+      case "programs":
+        await verifyPoolPrograms();
+        break;
       case "discover":
         counts = await discover(j.payload.asOf || bucket(60));
         break;
@@ -92,6 +117,9 @@ export async function workOne(kinds?: Kind[]) {
         await cg.usage();
         break;
       case "cleanup":
+        await rows(
+          "delete from market_response_archive where expires_at<now()",
+        );
         await rows("delete from trades where t<$1", [
           iso(
             Math.floor(Date.now() / 1000) -

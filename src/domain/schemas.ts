@@ -37,6 +37,15 @@ export const poolSchema = z.object({
     pool_created_at: time.nullish(),
     base_token_price_usd: optionalNumber,
     reserve_in_usd: optionalNumber,
+    market_cap_usd: optionalNumber,
+    fdv_usd: optionalNumber,
+    price_change_percentage: z
+      .object({
+        h24: z
+          .union([z.number(), z.string().regex(/^-?\d+(?:\.\d+)?$/)])
+          .nullish(),
+      })
+      .nullish(),
     volume_usd: z.object({ h24: optionalNumber }),
     transactions: z
       .object({

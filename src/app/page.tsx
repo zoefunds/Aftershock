@@ -10,6 +10,8 @@ import {
   MoveDownRight,
   ScanLine,
 } from "lucide-react";
+import { ProtocolTable } from "@/components/markets";
+import { ecosystemSummary } from "@/server/ecosystem";
 import { overview } from "@/server/read";
 import {
   Attribution,
@@ -29,8 +31,8 @@ export default async function Home({
   searchParams: Promise<{ period?: string }>;
 }) {
   const period = (await searchParams).period === "7d" ? "7d" : "24h";
-  const d = await overview(period),
-    r = d.featured;
+  const [d, eco] = await Promise.all([overview(period), ecosystemSummary()]);
+  const r = d.featured;
   return (
     <>
       <Header
@@ -50,7 +52,8 @@ export default async function Home({
           </div>
         }
       >
-        Track liquidity shifts and investigate the transactions behind them.
+        The investigative intelligence layer for Solana. Explore monitored
+        markets and trace liquidity shocks to their source.
       </Header>
       <div className="fresh-line">
         <span className="status-mark" />
@@ -92,11 +95,23 @@ export default async function Home({
           href="/reports"
         />
       </div>
+      <div className="sample-strip">
+        <Link href="/dex">{eco.protocols} monitored protocols</Link>
+        <Link href="/tokens">{eco.tokens} unique mints</Link>
+        <Link href="/markets">
+          {money(eco.reserve, true)} observed reserves
+        </Link>
+        <Link href="/markets?anomaly=yes">Price anomalies ↗</Link>
+      </div>
       <div className="overview-grid">
         <Panel
           kicker="Liquidity monitor"
           title="Observed liquidity flow"
-          action={<span className="chip">PumpSwap</span>}
+          action={
+            <Link className="chip" href="/flows">
+              Direct events ↗
+            </Link>
+          }
         >
           {d.flow.length ? (
             <FlowChart data={d.flow} lo={d.from} hi={d.to} step={d.step} />
@@ -178,6 +193,7 @@ export default async function Home({
           <ScanLine size={13} /> Observed withdrawals · newest first
         </SourceFoot>
       </Panel>
+      <ProtocolTable compact />
       <div className="footnote">
         Every market move has a story. Find the evidence. <Attribution />
       </div>
