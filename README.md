@@ -6,13 +6,17 @@
 
 ## Judge walkthrough · start here
 
+Start at the [public landing page](https://after--shock.vercel.app). Choose **Open dashboard** to enter the Observatory or **Replay a real event** to inspect the featured case. Both routes are public.
+
 [Watch the narrated walkthrough with captions](https://after--shock.vercel.app/demo) · [Read the evidence behind it](docs/DEMO_SCRIPT.md)
 
 | Step | Open | What to verify |
 | --- | --- | --- |
-| 1. Discover | [Live Observatory](https://after--shock.vercel.app) → [DEX Intelligence](https://after--shock.vercel.app/dex) | Compare the monitored sample, reserve USD, 24h volume and capture times. Select a protocol to see its actual pools. |
+| 1. Discover | [Live Observatory](https://after--shock.vercel.app/observatory) → [DEX Intelligence](https://after--shock.vercel.app/dex) | Compare the monitored sample, reserve USD, 24h volume and capture times. Select a protocol to see its actual pools. |
 | 2. Investigate | [ALM / SOL replay](https://after--shock.vercel.app/investigations/e6f7df17-4f9b-4b45-b545-d3bbe78e64ba) | Scrub the historical playhead, select the five-minute horizon, then open the RPC tab and its Solana Explorer transaction. |
 | 3. Check the research | [Frozen cohort](https://after--shock.vercel.app/research/d2f7a3c0-0024-42b7-87e1-a9789e6c80ad) → [Report 001, revision 1](https://after--shock.vercel.app/reports/anatomy-of-a-liquidity-shock-cbd279457a/1) | Follow the attrition from 61 withdrawals to 37 tokens and 24 eligible five-minute comparisons. Inspect sources, limitations and the exact revision permalink. |
+
+The [cross-DEX resilience edition](https://after--shock.vercel.app/reports/market/c6d89626-b9d0-4d79-874b-d6dfbce7dc77) also illustrates how the analysis handles sparse evidence. It retained 58 distinct base mints from 91 qualifying withdrawals. Zero pairs met the matching criteria, so it publishes the sample and withholds a protocol comparison.
 
 **Run the published research check.** With Git and Node 24 installed, these commands work from an empty directory. The check makes three public reads. It verifies the revision SHA-256, checks the frozen study reference, independently recomputes the median from its observed distribution, and checks the linked evidence record and signature.
 
@@ -79,7 +83,7 @@ For **native PostgreSQL**, create an empty database owned by your local role, up
 pnpm worker
 ```
 
-Open [the local Observatory](http://localhost:3000), [status](http://localhost:3000/status) and [readiness check](http://localhost:3000/api/health/ready). The worker collects markets, enriches qualifying events, and stores coverage. An empty ledger immediately after setup means collection or enrichment is pending. To use a local production build, stop the development server and run `pnpm build && pnpm start`. [Operations and troubleshooting](docs/OPERATIONS.md)
+Open [the local landing page](http://localhost:3000), [Observatory](http://localhost:3000/observatory), [status](http://localhost:3000/status) and [readiness check](http://localhost:3000/api/health/ready). The worker collects markets, enriches qualifying events, and stores coverage. An empty ledger immediately after setup means collection or enrichment is pending. To use a local production build, stop the development server and run `pnpm build && pnpm start`. [Operations and troubleshooting](docs/OPERATIONS.md)
 
 ### Clean-checkout result · 12 December 2026
 

@@ -6,6 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [r, s] = await Promise.all([reports("", 50), studies()]);
   return [
     "/",
+    "/observatory",
     "/investigations",
     "/research",
     "/reports",

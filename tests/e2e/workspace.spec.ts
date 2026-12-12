@@ -6,7 +6,7 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/observatory");
   await expect(
     page.getByRole("heading", { name: "Market Observatory" }),
   ).toBeVisible();
@@ -109,7 +109,7 @@ test("keyboard search, responsive layouts, accessibility and API input checks", 
 }) => {
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/observatory");
     await expect(
       page.getByRole("heading", { name: "Market Observatory" }),
     ).toBeVisible();
@@ -180,4 +180,80 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
     "Awaiting ingestion",
   );
   expect(await page.evaluate(withinViewport)).toBe(true);
+});
+
+test("public introduction reflows and leads to the dashboard and research", async ({
+  page,
+}) => {
+  for (const [width, zoom] of [
+    [320, 1],
+    [390, 1],
+    [768, 1],
+    [1440, 1],
+    [1440, 2],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Find the evidence.",
+    );
+    await page.evaluate(async (value) => {
+      document.documentElement.style.zoom = String(value);
+      await document.fonts.ready;
+    }, zoom);
+    const defects = await page.evaluate(() => {
+      const issues: string[] = [];
+      if (
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth + 1
+      )
+        issues.push("document overflow");
+      for (const group of document.querySelectorAll(
+        ".lp-nav-inner,.lp-nav nav,.lp-hero,.lp-actions,.lp-coverage,.lp-coverage dl,.lp-work-grid,.lp-report,.lp-footer,.lp-chart-times",
+      )) {
+        const boxes = Array.from(group.children)
+          .map((el) => el.getBoundingClientRect())
+          .filter((box) => box.width > 0);
+        for (let i = 0; i < boxes.length; i++)
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i],
+              b = boxes[j];
+            if (
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+            )
+              issues.push(group.className);
+          }
+      }
+      return issues;
+    });
+    expect(defects).toEqual([]);
+  }
+  await page.evaluate(() => (document.documentElement.style.zoom = "1"));
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations.map((v) => v.id),
+  ).toEqual([]);
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page
+    .locator("main")
+    .getByRole("link", { name: "Open dashboard" })
+    .click();
+  await expect(page).toHaveURL(/\/observatory$/);
+  await expect(
+    page.getByRole("heading", { name: "Market Observatory" }),
+  ).toBeVisible();
+  await page.goto("/?period=7d&dex=pumpswap");
+  await expect(page).toHaveURL(/\/observatory\?period=7d&dex=pumpswap/);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Read the full study" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Executive summary" }),
+  ).toBeVisible();
 });

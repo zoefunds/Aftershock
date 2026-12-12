@@ -26,7 +26,7 @@ import {
   X,
 } from "lucide-react";
 const navigation = [
-  { name: "Observatory", href: "/", icon: Activity },
+  { name: "Observatory", href: "/observatory", icon: Activity },
   { name: "Markets", href: "/markets", icon: ChartNoAxesCombined },
   { name: "DEX Intelligence", href: "/dex", icon: Network },
   { name: "Investigations", href: "/investigations", icon: ScanLine },
@@ -48,6 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const search = useRef<HTMLDialogElement>(null),
     menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (path === "/") return;
     const update = () =>
       setTime(new Date().toISOString().slice(11, 19) + " UTC");
     update();
@@ -63,7 +64,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       clearInterval(t);
       document.removeEventListener("keydown", key);
     };
-  }, []);
+  }, [path]);
+  if (path === "/") return children;
   const links = (items: typeof navigation) =>
     items.map(({ name, href, icon: Icon }) => {
       const active = href === "/" ? path === "/" : path.startsWith(href);
@@ -84,7 +86,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       );
     });
   const logo = (
-    <Link className="brand" href="/" aria-label="AFTERSHOCK Observatory">
+    <Link className="brand" href="/" aria-label="AFTERSHOCK home">
       <svg aria-hidden="true" width="33" height="34" viewBox="0 0 42 40">
         <path
           d="M1 24h8l7-18 7 28 6-21 5 11h7"

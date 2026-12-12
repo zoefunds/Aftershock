@@ -1,5 +1,7 @@
 # AFTERSHOCK walkthrough
 
+To follow along, open the [landing page](https://after--shock.vercel.app) and select **Open dashboard** to reach the [Observatory](https://after--shock.vercel.app/observatory).
+
 The narrated walkthrough uses the real public app, its independently inspectable transaction and the immutable first publication. The recording includes closed captions. [Player](https://after--shock.vercel.app/demo) · [Video file](https://after--shock.vercel.app/demo/aftershock.mp4)
 
 | Approximate time | Screen and action | Question answered |

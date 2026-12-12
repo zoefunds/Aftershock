@@ -64,3 +64,11 @@ An anonymous production browser then opened 16 routes at 360 px, 768 px, 1440 px
 The status investigation found 93 terminal HTTP 400 jobs on protocols outside the documented direct-event scope, concentrated between 11:30 and 12:01 UTC. An observed 519 pending updates belonged to separate withdrawals in a single pool over 16 minutes and 25 seconds. The scheduler recorded 73 attempted tasks on the 21:15 UTC invocation. New telemetry gives overdue counts and age per class, recent successful and failed attempts, and cumulative terminal history. The worker retains each request and shares eligible historical reads.
 
 The new 30-minute resilience study engine captured a production draft containing 91 qualifying withdrawals, 58 distinct base mints and 15 SOL-adjusted observations across PumpSwap and Meteora DAMM v2. Independent SQL reproduced the group counts and available median. No cross-DEX pair met all matching criteria. The edition explicitly withholds the protocol contrast. One Meteora DLMM Pro pool also returned actual direct events and a finalized pool-account match during an independent spot check. Its DEX is outside the documented direct-event list and is excluded from this study.
+
+## Public entry and typography · 12 December
+
+The home page introduces AFTERSHOCK with the real ALM / SOL withdrawal, stored five-minute candles, sampled market coverage and links to published studies. The dashboard has a dedicated `/observatory` URL. Existing period and DEX bookmarks on the root route retain their filters. Landing and dashboard access are public.
+
+The landing page uses the same locally hosted Inter face as the workspace. The headline reaches 36 px on desktop and 30 px on phones, with 16 px introduction text and 15 px body text at the default browser setting. Dashboard page titles reach 30 px, report titles 32.25 px and dashboard metric values 26.25 px. Playwright checked the public route at 320, 390, 768 and 1440 px, plus 200% page zoom, keyboard navigation, automated accessibility and transitions to the dashboard and immutable report.
+
+The independently checked 58-mint resilience edition is [public](https://after--shock.vercel.app/reports/market/c6d89626-b9d0-4d79-874b-d6dfbce7dc77). Its production publication and anonymous reader were both verified.
