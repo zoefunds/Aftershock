@@ -45,9 +45,10 @@ export default async function Page({
       <Panel title="Market research editions">
         <div className="content">
           <p>
-            Freeze a paired sample to study protocol activity or token-level
-            liquidity fragmentation. Every edition retains its sample, time
-            bounds, calculation method and source references.
+            Freeze observations to study withdrawal resilience, protocol
+            activity or token-level liquidity fragmentation. Every edition
+            retains its sample, time bounds, calculation method and source
+            references.
           </p>
           {signedIn ? (
             <StudioControls />

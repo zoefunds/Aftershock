@@ -36,6 +36,14 @@ const feedback: Record<string, [number, string]> = {
     409,
     "Run multi-DEX discovery before creating a market study.",
   ],
+  RESILIENCE_COVERAGE_REQUIRED: [
+    422,
+    "This edition needs five SOL-adjusted outcomes overall and observations from two documented protocols.",
+  ],
+  RESILIENCE_SAMPLE_LIMIT: [
+    422,
+    "The sample exceeds the 500-mint edition limit.",
+  ],
   INSUFFICIENT_PROTOCOL_COVERAGE: [
     409,
     "At least two protocols with eligible paired snapshots are required.",
@@ -158,7 +166,9 @@ export async function handle(req: NextRequest, path: string[]) {
       if (key === "market-studies" && req.method === "POST") {
         if (path.length === 2) {
           const { kind } = z
-            .object({ kind: z.enum(["activity", "fragmentation"]) })
+            .object({
+              kind: z.enum(["activity", "fragmentation", "resilience"]),
+            })
             .strict()
             .parse(await body(req));
           return respond({ id: await freezeMarkets(kind) }, 201);

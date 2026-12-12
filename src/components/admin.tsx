@@ -105,7 +105,7 @@ export function Admin({ initial }: { initial: ConsoleData | null }) {
     return (
       <div className="reader">
         <Header eyebrow="Protected workspace" title="Operator sign-in">
-          Sign in to manage collection jobs and review research for publication.
+          Operators sign in to manage collection jobs and publish research.
         </Header>
         <form
           className="article-card stack"
@@ -133,6 +133,12 @@ export function Admin({ initial }: { initial: ConsoleData | null }) {
           </button>
           {notice}
         </form>
+        <p className="sub">
+          Reading the research?{" "}
+          <Link className="text-action" href="/reports">
+            Browse public reports →
+          </Link>
+        </p>
       </div>
     );
   return (

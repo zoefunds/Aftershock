@@ -64,6 +64,9 @@ export function StudioControls({
         <label>
           Research question
           <select name="kind">
+            <option value="resilience">
+              How did markets respond in the 30 minutes after withdrawals?
+            </option>
             <option value="activity">
               How does trading volume compare with reserve distribution?
             </option>

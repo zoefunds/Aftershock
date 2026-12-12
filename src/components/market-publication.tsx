@@ -2,14 +2,17 @@ import Link from "next/link";
 import { Header, Stat, Panel, SourceFoot, Attribution } from "./ui";
 import type { marketReport } from "@/server/market-study";
 import { fmt, money, signed, stamp, short } from "@/domain/display";
+import { ResiliencePublication } from "./resilience-publication";
 import { CopyAction } from "./actions";
 export function MarketPublication({
   study: s,
 }: {
   study: NonNullable<Awaited<ReturnType<typeof marketReport>>>;
 }) {
-  const d = s.result,
-    activity = d.kind === "activity",
+  const d = s.result;
+  if (d.kind === "resilience")
+    return <ResiliencePublication study={s} result={d} />;
+  const activity = d.kind === "activity",
     lead = d.groups[0];
   return (
     <>
