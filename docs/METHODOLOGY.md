@@ -1,0 +1,28 @@
+# Research methodology 1.0.0
+The Observatory monitors a disclosed, volume-ranked PumpSwap sample on Solana. Six Megafilter pages supply up to 120 distinct pools. We choose the first pool for each new base mint up to the monitoring limit. Listing, survivor and indexer biases affect all interpretations. The selected universe was observed after some historical events.
+
+## Event and response
+1. A source removal qualifies at combined USD ≥5,000, or ≥500 with reliable withdrawal intensity ≥20%. Large means ≥25,000 USD or reliable intensity ≥50%. A relative trigger above 100% is inconsistent and excluded.
+2. LWI is 100 × removed USD / reserve USD. Require a strictly prior, positive reserve observation at most 600 seconds old. Missing reserve leaves a dollar-triggered event eligible.
+3. Align the latest completed five-minute price bucket ending at or before the trigger and follow-up. Both prices must be positive and observed, within 600 seconds of target. The follow-up must be later than the trigger. Skip empty-volume bars. Measure 5m, 30m, 1h, 6h and 24h horizons separately.
+4. Return = 100 × (follow-up / baseline − 1). The SOL-adjusted difference is in percentage points. Benchmark spacing and lag must support the horizon. A horizon past the frozen as-of remains pending.
+5. HHI sums squared observed address shares in USD volume. Exclude flagged anomalous trades. Report top-one and top-five shares, observed address count and known buy/sell volume. Incomplete pages, unknown USD or more than 10% unknown actor volume downgrade completeness. Classification requires 20 eligible trades.
+6. Gross LRR is additions strictly after the trigger through the horizon divided by trigger USD. Net event flow is additions minus removals. Require full interval coverage and known values. Same-second flows with unknown order are explicitly counted as excluded. LRR can exceed one.
+7. Evidence coverage counts passed checks divided by all applicable checks. Pending counts in the denominator. RPC checks the returned signature, finalized outcome and pool account presence. Semantic instruction decoding remains unverified.
+
+## Matched study
+Use the earliest qualifying event per mint for the primary sample. Each control must share DEX and quote mint, have another base mint, predate the trigger and have complete no-qualifying-shock coverage in the previous hour. Require twelve contiguous volume-bearing, completed bars. Use only data available by event time for matching features. Post-event shocks flag sensitivity and never influence selection.
+
+Compute Euclidean distance from the difference in log(1+volume)/2, log(age+1 day), and asinh(volatility/0.02). Volatility is the population standard deviation of log close-to-close returns from the preceding hour. Full matching adds log reserve ratio when a valid treated baseline exists. Reduced matching omits reserve. Calipers require age+1 ratios from 1/3 to 3, reserve ratios from 0.2 to 5 where applicable, and distance ≤2.5. Resolve ties by case-sensitive address. Retain at most five distinct control mints. At least three usable control returns at a horizon are required for its peer-adjusted return.
+
+Subtract the control median from each treated event return, then summarize event-level differences. Quartiles linearly interpolate between ordered values at (n−1)q. The normalized path adds 100 to each return and uses the same events at each horizon for treated and control curves. Horizon sample sizes vary. The distribution and sign denominator are displayed alongside the estimates. A one-observation horizon is descriptive. No uncertainty interval or significance test is reported.
+
+## Reproduction
+The report identifies its immutable revision, study digest, as-of and code commit. Canonical JSON sorts object keys lexicographically and retains array order, decimal strings and UTC timestamps. The study digest covers stored parameters, membership, observations and exclusions. Revision SHA-256 covers the exact draft payload. The live verification command checks provider observations and independently recomputes one return and the five-minute peer median.
+
+```sh
+pnpm study --cohort <cohort-uuid> --asOf <UTC-ISO-time> --from <UTC-ISO-time>
+pnpm exec tsx scripts/verify-study.ts
+```
+
+Re-running acquisition later can change provider coverage and source IDs. Verify the frozen study input digest before comparing freshly collected data. Missing outcomes, inactive markets, routers grouping users, retrospective discovery and price resolution all constrain interpretation.

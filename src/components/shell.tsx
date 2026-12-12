@@ -1,17 +1,213 @@
-'use client';
-import Link from 'next/link';
-import {usePathname} from 'next/navigation';
-import {useEffect,useRef,useState} from 'react';
-import {Activity,ArrowUpRight,BookOpen,ChevronRight,FileText,FlaskConical,Layers3,Menu,PanelLeftClose,PanelLeftOpen,Search,ScanLine,SquareActivity,X} from 'lucide-react';
-const navigation=[{name:'Observatory',href:'/',icon:Activity},{name:'Investigations',href:'/investigations',icon:ScanLine},{name:'Research Lab',href:'/research',icon:FlaskConical},{name:'Reports',href:'/reports',icon:FileText}];
-const resources=[{name:'Methodology',href:'/methodology',icon:BookOpen},{name:'System status',href:'/status',icon:SquareActivity}];
-export function Shell({children}:{children:React.ReactNode}){
- const path=usePathname(),[collapsed,setCollapsed]=useState(false),[time,setTime]=useState('UTC');
- const search=useRef<HTMLDialogElement>(null),menu=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const update=()=>setTime(new Date().toISOString().slice(11,19)+' UTC');update();const t=setInterval(update,1000);const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.current?.showModal()}};document.addEventListener('keydown',key);return()=>{clearInterval(t);document.removeEventListener('keydown',key)}},[]);
- const links=(items:typeof navigation)=>items.map(({name,href,icon:Icon})=>{const active=href==='/'?path==='/':path.startsWith(href);return <Link key={href} href={href} className={'nav-link '+(active?'active':'')} title={name} aria-label={name} aria-current={active?'page':undefined} onClick={()=>menu.current?.close()}><Icon size={18}/><span>{name}</span>{active&&<i/>}</Link>});
- const logo=<Link className="brand" href="/" aria-label="AFTERSHOCK Observatory"><svg aria-hidden="true" width="33" height="34" viewBox="0 0 42 40"><path d="M1 24h8l7-18 7 28 6-21 5 11h7" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinejoin="bevel"/></svg><strong>AFTERSHOCK</strong></Link>;
- const nav=<>{logo}<div className="scope"><span className="sol-mark">≋</span><div><b>Solana</b><small>MAINNET BETA</small></div></div><nav aria-label="Workspace"><div className="nav-label">Workspace</div>{links(navigation)}<div className="nav-label second">Reference</div>{links(resources)}</nav><div className="sidebar-foot"><Layers3 size={16}/><span>Data infrastructure<a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API <ArrowUpRight size={12}/></a></span></div></>;
- const current=[...navigation,...resources].find(n=>n.href==='/'?path==='/':path.startsWith(n.href))?.name??(path.startsWith('/pools')?'Pool intelligence':path.startsWith('/admin')?'Operator console':'Workspace');
- return <div className={'shell '+(collapsed?'collapsed':'')}><a href="#main" className="skip">Skip to content</a><aside>{nav}</aside><div className="workspace"><header className="topbar"><button className="icon-button collapse" aria-label={collapsed?'Expand navigation':'Collapse navigation'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>menu.current?.showModal()}><Menu size={20}/></button><span className="crumb-root">Workspace</span><ChevronRight size={13}/><b>{current}</b><button className="search-trigger" onClick={()=>search.current?.showModal()}><Search size={15}/><span>Search workspace</span><kbd>⌘ K</kbd></button><time suppressHydrationWarning>{time}</time></header><main id="main">{children}</main><footer><span>AFTERSHOCK <span className="muted">/ Solana market intelligence</span></span><Link href="/privacy">Privacy &amp; data rights</Link></footer></div><dialog ref={menu} className="menu-dialog"><button className="close" onClick={()=>menu.current?.close()} aria-label="Close navigation"><X/></button>{nav}</dialog><dialog ref={search} className="search-dialog"><div className="panel-head"><h2>Search workspace</h2><button className="icon-button" onClick={()=>search.current?.close()} aria-label="Close search"><X size={18}/></button></div><form action="/search" onSubmit={()=>search.current?.close()}><label htmlFor="global-search">Token, pool address or report title</label><input id="global-search" name="q" minLength={3} maxLength={100} required autoFocus/><button className="primary">Search records</button></form></dialog></div>
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  FileText,
+  FlaskConical,
+  Layers3,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  ScanLine,
+  SquareActivity,
+  X,
+} from "lucide-react";
+const navigation = [
+  { name: "Observatory", href: "/", icon: Activity },
+  { name: "Investigations", href: "/investigations", icon: ScanLine },
+  { name: "Research Lab", href: "/research", icon: FlaskConical },
+  { name: "Reports", href: "/reports", icon: FileText },
+];
+const resources = [
+  { name: "Methodology", href: "/methodology", icon: BookOpen },
+  { name: "System status", href: "/status", icon: SquareActivity },
+];
+export function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname(),
+    [collapsed, setCollapsed] = useState(false),
+    [time, setTime] = useState("UTC");
+  const search = useRef<HTMLDialogElement>(null),
+    menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const update = () =>
+      setTime(new Date().toISOString().slice(11, 19) + " UTC");
+    update();
+    const t = setInterval(update, 1000);
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        search.current?.showModal();
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+  const links = (items: typeof navigation) =>
+    items.map(({ name, href, icon: Icon }) => {
+      const active = href === "/" ? path === "/" : path.startsWith(href);
+      return (
+        <Link
+          key={href}
+          href={href}
+          className={"nav-link " + (active ? "active" : "")}
+          title={name}
+          aria-label={name}
+          aria-current={active ? "page" : undefined}
+          onClick={() => menu.current?.close()}
+        >
+          <Icon size={18} />
+          <span>{name}</span>
+          {active && <i />}
+        </Link>
+      );
+    });
+  const logo = (
+    <Link className="brand" href="/" aria-label="AFTERSHOCK Observatory">
+      <svg aria-hidden="true" width="33" height="34" viewBox="0 0 42 40">
+        <path
+          d="M1 24h8l7-18 7 28 6-21 5 11h7"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.6"
+          strokeLinejoin="bevel"
+        />
+      </svg>
+      <strong>AFTERSHOCK</strong>
+    </Link>
+  );
+  const nav = (
+    <>
+      {logo}
+      <div className="scope">
+        <span className="sol-mark">≋</span>
+        <div>
+          <b>Solana</b>
+          <small>MAINNET BETA</small>
+        </div>
+      </div>
+      <nav aria-label="Workspace">
+        <div className="nav-label">Workspace</div>
+        {links(navigation)}
+        <div className="nav-label second">Reference</div>
+        {links(resources)}
+      </nav>
+      <div className="sidebar-foot">
+        <Layers3 size={16} />
+        <span>
+          Data infrastructure
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CoinGecko API <ArrowUpRight size={12} />
+          </a>
+        </span>
+      </div>
+    </>
+  );
+  const current =
+    [...navigation, ...resources].find((n) =>
+      n.href === "/" ? path === "/" : path.startsWith(n.href),
+    )?.name ??
+    (path.startsWith("/pools")
+      ? "Pool intelligence"
+      : path.startsWith("/admin")
+        ? "Operator console"
+        : "Workspace");
+  return (
+    <div className={"shell " + (collapsed ? "collapsed" : "")}>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <aside>{nav}</aside>
+      <div className="workspace">
+        <header className="topbar">
+          <button
+            className="icon-button collapse"
+            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={18} />
+            ) : (
+              <PanelLeftClose size={18} />
+            )}
+          </button>
+          <button
+            className="icon-button mobile-menu"
+            aria-label="Open navigation"
+            onClick={() => menu.current?.showModal()}
+          >
+            <Menu size={20} />
+          </button>
+          <span className="crumb-root">Workspace</span>
+          <ChevronRight size={13} />
+          <b>{current}</b>
+          <button
+            className="search-trigger"
+            onClick={() => search.current?.showModal()}
+          >
+            <Search size={15} />
+            <span>Search workspace</span>
+            <kbd>⌘ K</kbd>
+          </button>
+          <time suppressHydrationWarning>{time}</time>
+        </header>
+        <main id="main">{children}</main>
+        <footer>
+          <span>
+            AFTERSHOCK{" "}
+            <span className="muted">/ Solana market intelligence</span>
+          </span>
+          <Link href="/privacy">Privacy &amp; data rights</Link>
+        </footer>
+      </div>
+      <dialog ref={menu} className="menu-dialog">
+        <button
+          className="close"
+          onClick={() => menu.current?.close()}
+          aria-label="Close navigation"
+        >
+          <X />
+        </button>
+        {nav}
+      </dialog>
+      <dialog ref={search} className="search-dialog">
+        <div className="panel-head">
+          <h2>Search workspace</h2>
+          <button
+            className="icon-button"
+            onClick={() => search.current?.close()}
+            aria-label="Close search"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <form action="/search" onSubmit={() => search.current?.close()}>
+          <label htmlFor="global-search">
+            Token, pool address or report title
+          </label>
+          <input
+            id="global-search"
+            name="q"
+            minLength={3}
+            maxLength={100}
+            required
+            autoFocus
+          />
+          <button className="primary">Search records</button>
+        </form>
+      </dialog>
+    </div>
+  );
 }

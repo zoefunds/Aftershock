@@ -18,3 +18,14 @@ Migrations applied twice to a private PostgreSQL 16 database. The first attempt 
 
 ## Analytical pipeline
 All 61 initial events now have five persisted horizon records. A separate live smoke run passed: 8 liquidity observations, 300 range trades, 10 OHLCV bars, 12 benchmark points and a successful finalized transaction with the pool address present. At 30 minutes, 14 of the initial 61 events have a usable matched return before selecting the primary event per token. Missing historical reserve and control outcomes remain visible. The first report requires frozen study generation and review.
+
+## Publication and first deployment
+Reviewed three actual provider records against the stored provider ID, kind, signature, timestamp and amount. All three had a successful finalized RPC transaction and matched pool account. Independently recomputing the ALM / SOL five-minute return from the stored closes yielded +0.715116%. The frozen cohort retained 37 tokens from 61 events, with 24 valid five-minute peer comparisons. An independent ordered-median calculation returned −0.657808 pp. The draft input and stored digest matched. Operator sign-in, exact preview, source inspection and explicit reviewed publication produced revision 1.
+- Public origin: https://after--shock.vercel.app (two hyphens).
+- Published revision: https://after--shock.vercel.app/reports/anatomy-of-a-liquidity-shock-cbd279457a/1
+- Hosted PostgreSQL: Neon Free through Vercel Marketplace. Vercel team verified Hobby. First transactional restore to the empty database preserved 120 pools, 61 investigations and 1 report revision.
+- Vercel Schedules beta accepted one static POST schedule at 15-minute intervals with 15-minute jitter. Hosting uses a 15-minute snapshot target because of Hobby limits. First production readiness, status and report requests returned HTTP 200. Automatic cycle observation is a separate release gate.
+- 11 deterministic analytics/schema/RPC tests and 7 PostgreSQL/provider integration scenarios passed on the first complete test run. Browser and regression tests are ongoing.
+
+## Browser and security gate
+The browser suite found an SVG title hydration mismatch and horizontal overflow in the ledger and zoomed top bar. Fixed title serialization, scoped the accessible table label and added container-aware layout. A rebuilt production app passed all three browser scenarios, covering search, filter, replay, clipboard, operator correction, CSRF denial, invalid requests, 360/768/1440px viewports, 200% zoom and WCAG A/AA automated checks. PostgreSQL and synthetic upstream regression tests passed independently. Production dependency audit reported zero known vulnerabilities. Gitleaks scanned the then-current Git history with redaction and reported zero findings.

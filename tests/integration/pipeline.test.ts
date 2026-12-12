@@ -1,0 +1,166 @@
+import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
+import { isolatedDatabase } from "../database";
+import { seed } from "../seed";
+import {
+  db,
+  first,
+  rows,
+  migrate,
+  hash,
+  take,
+  transaction,
+} from "../../src/server/db";
+import { enqueue, lease, finish } from "../../src/server/queue";
+import { cg } from "../../src/server/provider";
+import { publish, editDraft, draft, runStudy } from "../../src/server/study";
+import { report, study, events } from "../../src/server/read";
+import { login, passwordHash, session, logout } from "../../src/server/auth";
+import { discover, iso, pollLiquidity } from "../../src/server/ingestion";
+import { fixtureTime, key, syntheticFetch } from "../fixtures";
+let isolated: Awaited<ReturnType<typeof isolatedDatabase>>,
+  data: Awaited<ReturnType<typeof seed>>;
+beforeAll(async () => {
+  isolated = await isolatedDatabase();
+  await migrate();
+  await migrate();
+  data = await seed();
+}, 60000);
+afterAll(async () => {
+  await db().end();
+  await isolated?.dispose();
+});
+describe("isolated PostgreSQL and synthetic upstream", () => {
+  it("deduplicates inclusive pages, preserves distinct same-signature events and immutable membership", async () => {
+    vi.stubGlobal("fetch", syntheticFetch);
+    try {
+      await discover(iso(fixtureTime + 3000));
+      await pollLiquidity({
+        pool: key(1),
+        lo: String(fixtureTime - 7200),
+        hi: String(fixtureTime + 3000),
+      });
+      expect(
+        (await first("select count(*)::int n from liquidity_events")).n,
+      ).toBe(3);
+      expect(data.events).toHaveLength(2);
+      expect(
+        (await first("select count(*)::int n from cohort_members")).n,
+      ).toBe(5);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("publishes only reviewed immutable revisions and isolates draft reads", async () => {
+    const r = data.report;
+    expect(await report(r.slug)).toBeUndefined();
+    expect(await study(data.study)).toBeNull();
+    await expect(publish(r.id, r.draft_digest, false)).rejects.toThrow(
+      "REVIEW_REQUIRED",
+    );
+    await expect(publish(r.id, "wrong", true)).rejects.toThrow(
+      "REVISION_CONFLICT",
+    );
+    const firstVersion = await publish(r.id, r.draft_digest, true);
+    expect(firstVersion.version).toBe(1);
+    expect((await report(r.slug)).digest).toBe(
+      hash((await report(r.slug)).payload),
+    );
+    await expect(
+      rows("update report_versions set digest='changed' where report=$1", [
+        r.id,
+      ]),
+    ).rejects.toThrow("Frozen research record");
+    await draft(data.study);
+    const digest = await editDraft(
+      r.id,
+      r.draft_digest,
+      "Reviewed correction for the synthetic test.",
+    );
+    expect((await publish(r.id, digest, true)).version).toBe(2);
+    expect((await report(r.slug, 1)).digest).toBe(r.draft_digest);
+    expect((await study(data.study))?.result.uniqueTokens).toBe(1);
+  });
+  it("freezes deterministic input and per-horizon denominators", async () => {
+    const s = await first("select * from study_runs where id=$1", [data.study]);
+    expect(hash(s.inputs)).toBe(s.digest);
+    expect(
+      await runStudy(
+        data.cohort,
+        iso(fixtureTime + 3000),
+        iso(fixtureTime - 7200),
+      ),
+    ).toBe(data.study);
+    expect(s.result.summary[0].raw.n).toBe(1);
+    expect(s.result.summary[4].raw.n).toBe(0);
+  });
+  it("leases once under contention, reclaims expiry and rejects stale completion", async () => {
+    await enqueue("health", "test-lock");
+    const [a, b] = await Promise.all([lease(["health"]), lease(["health"])]);
+    const j = a ?? b;
+    expect([a, b].filter(Boolean)).toHaveLength(1);
+    await rows(
+      "update jobs set lease_until=now()-interval '1 minute' where id=$1",
+      [j!.id],
+    );
+    const next = await lease(["health"]);
+    expect(next!.id).toBe(j!.id);
+    await expect(finish(j!, null)).rejects.toThrow("LEASE_LOST");
+    await finish(next!, null);
+    expect(
+      (await first("select status from jobs where id=$1", [j!.id])).status,
+    ).toBe("done");
+  });
+  it("paginates without duplicates, validates bounds and rolls back quota reservations", async () => {
+    const a = await events({ limit: "1" }),
+      b = await events({ limit: "1", cursor: a.nextCursor! });
+    expect(a.items[0].id).not.toBe(b.items[0].id);
+    await expect(events({ limit: "51" })).rejects.toThrow();
+    await expect(events({ cursor: "!" })).rejects.toThrow();
+    await take("test-quota", "minute", 1);
+    await expect(
+      transaction(async () => {
+        await take("test-rollback", "minute", 1);
+        await take("test-quota", "minute", 1);
+      }),
+    ).rejects.toThrow("RATE_LIMIT");
+    expect(
+      await first("select * from rate_limits where scope='test-rollback'"),
+    ).toBeUndefined();
+  });
+  it("authenticates, revokes and stores only hashed sessions", async () => {
+    const password = "synthetic-operator-test-only";
+    process.env.ADMIN_PASSWORD_HASH = await passwordHash(password);
+    await expect(login("wrong")).rejects.toThrow("UNAUTHENTICATED");
+    const token = await login(password);
+    expect(await session(token)).toBe(true);
+    expect((await first("select id from admin_sessions")).id).not.toBe(token);
+    await logout(token);
+    expect(await session(token)).toBe(false);
+  });
+  it("handles permanent errors, retries transient failures, and rejects malformed provider JSON", async () => {
+    try {
+      for (const code of [400, 401, 403, 404]) {
+        const f = vi.fn(async () => new Response(null, { status: code }));
+        vi.stubGlobal("fetch", f);
+        await expect(cg.ping()).rejects.toThrow("CG_HTTP_" + code);
+        expect(f).toHaveBeenCalledTimes(1);
+      }
+      const f = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, { status: 429, headers: { "Retry-After": "0" } }),
+        )
+        .mockResolvedValueOnce(new Response(null, { status: 500 }))
+        .mockResolvedValueOnce(
+          Response.json({ gecko_says: "ok", extra: "ignored" }),
+        );
+      vi.stubGlobal("fetch", f);
+      expect((await cg.ping()).value.gecko_says).toBe("ok");
+      expect(f).toHaveBeenCalledTimes(3);
+      vi.stubGlobal("fetch", async () => Response.json({}));
+      await expect(cg.ping()).rejects.toThrow("CG_SCHEMA");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

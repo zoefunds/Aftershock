@@ -1,0 +1,158 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("discover, filter, scrub historical evidence and inspect a versioned report", async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Market Observatory" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("setup required", { exact: false }).first(),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "7 days" }).click();
+  await expect(page).toHaveURL(/period=7d/);
+  await page.getByRole("link", { name: "View all" }).click();
+  await page.getByLabel("Pool or mint").fill("no-matching-symbol");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByText("No matching investigations")).toBeVisible();
+  await page.getByRole("link", { name: "Clear", exact: true }).click();
+  await page.locator("a.instrument").first().click();
+  const slider = page.getByRole("slider");
+  await expect(slider).toBeVisible();
+  const before = await slider.inputValue();
+  await page.getByRole("button", { name: "Next observation" }).click();
+  expect(Number(await slider.inputValue())).toBeGreaterThanOrEqual(+before);
+  await page.getByRole("button", { name: "Restart replay" }).click();
+  expect(await slider.inputValue()).toBe(await slider.getAttribute("min"));
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "RPC", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Solana Explorer" }),
+  ).toHaveAttribute("href", /^https:\/\/explorer.solana.com\/tx\//);
+  await page.getByRole("link", { name: "30m", exact: true }).click();
+  await expect(page).toHaveURL(/window=30m/);
+  await page.goto("/reports");
+  await page.getByRole("link", { name: "Open report" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Executive summary" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Exact revision permalink" }).click();
+  await expect(page).toHaveURL(/\/1$/);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy revision link" }).click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    page.url(),
+  );
+  await page.getByRole("link", { name: "Inspect the frozen study" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Retained observations" }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("operator can review and publish a correction and revoke the session", async ({
+  page,
+  request,
+}) => {
+  const denied = await request.post("/api/v1/admin/jobs", {
+    headers: {
+      origin: "http://127.0.0.1:3289",
+      "x-aftershock-action": "operator",
+    },
+    data: { kind: "snapshot" },
+  });
+  expect(denied.status()).toBe(401);
+  expect((await request.post("/api/internal/tick")).status()).toBe(401);
+  await page.goto("/admin");
+  await page.getByLabel("Operator password").fill("synthetic-e2e-operator");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Operator console" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Queue snapshot" }).click();
+  await expect(page.getByRole("status")).toContainText(/Queued|queued/);
+  await page
+    .getByRole("button", { name: "Create review draft" })
+    .first()
+    .click();
+  await page
+    .getByLabel("Editorial introduction")
+    .fill("Synthetic correction approved by test operator.");
+  await page.getByRole("button", { name: "Save introduction" }).click();
+  await expect(page.getByRole("status")).toContainText("saved");
+  await page.getByRole("link", { name: "Review exact report layout" }).click();
+  await expect(
+    page.getByText("Synthetic correction approved by test operator."),
+  ).toBeVisible();
+  await page.goto("/admin");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Publish revision" }).click();
+  await expect(
+    page.getByRole("link", { name: "Open published revision" }),
+  ).toHaveAttribute("href", /\/2$/);
+  const csrf = await page.request.post("/api/v1/admin/jobs", {
+    data: { kind: "snapshot" },
+  });
+  expect(csrf.status()).toBe(403);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Operator password")).toBeVisible();
+});
+test("keyboard search, responsive layouts, accessibility and API input checks", async ({
+  page,
+  request,
+}) => {
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Market Observatory" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+  }
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByLabel("Token, pool address or report title")
+    .fill("Synthetic");
+  await page.getByRole("button", { name: "Search records" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Pool directory" }),
+  ).toBeVisible();
+  await page.locator("td .data-link").first().click();
+  await expect(
+    page.getByRole("heading", { name: "Identity and coverage" }),
+  ).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 720, height: 500 });
+  await page.evaluate(() => {
+    document.body.style.zoom = "200%";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  for (const ref of [
+    "/api/v1/events?limit=51",
+    "/api/v1/pools/invalid",
+    "/api/v1/events?from=invalid",
+  ])
+    expect((await request.get(ref)).status()).toBe(400);
+  expect((await request.get("/api/health/ready")).status()).toBe(503);
+});
