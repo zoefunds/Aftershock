@@ -134,3 +134,7 @@ Production uses Vercel Hobby, Neon Free and a 15-minute Vercel Schedule. Reads, 
 [Powered by CoinGecko API](https://www.coingecko.com/en/api) · [Solana Explorer](https://explorer.solana.com) · [TradingView Lightweight Charts](https://tradingview.github.io/lightweight-charts/)
 
 Original software is licensed under the [MIT License](LICENSE). Market data, provider marks and third-party libraries retain their own rights and terms. Bulk raw data export is disabled. Research is informational. [CoinGecko API terms](https://www.coingecko.com/en/api_terms) · [Long Tail Analytics, Data & Media track](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data)
+
+## Hackathon build and release evidence
+
+The repository began from an empty workspace on **12 December 2026**, during the Long Tail build window. The provider integrations, mainnet evidence checks, matched research engine, multi-DEX monitoring, immutable first publication and public interface were built for the Analytics, Data & Media track. [Hackathon compliance audit](HACKATHON_COMPLIANCE.md) · [Release status](docs/IMPLEMENTATION_STATUS.md)
