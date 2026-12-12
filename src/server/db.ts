@@ -40,7 +40,7 @@ export async function migrate(){
  })
 }
 export async function take(scope:string,unit:'minute'|'day'|'month'|'hour',limit:number){
- const r=await first("insert into rate_limits(scope,window,count) values($1,date_trunc($2,now()),1) on conflict(scope,window) do update set count=rate_limits.count+1 where rate_limits.count<$3 returning count",[scope,unit,limit]);
+ const r=await first("insert into rate_limits(scope,window_at,count) values($1,date_trunc($2,now()),1) on conflict(scope,window_at) do update set count=rate_limits.count+1 where rate_limits.count<$3 returning count",[scope,unit,limit]);
  if(!r)throw new Error('RATE_LIMIT');
  return Number(r.count);
 }

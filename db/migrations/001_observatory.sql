@@ -33,6 +33,6 @@ CREATE TABLE jobs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),key text UNIQUE 
 CREATE INDEX jobs_due ON jobs(status,priority,run_after);
 CREATE TABLE job_runs(job uuid REFERENCES jobs,attempt int NOT NULL,started_at timestamptz DEFAULT now(),finished_at timestamptz,status text NOT NULL,counts jsonb,PRIMARY KEY(job,attempt));
 CREATE TABLE provider_health(provider text PRIMARY KEY,last_attempt timestamptz,last_success timestamptz,status text NOT NULL,error_code text,limits jsonb);
-CREATE TABLE rate_limits(scope text,window timestamptz,count int NOT NULL,PRIMARY KEY(scope,window));
+CREATE TABLE rate_limits(scope text,window_at timestamptz,count int NOT NULL,PRIMARY KEY(scope,window_at));
 CREATE TABLE admin_sessions(id text PRIMARY KEY,expires_at timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE audit_log(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,action text NOT NULL,target text,at timestamptz NOT NULL DEFAULT now());
