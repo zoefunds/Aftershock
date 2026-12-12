@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { gzipSync } from "node:zlib";
 import { z } from "zod";
 import { setTimeout as delay } from "node:timers/promises";
@@ -22,7 +23,13 @@ export class ProviderError extends Error {
     super(code);
   }
 }
+const callBudget = new AsyncLocalStorage<{ left: number }>();
+export function withinCallBudget<T>(max: number, work: () => Promise<T>) {
+  return callBudget.run({ left: max }, work);
+}
 async function reserve() {
+  const budget = callBudget.getStore();
+  if (budget && budget.left-- <= 0) throw new ProviderError("PROBE_CALL_LIMIT");
   await transaction(async () => {
     const plan = (
       await first(

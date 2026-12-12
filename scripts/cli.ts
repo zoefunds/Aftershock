@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { db, first, rows } from "../src/server/db";
-import { cg, rpcEvidence } from "../src/server/provider";
+import { cg, rpcEvidence, withinCallBudget } from "../src/server/provider";
 import { directory, documentsEvents } from "../src/server/protocols";
 import { discover, sec, storeCandles } from "../src/server/ingestion";
 import { schedule, workOne } from "../src/server/worker";
@@ -32,21 +32,55 @@ async function probe() {
   const dex = (await directory()).find((p) => documentsEvents(p.name))?.id;
   if (!dex) throw new Error("NO_DOCUMENTED_EVENT_DEX");
   outputs.dex = dex;
-  const p = (await cg.discover(dex, 1)).value.data[0];
+  const sample = (await cg.discover(dex, 1)).value.data;
+  const p = sample[0];
   if (!p) throw new Error("NO_DISCOVERED_POOL");
   const pool = p.attributes.address,
     mint = p.relationships.base_token.data.id;
-  const events = await cg.liquidity(pool);
+  let events = await cg.liquidity(pool);
+  let evidencePool = pool;
+  for (const candidate of sample.slice(1, 4)) {
+    if (events.value.data.length) break;
+    evidencePool = candidate.attributes.address;
+    events = await cg.liquidity(evidencePool);
+  }
   outputs.liquidityRecords = events.value.data.length;
   const event = events.value.data[0];
   if (!event) throw new Error("NO_PROBE_OBSERVATION");
   const now = Math.floor(Date.now() / 1000) - 5;
-  outputs.candles = (
-    await cg.candles(pool, mint, now, 10)
-  ).value.data.attributes.ohlcv_list.length;
-  outputs.trades = (await cg.trades(pool, now - 900, now)).value.data.length;
+  const bars = (await cg.candles(pool, mint, now, 10)).value.data.attributes
+    .ohlcv_list;
+  outputs.candles = bars.length;
+  // First try the observed pool. A quiet interval is a valid response. For a
+  // nonempty schema check, query closed intervals with actual recorded volume.
+  let trades = (await cg.trades(pool, now - 900, now)).value.data.length;
+  for (const candidate of sample.slice(0, 4)) {
+    if (trades) break;
+    const addr = candidate.attributes.address;
+    const observed =
+      addr === pool
+        ? bars
+        : (
+            await cg.candles(
+              addr,
+              candidate.relationships.base_token.data.id,
+              now,
+              10,
+            )
+          ).value.data.attributes.ohlcv_list;
+    const last = observed
+      .filter((b) => Number(b[5]) > 0 && b[0] + 300 <= now)
+      .sort((a, b) => b[0] - a[0])[0];
+    if (last) {
+      trades = (await cg.trades(addr, last[0], last[0] + 299)).value.data
+        .length;
+      if (trades)
+        outputs.tradeWindowStart = new Date(last[0] * 1000).toISOString();
+    }
+  }
+  outputs.trades = trades;
   outputs.benchmark = (await cg.benchmark(now - 3600, now)).value.prices.length;
-  const tx = await rpcEvidence(event.attributes.tx_hash, pool);
+  const tx = await rpcEvidence(event.attributes.tx_hash, evidencePool);
   outputs.rpc = tx.status;
   outputs.poolAssociation = tx.association;
   console.log(JSON.stringify(outputs));
@@ -62,7 +96,7 @@ async function main() {
   switch (command) {
     case "probe":
     case "test:live":
-      await probe();
+      await withinCallBudget(29, probe);
       break;
     case "bootstrap": {
       const result = await discover(
