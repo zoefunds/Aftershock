@@ -11,7 +11,7 @@ export async function GET(
   let ready = false;
   try {
     const r = await first(
-      "select exists(select 1 from schema_migrations where name='001_observatory.sql') and exists(select 1 from source_records where endpoint like '%liquidity_events') and exists(select 1 from provider_health where provider='coingecko' and status='ok') as ready",
+      "select exists(select 1 from schema_migrations where name='011_coverage_lookup.sql') and exists(select 1 from source_records where endpoint like '%liquidity_events') and exists(select 1 from provider_health where provider='coingecko' and status='ok') as ready",
     );
     ready = !!r.ready && !!process.env.COINGECKO_API_KEY;
   } catch {}

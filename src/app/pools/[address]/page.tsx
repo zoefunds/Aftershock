@@ -183,7 +183,12 @@ export default async function Page({
               ["Pool", addr],
               ["Base mint", p.mint],
               ["Quote mint", p.quote],
-              ["Created", stamp(p.created_at)],
+              [
+                "Created",
+                p.created_at
+                  ? stamp(p.created_at)
+                  : "Provider omitted creation time",
+              ],
               ["Discovered", stamp(p.discovered_at)],
             ].map(([k, v]) => (
               <div key={k}>

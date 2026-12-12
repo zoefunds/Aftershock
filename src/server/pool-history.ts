@@ -1,7 +1,7 @@
 import { cg, ProviderError } from "./provider";
 import { first, rows, transaction, take } from "./db";
 import { iso } from "./ingestion";
-type Price = { t: string; value: string };
+type Price = { t: string; value: string; source_id: string };
 export async function collectPoolHistory(
   pool: string,
   mint: string,
@@ -51,7 +51,7 @@ export async function collectPoolHistory(
 export async function poolPriceHistory(pool: string, mint: string) {
   const points = (seconds: number) =>
     rows<Price>(
-      "select start_at+seconds*interval '1 second' t,c value from candles where pool=$1 and mint=$2 and seconds=$3 and start_at>=now()-interval '7 days' and start_at+seconds*interval '1 second'<=now() order by start_at",
+      "select start_at+seconds*interval '1 second' t,c value,source_id from candles where pool=$1 and mint=$2 and seconds=$3 and start_at>=now()-interval '7 days' and start_at+seconds*interval '1 second'<=now() order by start_at",
       [pool, mint, seconds],
     );
   let hourly = await points(3600);
@@ -81,7 +81,7 @@ export async function poolPriceHistory(pool: string, mint: string) {
       state: "available",
     };
   const snapshots = await rows<Price>(
-    "select captured_at t,price value from pool_snapshots where pool=$1 and captured_at>=now()-interval '7 days' and price is not null order by captured_at",
+    "select captured_at t,price value,source_id from pool_snapshots where pool=$1 and captured_at>=now()-interval '7 days' and price is not null order by captured_at",
     [pool],
   );
   const check = await first(
@@ -98,7 +98,7 @@ export async function poolPriceHistory(pool: string, mint: string) {
 }
 export function nextHistoryBatch(size: number) {
   return rows<{ address: string; mint: string }>(
-    `select p.address,p.mint from pools p left join pool_history_checks c on c.pool=p.address where c.pool is null or c.next_attempt<=now() order by (c.pool is null) desc,p.active desc,p.discovered_at desc,p.address limit $1`,
+    `select p.address,p.mint from pools p left join pool_history_checks c on c.pool=p.address where c.pool is null or c.next_attempt<=now() order by p.active desc,(c.pool is null) desc,p.discovered_at desc,p.address limit $1`,
     [size],
   );
 }

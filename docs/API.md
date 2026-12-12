@@ -11,6 +11,9 @@ All public reads are under `/api/v1`. The server returns JSON containing data an
 | events/{id}/comparison | horizon in seconds, one of 300, 1800, 3600, 21600, 86400. Controls, distances, data coverage and calculated differences. |
 | pools | Search q, limit and address cursor. Stored pool directory. |
 | pools/{address} | Pool/mint identity, latest snapshot, related investigations and same-mint pools. |
+| pools/{address}/capabilities | Read-only pool coverage with state, explanation and finalized account-owner information where available. A positive state is derived from actual observations. |
+| protocols, ecosystem, markets | Directory and monitored aggregates. Ecosystem accepts dex. Markets accepts dex, q, reserve, cap, days, active and anomaly. |
+| market-studies/{id} | Public immutable comparative market edition and its frozen inputs after operator review. |
 | pools/{address}/candles | window=1d or 7d. Up to 1,500 stored five-minute bars. |
 | search | q of 3–100 characters. Bounded stored pool, event and published report matches. |
 | studies, studies/{id} | Published studies and frozen aggregate results. Private studies require operator access. |

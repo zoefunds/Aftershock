@@ -1574,3 +1574,16 @@ time {
     text-align: left;
   }
 }
+@media (max-width: 680px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .filters label:first-child {
+    min-width: 0;
+  }
+  .filters :is(select, input):not([type="checkbox"]) {
+    width: 100%;
+    min-width: 0;
+  }
+}

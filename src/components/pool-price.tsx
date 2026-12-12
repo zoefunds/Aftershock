@@ -106,6 +106,39 @@ export function PoolPrice({
           )}
         </div>
       )}
+      {points.length > 0 && (
+        <details className="chart-data">
+          <summary>Inspect recent price observations</summary>
+          <div className="table-scroll">
+            <table>
+              <caption>
+                Latest {Math.min(10, points.length)} observations in this chart
+              </caption>
+              <thead>
+                <tr>
+                  <th>UTC</th>
+                  <th>USD price</th>
+                  <th>Source record</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points
+                  .slice(-10)
+                  .reverse()
+                  .map((p) => (
+                    <tr key={p.t}>
+                      <td>{stamp(p.t)}</td>
+                      <td>{p.value}</td>
+                      <td>
+                        <code>{p.source_id}</code>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
       <SourceFoot>
         {history.interval
           ? "Closed USD candles for the pool’s base mint."

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Attribution } from "./ui";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -181,6 +182,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             AFTERSHOCK{" "}
             <span className="muted">/ Solana market intelligence</span>
           </span>
+          <Attribution />
           <Link href="/privacy">Privacy &amp; data rights</Link>
         </footer>
       </div>

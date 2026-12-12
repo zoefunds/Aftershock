@@ -209,11 +209,11 @@ export async function overview(period: "24h" | "7d", dex = "") {
   const step = period === "24h" ? 3600 : 21600;
   const flow = await rows<{
     t: string;
-    adds: string;
-    removes: string;
+    adds: string | null;
+    removes: string | null;
     count: number;
   }>(
-    "select date_bin(make_interval(secs=>$3),t,'2000-01-01') as t,coalesce(sum(usd) filter(where kind='add'),0)::text adds,coalesce(sum(usd) filter(where kind='remove'),0)::text removes,count(*)::int count from liquidity_events l join pools p on p.address=l.pool where t between $1 and $2 and ($4='' or p.dex=$4) group by 1 order by 1",
+    "select date_bin(make_interval(secs=>$3),t,'2000-01-01') as t,case when count(*) filter(where kind='add' and usd is null)=0 then coalesce(sum(usd) filter(where kind='add'),0)::text end adds,case when count(*) filter(where kind='remove' and usd is null)=0 then coalesce(sum(usd) filter(where kind='remove'),0)::text end removes,count(*)::int count from liquidity_events l join pools p on p.address=l.pool where t between $1 and $2 and ($4='' or p.dex=$4) group by 1 order by 1",
     [lo, to, step, dex],
   );
   return {

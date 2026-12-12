@@ -1,5 +1,10 @@
 import { money, clock } from "@/domain/display";
-type Row = { t: string; adds: string; removes: string; count: number };
+type Row = {
+  t: string;
+  adds: string | null;
+  removes: string | null;
+  count: number;
+};
 export function FlowChart({
   data,
   lo,
@@ -75,22 +80,26 @@ export function FlowChart({
                   "Removed " + money(d.removes),
                 ].join(" · ")}
               </title>
-              <rect
-                x={px}
-                y={y - (Number(d.adds) / max) * height}
-                width={w}
-                height={(Number(d.adds) / max) * height}
-                rx="1.5"
-                fill="var(--accent)"
-              />
-              <rect
-                x={px}
-                y={y + 1}
-                width={w}
-                height={(Number(d.removes) / max) * height}
-                rx="1.5"
-                fill="var(--negative)"
-              />
+              {d.adds !== null && (
+                <rect
+                  x={px}
+                  y={y - (Number(d.adds) / max) * height}
+                  width={w}
+                  height={(Number(d.adds) / max) * height}
+                  rx="1.5"
+                  fill="var(--accent)"
+                />
+              )}
+              {d.removes !== null && (
+                <rect
+                  x={px}
+                  y={y + 1}
+                  width={w}
+                  height={(Number(d.removes) / max) * height}
+                  rx="1.5"
+                  fill="var(--negative)"
+                />
+              )}
             </g>
           );
         })}

@@ -1,17 +1,17 @@
 # Implementation status
 12 December 2026. The workspace started empty. BUILD.md preserves the supplied specification.
-## P0
-- [x] Read specification and inspect repository, tooling and credential presence.
-- [ ] Migrations, session security, durable queue, CI and reproducible setup.
-- [ ] CoinGecko discovery, liquidity, trades, candles and SOL benchmark; Solana evidence.
-- [ ] Deterministic metrics, matching, frozen study and reviewed report.
-- [ ] Observatory, filtered catalog, pool, replay, research, reader, status, methodology, admin.
-- [ ] Integration, browser, accessibility, production and live verification.
-- [ ] Real Report No. 001, deployment, screenshots, demo and submission checks.
-## P1 and P2
-Deferred until P0 passes. P1 covers Meteora, further detectors, migrations, holder context, study configuration, briefs, revisions, print/export and bookmarks. P2 covers streaming, graphs, assisted narrative, memo, embeds, alerts and additional DEXes.
-## External dependencies
-CoinGecko Analyst key absent at initial inspection. Operator review required for publishing research. Public hosting, repository publication and submission need owner access.
+## Release gates
+
+| Gate | Current evidence |
+| --- | --- |
+| Install and run | Anonymous clean clone, pinned Node/pnpm, PostgreSQL 16, migrations, authenticated probe, bootstrap, worker, publication and reproduction verified. See the public-clone record below. |
+| Market coverage | Dynamic CoinGecko directory, dedicated direct events on two protocols, seven-day hourly candles and mint-aware stored evidence. Production scheduler recorded 40 completed batches by 21:00 UTC. |
+| Market investigation and publication | Public Report 001 preserves a real shock study. The second immutable edition covers 40 pools across 11 protocols. Replay, RPC evidence, peer comparisons, corrections and digest verification have executable checks. |
+| Submission materials | Live application, public Git, original research, four product screenshots and a narrated walkthrough are accessible. All external filing and video upload belong to the entrant. |
+| Hosted CI | GitHub reported an account billing lock. Local unit, PostgreSQL integration, browser, type, lint and build checks run independently. |
+| Optional coverage | Program-specific event decoding has live positive checks for PumpSwap and DAMM v2. A candidate migration requires both event legs. Full launchpad histories, verified transfer-path migrations, advanced propagation and onchain report registration have no release claim. |
+
+The entries below preserve dated development checkpoints.
 
 ## Foundation and first collection
 Migrations applied twice to a private PostgreSQL 16 database. The first attempt caught a reserved SQL identifier before any migration was applied. Corrected and reran successfully. TypeScript check passed. The live Analyst probe and private bootstrap succeeded. The first cohort persisted 120 discovered pools, 40 monitored distinct base mints, 90 liquidity observations and 61 qualifying removals across 37 pools. All 40 initial liquidity jobs completed. Counts describe this snapshot only. Enrichment and publication gates are still open.
