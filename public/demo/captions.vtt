@@ -1,0 +1,153 @@
+WEBVTT
+
+1
+00:00:02.574 --> 00:00:05.835
+A price chart can show a move. What evidence
+
+2
+00:00:05.835 --> 00:00:09.095
+explains the market around it? Aftershock is a research
+
+3
+00:00:09.095 --> 00:00:12.355
+workspace for Solana. The Observatory shows the monitored sample,
+
+4
+00:00:12.355 --> 00:00:15.616
+when it was last collected, and gross liquidity flows
+
+5
+00:00:15.616 --> 00:00:18.876
+from CoinGecko. Each withdrawal in the event ledger opens
+
+6
+00:00:18.876 --> 00:00:19.600
+an investigation.
+
+7
+00:00:21.736 --> 00:00:25.159
+This is the published study’s example, the A L
+
+8
+00:00:25.159 --> 00:00:28.583
+M pool against SOL. CoinGecko recorded a withdrawal of
+
+9
+00:00:28.583 --> 00:00:32.006
+about one hundred fourteen thousand dollars. The historical replay
+
+10
+00:00:32.006 --> 00:00:35.430
+starts at the trigger. Watch the closed five minute
+
+11
+00:00:35.430 --> 00:00:38.853
+candles and volume as the playhead moves. There was
+
+12
+00:00:38.853 --> 00:00:42.277
+no eligible historical reserve snapshot, so withdrawal intensity stays
+
+13
+00:00:42.277 --> 00:00:42.657
+unavailable.
+
+14
+00:00:43.347 --> 00:00:47.082
+The evidence desk separates the provider’s observation from an
+
+15
+00:00:47.082 --> 00:00:50.817
+independent Solana check. Mainnet R P C returned a
+
+16
+00:00:50.817 --> 00:00:54.552
+successful finalized transaction and the pool address was present.
+
+17
+00:00:54.552 --> 00:00:58.287
+The explorer link opens the original signature. These facts
+
+18
+00:00:58.287 --> 00:01:02.021
+establish transaction context. The withdrawal classification and dollar value
+
+19
+00:01:02.021 --> 00:01:03.266
+come from CoinGecko.
+
+20
+00:01:03.968 --> 00:01:07.363
+At five minutes this pool gained about zero point
+
+21
+00:01:07.363 --> 00:01:10.758
+seven two percent, yet underperformed its matched peers by
+
+22
+00:01:10.758 --> 00:01:14.153
+about one percentage point. The controls were selected using
+
+23
+00:01:14.153 --> 00:01:17.548
+pre-event information. Each row shows its distance, measured return
+
+24
+00:01:17.548 --> 00:01:20.942
+and subsequent shock status. Longer horizons can be missing
+
+25
+00:01:20.942 --> 00:01:22.828
+when trading data runs out.
+
+26
+00:01:24.212 --> 00:01:27.701
+The frozen study started with one hundred twenty discovered
+
+27
+00:01:27.701 --> 00:01:31.191
+pools and forty monitored mints. Sixty one qualifying events
+
+28
+00:01:31.191 --> 00:01:34.680
+yielded thirty seven primary tokens. At five minutes, twenty
+
+29
+00:01:34.680 --> 00:01:38.169
+four had sufficient peers. The median peer-adjusted return was
+
+30
+00:01:38.169 --> 00:01:41.659
+minus zero point six six percentage points. The chart
+
+31
+00:01:41.659 --> 00:01:45.148
+and table show how quickly the denominator changes with
+
+32
+00:01:45.148 --> 00:01:45.923
+the horizon.
+
+33
+00:01:47.347 --> 00:01:51.005
+Report number one preserves the sample, findings, limitations, method
+
+34
+00:01:51.005 --> 00:01:54.662
+version and input digest. Its revision link is public
+
+35
+00:01:54.662 --> 00:01:58.320
+and printable. Researchers can open the example event, inspect
+
+36
+00:01:58.320 --> 00:02:01.978
+the source transaction and reproduce the results from frozen
+
+37
+00:02:01.978 --> 00:02:05.635
+inputs. Every market move has a story. Find the
+
+38
+00:02:05.635 --> 00:02:06.042
+evidence.

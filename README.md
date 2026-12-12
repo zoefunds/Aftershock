@@ -6,6 +6,8 @@
 
 ## Judge walkthrough · start here
 
+[Watch the narrated walkthrough with captions](https://after--shock.vercel.app/demo) · [Read the evidence behind it](docs/DEMO_SCRIPT.md)
+
 | Step | Open | What to verify |
 | --- | --- | --- |
 | 1. Discover | [Live Observatory](https://after--shock.vercel.app) → [DEX Intelligence](https://after--shock.vercel.app/dex) | Compare the monitored sample, reserve USD, 24h volume and capture times. Select a protocol to see its actual pools. |

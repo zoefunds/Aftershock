@@ -1,0 +1,14 @@
+# AFTERSHOCK walkthrough
+
+The narrated walkthrough uses the real public app, its independently inspectable transaction and the immutable first publication. The recording includes closed captions. [Player](https://after--shock.vercel.app/demo) · [Video file](https://after--shock.vercel.app/demo/aftershock.mp4)
+
+| Approximate time | Screen and action | Question answered |
+| --- | --- | --- |
+| 0:00–0:21 | Observatory, sampled market coverage and recent investigations | What can a researcher investigate? |
+| 0:22–0:43 | Open ALM / SOL; start and pause the historical replay | What changed around the recorded USD 114,235.91 withdrawal? |
+| 0:43–1:04 | Select RPC; inspect signature and Solana Explorer link | Which claims are independently corroborated? |
+| 1:04–1:24 | Select five minutes; inspect pool and peer responses | How did ALM move relative to comparable pools? |
+| 1:24–1:47 | Open the immutable cohort; inspect horizon denominators | How often can the calculation actually be made? |
+| 1:47–2:07 | Open report revision 1, provenance and exact permalink | How can another researcher cite and verify the result? |
+
+The original sample is specific to PumpSwap. The current market-monitoring universe is broader. Report 001 is preserved as published. For an independent arithmetic and checksum check, run the README's judge command.
