@@ -1,3 +1,4 @@
+import { queueHealth } from "@/server/workload";
 import { status } from "@/server/read";
 import { first } from "@/server/db";
 import { Header, Stat, Panel, SourceFoot, Badge } from "@/components/ui";
@@ -5,16 +6,30 @@ import { stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "System status" };
 export default async function Page() {
-  const s = await status();
+  const [s, queue] = await Promise.all([status(), queueHealth()]);
   const counts = await first(
     "select count(distinct dex)::int n from pools where active",
   );
   const run = await first(
     "select max(finished_at) at from job_runs where status='done'",
   );
-  const scheduler = await first(
-    "select started_at,finished_at,processed,status from scheduler_runs order by started_at desc limit 1",
-  );
+  const scheduler = queue.scheduler;
+  const historicalFailures = queue.failures.reduce((n, f) => n + f.count, 0);
+  const labels: Record<string, string> = {
+    snapshot: "Market snapshots",
+    liquidity: "Direct liquidity events",
+    discover: "Market discovery",
+    market_trades: "Historical trades",
+    peer_history: "Pool price windows",
+    enrich: "Investigation updates",
+    related_history: "Cross-pool replay histories",
+    token_context: "Token and holder context",
+    pool_history: "Weekly pool price histories",
+    programs: "Solana program ownership",
+    cleanup: "Storage maintenance",
+    health: "Provider checks",
+    study: "Research studies",
+  };
   return (
     <>
       <Header eyebrow="Collection health" title="System status">
@@ -27,21 +42,105 @@ export default async function Page() {
           hint="Active pools"
         />
         <Stat
-          label="Liquidity polling"
-          value={s.cadence + " min"}
-          hint="Configured interval"
+          label="Ready to process"
+          value={String(queue.groups.reduce((n, g) => n + g.due, 0))}
+          hint={s.running + " tasks running now"}
         />
         <Stat
-          label="Queue"
-          value={String(s.due)}
-          hint={s.running + " currently running"}
+          label="Completed · last hour"
+          value={String(queue.runs.completed)}
+          hint="Successful task attempts"
         />
         <Stat
-          label="Failed jobs"
-          value={String(s.failed)}
-          hint="Terminal attempts"
+          label="Failed · last hour"
+          value={String(queue.runs.failed)}
+          hint="Failed attempts, including retries"
         />
       </div>
+      <Panel title="Collection queue" kicker="Worker activity">
+        <div className="content">
+          <p>
+            {queue.budget.atLimit
+              ? "The daily collection limit has been reached. Historical tasks stay queued until the UTC reset."
+              : queue.budget.monitoringOnly
+                ? "The worker has reserved the remaining daily credits for market snapshots and direct liquidity events. Historical tasks stay queued until the UTC reset."
+                : "The worker collects current market data and processes historical research tasks in bounded batches."}
+          </p>
+          <p className="sub">
+            {queue.budget.used.toLocaleString("en-US")} provider requests
+            counted today against a configured daily budget of{" "}
+            {queue.budget.daily.toLocaleString("en-US")} · polling target{" "}
+            {s.cadence} minutes.
+          </p>
+        </div>
+        {queue.groups.length > 0 ? (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Ready to process</th>
+                  <th>Oldest due · UTC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {queue.groups.map((g) => (
+                  <tr key={g.kind}>
+                    <td>{labels[g.kind] ?? g.kind}</td>
+                    <td>{g.due}</td>
+                    <td>{stamp(g.oldest)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="content">No tasks are due at this check.</p>
+        )}
+        <SourceFoot>
+          Jobs represent collection or analysis tasks. Each pool can generate
+          several tasks.
+        </SourceFoot>
+      </Panel>
+      <Panel
+        title="Terminal job history"
+        action={<Badge>{historicalFailures} recorded</Badge>}
+      >
+        {queue.failures.length ? (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Reason</th>
+                  <th>Jobs</th>
+                  <th>Most recent · UTC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {queue.failures.map((f) => (
+                  <tr key={f.kind + f.code}>
+                    <td>{labels[f.kind] ?? f.kind}</td>
+                    <td>
+                      {f.code === "CG_HTTP_400"
+                        ? "CoinGecko rejected the request (HTTP 400)"
+                        : f.code}
+                    </td>
+                    <td>{f.count}</td>
+                    <td>{stamp(f.latest)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="content">No terminal job failures recorded.</p>
+        )}
+        <SourceFoot>
+          Cumulative jobs that stopped retrying. Recent attempt counts above
+          cover the last 60 minutes.
+        </SourceFoot>
+      </Panel>
       <Panel title="Provider status" action={<Badge>{s.freshness}</Badge>}>
         <div className="table-scroll">
           <table>
@@ -91,7 +190,7 @@ export default async function Page() {
                   : "Awaiting scheduled invocation",
               ],
               [
-                "Jobs completed in that invocation",
+                "Tasks attempted in that invocation",
                 String(scheduler?.processed ?? "—"),
               ],
               ["Methodology", s.method],

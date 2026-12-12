@@ -161,3 +161,9 @@ Original software is licensed under the [MIT License](LICENSE). Market data, pro
 ## Hackathon build and release evidence
 
 The repository began from an empty workspace on **12 December 2026**, during the Long Tail build window. The provider integrations, mainnet evidence checks, matched research engine, multi-DEX monitoring, immutable first publication and public interface were built for the Analytics, Data & Media track. [Hackathon compliance audit](HACKATHON_COMPLIANCE.md) · [Release status](docs/IMPLEMENTATION_STATUS.md)
+
+### Collection health and event resilience
+
+On [System status](https://after--shock.vercel.app/status), compare the oldest due task in each category with the latest scheduler invocation, recent completions, recent failures and cumulative terminal history. Historical tasks may wait for provider credits while the scheduler refreshes current pool observations.
+
+Research Studio can freeze a 30-minute withdrawal resilience edition using the operator form or `pnpm market:study draft resilience`. Review the recorded events, missing outcomes, price paths and cross-DEX matching criteria. The report displays paired contrasts only after five eligible pairs. Verify the edition with `pnpm market:study verify <id>`. [Research Studio](https://after--shock.vercel.app/studio)

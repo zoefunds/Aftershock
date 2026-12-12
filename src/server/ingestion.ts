@@ -408,6 +408,13 @@ export async function storeBenchmark(lo: number, hi: number) {
   );
 }
 export async function storeTrades(pool: string, lo: number, hi: number) {
+  if (
+    await first(
+      "select 1 from coverage_windows where scope=$1 and kind='trades' and status='complete' and lo<=$2 and hi>=$3 limit 1",
+      [pool, iso(lo), iso(hi)],
+    )
+  )
+    return;
   let cursor: string | undefined;
   const seen = new Set<string>(),
     sources: string[] = [];

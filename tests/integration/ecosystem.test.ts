@@ -142,3 +142,88 @@ it("labels real coverage and queued work independently of event eligibility", as
     ],
   ).toBe("No candles in window");
 });
+
+it("requires sufficient observed protocol coverage to create a resilience edition", async () => {
+  await expect(freezeMarkets("resilience")).rejects.toThrow(
+    "RESILIENCE_COVERAGE_REQUIRED",
+  );
+  expect(
+    (
+      await first(
+        "select count(*) n from market_studies where kind='resilience'",
+      )
+    ).n,
+  ).toBe("0");
+});
+
+it("collects overlapping price windows once and keeps independent requests due", async () => {
+  const { enqueue } = await import("../../src/server/queue");
+  const { workOne } = await import("../../src/server/worker");
+  const hi = Math.floor(fixtureTime / 300) * 300,
+    pool = key(2),
+    mint = key(12);
+  let calls = 0;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    calls++;
+    return syntheticFetch(input);
+  });
+  const jobs = await Promise.all(
+    [0, 1].map((i) =>
+      enqueue("peer_history", "batch-price-" + i, {
+        pool,
+        mint,
+        lo: String(hi - 600 - i * 300),
+        hi: String(hi),
+      }),
+    ),
+  );
+  const different = await enqueue(
+    "peer_history",
+    "batch-different",
+    { pool: key(3), mint: key(13), lo: String(hi - 600), hi: String(hi) },
+    9,
+  );
+  expect((await workOne(["peer_history"]))?.status).toBe("done");
+  expect(calls).toBe(1);
+  expect(
+    (
+      await rows("select status from jobs where id=any($1)", [
+        jobs.map((j) => j.id),
+      ])
+    ).map((j) => j.status),
+  ).toEqual(["done", "done"]);
+  expect(
+    (await first("select status from jobs where id=$1", [different.id])).status,
+  ).toBe("queued");
+  expect(
+    (
+      await first(
+        "select count(*) n from job_runs where job=any($1) and status='done'",
+        [jobs.map((j) => j.id)],
+      )
+    ).n,
+  ).toBe("2");
+});
+
+it("preserves retry capacity when quota defers a held job", async () => {
+  const { enqueue, lease, deferBudget } =
+    await import("../../src/server/queue");
+  const { id } = await enqueue("health", "budget-retry-test", {}, -10);
+  const held = await lease(["health"]);
+  expect(held?.id).toBe(id);
+  const resume = new Date(Date.now() + 3600000);
+  await deferBudget(held!, "CREDIT_BUDGET", resume);
+  expect(
+    await first(
+      "select status,attempts-retry_base remaining_attempts_used,run_after from jobs where id=$1",
+      [id],
+    ),
+  ).toMatchObject({
+    status: "queued",
+    remaining_attempts_used: 0,
+    run_after: resume.toISOString(),
+  });
+  expect(
+    (await first("select status from job_runs where job=$1", [id])).status,
+  ).toBe("deferred");
+});

@@ -1,33 +1,28 @@
 import { rows } from "./db";
-import { cg } from "./provider";
-import { saveMarkets, sec } from "./ingestion";
+import { refreshRelatedMarkets } from "./market-history";
+import { sec } from "./ingestion";
 import { enqueue } from "./queue";
 export async function scheduleRelatedHistory(
   pool: string,
   mint: string,
-  t0: number,
-  hi: number,
+  windows: { t0: number; hi: number }[],
+  cachedOnly = false,
 ) {
-  const packet = await cg.tokenPools(mint);
-  await saveMarkets(
-    packet.value.data
-      .filter((p) =>
-        [
-          p.relationships.base_token.data.id,
-          p.relationships.quote_token.data.id,
-        ].includes(mint),
-      )
-      .map((p) => ({ p, source: packet.source, at: packet.at })),
-  );
-  const peers = await rows(
-    `select address from market_latest where (mint=$1 or quote=$1) and address<>$2 and (created_at is null or created_at<=to_timestamp($3)) order by active desc,reserve desc nulls last,address limit 4`,
-    [mint, pool, t0],
+  if (!cachedOnly) await refreshRelatedMarkets(mint);
+  const peers = await rows<{ address: string; lo: number; hi: number }>(
+    `select p.address,min(w.t0-4200)::int lo,max(w.hi)::int hi
+   from jsonb_to_recordset($3) w(t0 integer,hi integer) cross join lateral(
+     select address from market_latest where (mint=$1 or quote=$1) and address<>$2
+      and (created_at is null or created_at<=to_timestamp(w.t0))
+     order by active desc,reserve desc nulls last,address limit 4
+   )p group by p.address`,
+    [mint, pool, JSON.stringify(windows)],
   );
   for (const p of peers)
     await enqueue(
       "peer_history",
-      "sibling:" + p.address + ":" + mint + ":" + t0 + ":" + hi,
-      { pool: p.address, mint, lo: String(t0 - 4200), hi: String(hi) },
+      "sibling:" + p.address + ":" + mint + ":" + p.lo + ":" + p.hi,
+      { pool: p.address, mint, lo: String(p.lo), hi: String(p.hi) },
       7,
     );
 }

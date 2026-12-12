@@ -35,7 +35,10 @@ export async function enqueue(
     [kind, key, payload, priority, after],
   );
 }
-export async function lease(kinds?: Kind[]): Promise<Job | undefined> {
+export async function lease(
+  kinds?: Kind[],
+  cachedRelatedOnly = false,
+): Promise<Job | undefined> {
   return transaction(async () => {
     const max = limit("MAX_JOB_ATTEMPTS", 5, 1, 12);
     await rows(
@@ -43,8 +46,8 @@ export async function lease(kinds?: Kind[]): Promise<Job | undefined> {
       [max],
     );
     const j = await first<Job>(
-      "with next as (select id from jobs where ((status='queued' and run_after<=now()) or (status='running' and lease_until<=now())) and attempts-retry_base<$2 and ($3::text[] is null or kind=any($3)) order by priority,run_after,id limit 1 for update skip locked) update jobs j set status='running',attempts=attempts+1,lease_token=$1,lease_until=now()+interval '3 minutes',updated_at=now() from next where j.id=next.id returning j.*",
-      [randomUUID(), max, kinds ?? null],
+      "with next as (select id from jobs where ((status='queued' and run_after<=now()) or (status='running' and lease_until<=now())) and attempts-retry_base<$2 and ($3::text[] is null or kind=any($3)) and (not $4::boolean or (kind='related_history' and exists(select 1 from token_pool_checks c where c.mint=jobs.payload->>'mint' and c.checked_at>now()-interval '24 hours'))) order by priority,run_after,id limit 1 for update skip locked) update jobs j set status='running',attempts=attempts+1,lease_token=$1,lease_until=now()+interval '3 minutes',updated_at=now() from next where j.id=next.id returning j.*",
+      [randomUUID(), max, kinds ?? null, cachedRelatedOnly],
     );
     if (j) {
       await rows(
@@ -85,6 +88,21 @@ export async function finish(
     await rows(
       "update job_runs set finished_at=now(),status=$3,counts=$4 where job=$1 and attempt=$2",
       [j.id, j.attempts, code ? "failed" : "done", counts],
+    );
+  });
+}
+
+export async function deferBudget(j: Job, code: string, until: Date) {
+  await transaction(async () => {
+    const owned = await first(
+      `update jobs set status='queued',error_code=$3,run_after=$4,retry_base=retry_base+1,
+      lease_token=null,lease_until=null,updated_at=now() where id=$1 and lease_token=$2 and lease_until>now() returning id`,
+      [j.id, j.lease_token, code, until],
+    );
+    if (!owned) throw new Error("LEASE_LOST");
+    await rows(
+      "update job_runs set status='deferred',finished_at=now(),counts=$3 where job=$1 and attempt=$2",
+      [j.id, j.attempts, { reason: code, resume: until.toISOString() }],
     );
   });
 }

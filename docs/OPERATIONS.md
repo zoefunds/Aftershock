@@ -40,3 +40,9 @@ Keep encrypted, access-controlled PostgreSQL custom-format backups outside the p
 Disable the schedule in the Vercel dashboard and stop any independent Node worker before maintenance. Regenerate SESSION_SECRET to invalidate existing sessions. Replace CRON_SECRET in project settings and redeploy the protected scheduler endpoint together with its scheduled configuration. Restore monitoring only after a successful probe and actual observed refresh.
 
 [API terms](https://www.coingecko.com/en/api_terms) · [Vercel schedule handlers](https://vercel.com/docs/schedules/handle-runs)
+
+## Reading queue health
+
+The public status page separates successful and failed task attempts in the last hour from the cumulative number of jobs that stopped retrying. Ready tasks include historical event updates, related-pool discovery and candle collection. The oldest due timestamp for each class exposes lag. A scheduler invocation can finish successfully with work still queued.
+
+At 80% of the configured UTC daily allowance, scheduled collection reserves the remaining headroom for current snapshots and direct events. Historical reads resume after the reset. Already-cached related-market lookups can progress during this period. At the 95% daily stop, maintenance and cached replay preparation can continue. Budget deferrals preserve the job’s retry allowance. The worker shares overlapping candle windows for the same pool and mint and records which requests each batch satisfied. Market sampling avoids stacking new hourly windows for the same pool while a previous sample is queued. Missing intervals remain visible in analytical coverage.
