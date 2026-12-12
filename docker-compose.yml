@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aftershock
+      POSTGRES_USER: aftershock
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a private local password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - aftershock-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aftershock"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  aftershock-data:

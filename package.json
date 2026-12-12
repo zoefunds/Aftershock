@@ -17,7 +17,7 @@
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
-    "db:migrate": "tsx scripts/cli.ts db:migrate",
+    "db:migrate": "tsx scripts/migrate.ts",
     "db:generate": "tsx scripts/cli.ts db:generate",
     "probe": "tsx scripts/cli.ts probe",
     "bootstrap": "tsx scripts/cli.ts bootstrap",
