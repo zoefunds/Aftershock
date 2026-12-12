@@ -335,6 +335,10 @@ h3 {
   color: var(--muted);
   line-height: 1.65;
 }
+.page-head > .period {
+  flex: none;
+  max-width: 100%;
+}
 .period {
   display: flex;
   border: 1px solid var(--border);
