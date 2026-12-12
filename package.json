@@ -1,0 +1,59 @@
+{
+  "name": "aftershock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.17 <27"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "next dev",
+    "start": "next start",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts tests",
+    "format:check": "prettier --check src scripts tests",
+    "test": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx scripts/cli.ts db:migrate",
+    "db:generate": "tsx scripts/cli.ts db:generate",
+    "probe": "tsx scripts/cli.ts probe",
+    "bootstrap": "tsx scripts/cli.ts bootstrap",
+    "worker": "tsx scripts/cli.ts worker",
+    "tick": "tsx scripts/cli.ts tick",
+    "ingest": "tsx scripts/cli.ts ingest",
+    "study": "tsx scripts/cli.ts study",
+    "publish": "tsx scripts/cli.ts publish",
+    "admin:hash": "tsx scripts/cli.ts admin:hash",
+    "test:live": "tsx scripts/cli.ts test:live"
+  },
+  "dependencies": {
+    "bs58": "6.0.0",
+    "decimal.js": "10.6.0",
+    "lightweight-charts": "5.4.0",
+    "lucide-react": "1.91.0",
+    "next": "16.5.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "dotenv": "18.0.10",
+    "eslint": "9",
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "5",
+    "vitest": "5.1.2"
+  }
+}
