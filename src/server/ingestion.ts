@@ -215,6 +215,9 @@ export async function scheduleLiquidity(pool: string, at: string) {
         sec(past.hi) - 600,
       )
     : hi - limit("MONITOR_HISTORY_DAYS", 7, 1, 90) * day;
+  // A delayed discovery job can run after a newer poll has already completed.
+  // Its historical cutoff must never create a reversed coverage window.
+  if (lo > hi) return null;
   return enqueue(
     "liquidity",
     "liquidity:" +
@@ -229,6 +232,9 @@ export async function pollLiquidity(args: Record<string, string>) {
   const { pool } = args;
   const lo = Number(args.lo),
     hi = Number(args.hi);
+  // Older queued jobs may already contain a reversed window. Finish those
+  // without a provider request or a false coverage record.
+  if (lo > hi) return { count: 0, page: 0, skipped: "obsolete_window" };
   let cursor = args.cursor;
   let seen: string[] = JSON.parse(args.seen || "[]");
   let page = Number(args.page || 0);

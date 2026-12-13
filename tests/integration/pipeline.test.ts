@@ -11,6 +11,7 @@ import {
   transaction,
 } from "../../src/server/db";
 import { enqueue, lease, finish } from "../../src/server/queue";
+import { queueHealth } from "../../src/server/workload";
 import { cg } from "../../src/server/provider";
 import {
   publish,
@@ -21,7 +22,12 @@ import {
 } from "../../src/server/study";
 import { report, study, events } from "../../src/server/read";
 import { login, passwordHash, session, logout } from "../../src/server/auth";
-import { discover, iso, pollLiquidity } from "../../src/server/ingestion";
+import {
+  discover,
+  iso,
+  pollLiquidity,
+  scheduleLiquidity,
+} from "../../src/server/ingestion";
 import { fixtureTime, key, syntheticFetch } from "../fixtures";
 let isolated: Awaited<ReturnType<typeof isolatedDatabase>>,
   data: Awaited<ReturnType<typeof seed>>;
@@ -36,6 +42,46 @@ afterAll(async () => {
   await isolated?.dispose();
 });
 describe("isolated PostgreSQL and synthetic upstream", () => {
+  it("skips stale discovery cutoffs and obsolete reversed liquidity jobs", async () => {
+    await rows(
+      "insert into coverage_windows(scope,kind,lo,hi,status,source_ids) values($1,'liquidity',$2,$3,'complete','{}')",
+      [key(1), iso(fixtureTime), iso(fixtureTime + 3000)],
+    );
+    const oldCutoff = iso(fixtureTime - 3600);
+    expect(await scheduleLiquidity(key(1), oldCutoff)).toBeNull();
+    const fetcher = vi.fn(() => {
+      throw new Error("Unexpected provider request");
+    });
+    vi.stubGlobal("fetch", fetcher);
+    try {
+      expect(
+        await pollLiquidity({
+          pool: key(1),
+          lo: String(fixtureTime + 3000),
+          hi: String(fixtureTime - 3600),
+        }),
+      ).toEqual({ count: 0, page: 0, skipped: "obsolete_window" });
+      expect(fetcher).not.toHaveBeenCalled();
+      const oldJob = await enqueue("liquidity", "test:obsolete-window", {
+        pool: key(1),
+        lo: String(fixtureTime + 3000),
+        hi: String(fixtureTime - 3600),
+      });
+      await rows(
+        "update jobs set status='failed',error_code='JOB_FAILED' where id=$1",
+        [oldJob.id],
+      );
+      expect((await queueHealth()).failures).toContainEqual(
+        expect.objectContaining({
+          kind: "liquidity",
+          code: "JOB_FAILED · obsolete cutoff",
+          count: 1,
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("deduplicates inclusive pages, preserves distinct same-signature events and immutable membership", async () => {
     vi.stubGlobal("fetch", syntheticFetch);
     try {

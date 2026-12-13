@@ -6,6 +6,10 @@
 Commit `69b2745085302f8d3392f5854f30f9ebc7a37bb0` is READY on Vercel deployment `dpl_8PHMDo716VRM8k4EyZvqEKdnDfdu` and aliased to [after--shock.vercel.app](https://after--shock.vercel.app). This release makes the horizontally scrollable data tables keyboard focusable and replaces duplicated README claims with dated research evidence and a judge verification command. All six browser workflows passed after the change, including a 360px report-table focus and WCAG A/AA scan. The live production sweep then scanned 15 routes at 360px and 1440px: **30 route/viewport cases, zero automated WCAG A/AA violations**. The deployed Git SHA matched the committed SHA. This is automated coverage; assistive-technology and native zoom checks remain manual work.
 
 The [live system status](https://after--shock.vercel.app/status) is the source for current queue, monitoring freshness and API usage. Counts in the historical checkpoints below are dated measurements, not current operating totals.
+
+### Stale discovery cutoff remediation · 13 December
+
+Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs with `lo > hi`. Each came from a delayed discovery cutoff after a newer complete liquidity poll had advanced the pool's coverage. All seven pools had complete coverage through or beyond the failed job's cutoff. The scheduler now skips reversed windows, and the worker completes any previously queued reversed window without requesting CoinGecko or writing false coverage. Public status classifies the retained historical rows as obsolete cutoffs. An isolated PostgreSQL regression exercises the scheduler guard, worker guard and status classification. The failure records are preserved for audit.
 ## Release gates
 
 | Gate | Current evidence |
