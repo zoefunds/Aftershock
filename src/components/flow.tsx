@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import { money, clock } from "@/domain/display";
 type Row = {
   t: string;
@@ -16,12 +18,17 @@ export function FlowChart({
   hi: string;
   step: number;
 }) {
+  const [scale, setScale] = useState("linear");
   const max = Math.max(
       1,
       ...data.flatMap((d) => [Number(d.adds), Number(d.removes)]),
     ),
     start = Math.floor(Date.parse(lo) / (step * 1000)) * step * 1000,
     end = Date.parse(hi);
+  const magnitude = (v: number) =>
+    scale === "log" ? Math.log1p(v) / Math.log1p(max) : v / max;
+  const tickValue = (fraction: number) =>
+    scale === "log" ? Math.expm1(Math.log1p(max) * fraction) : max * fraction;
   const left = 87,
     right = 740,
     y = 88,
@@ -40,6 +47,13 @@ export function FlowChart({
           <i className="swatch coral" />
           Removals
         </span>
+        <label className="flow-scale">
+          Scale{" "}
+          <select value={scale} onChange={(e) => setScale(e.target.value)}>
+            <option value="linear">Linear</option>
+            <option value="log">Log (1 + USD)</option>
+          </select>
+        </label>
         <small>USD · {step / 3600}H BINS</small>
       </div>
       <svg
@@ -64,7 +78,7 @@ export function FlowChart({
             <text x={left - 9} y={y - t * height + 4} textAnchor="end">
               {t === 0
                 ? "$0"
-                : (t < 0 ? "−" : "") + money(max * Math.abs(t), true)}
+                : (t < 0 ? "−" : "") + money(tickValue(Math.abs(t)), true)}
             </text>
           </g>
         ))}
@@ -83,9 +97,9 @@ export function FlowChart({
               {d.adds !== null && (
                 <rect
                   x={px}
-                  y={y - (Number(d.adds) / max) * height}
+                  y={y - magnitude(Number(d.adds)) * height}
                   width={w}
-                  height={(Number(d.adds) / max) * height}
+                  height={magnitude(Number(d.adds)) * height}
                   rx="1.5"
                   fill="var(--accent)"
                 />
@@ -95,7 +109,7 @@ export function FlowChart({
                   x={px}
                   y={y + 1}
                   width={w}
-                  height={(Number(d.removes) / max) * height}
+                  height={magnitude(Number(d.removes)) * height}
                   rx="1.5"
                   fill="var(--negative)"
                 />

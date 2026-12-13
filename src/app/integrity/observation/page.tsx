@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Header, Panel, SourceFoot } from "@/components/ui";
 import { address } from "@/domain/schemas";
 import { money, stamp } from "@/domain/display";
-import { first } from "@/server/db";
+import { compareVault, type VaultChange } from "@/domain/vault-quantity";
+import { first, rows } from "@/server/db";
 import { reasons, valuationMethod } from "@/server/integrity";
 export const dynamic = "force-dynamic";
 export default async function Observation({
@@ -23,6 +24,15 @@ export default async function Observation({
     [q.pool, q.event],
   );
   if (!row) notFound();
+  const decoded = await rows<{
+    instruction: string;
+    ordinal: number;
+    vaults: VaultChange[];
+    version: string;
+  }>(
+    "select instruction,ordinal,vaults,version from decoded_liquidity where pool=$1 and signature=$2 order by ordinal",
+    [row.pool, row.signature],
+  );
   return (
     <>
       <Header title={row.name} eyebrow="Data integrity investigation">
@@ -45,12 +55,15 @@ export default async function Observation({
             {[
               [
                 "Provider base / quote unit prices",
-                money(row.base_price) + " / " + money(row.quote_price),
+                [row.base_price, row.quote_price]
+                  .map((v) => (v == null ? "Missing" : "$" + v))
+                  .join(" / "),
               ],
               [
                 "Earlier base close",
                 row.reference_close
-                  ? money(row.reference_price) +
+                  ? "$" +
+                    row.reference_price +
                     " · " +
                     stamp(row.reference_close)
                   : "Unavailable",
@@ -97,6 +110,97 @@ export default async function Observation({
         <SourceFoot>
           {valuationMethod} · All prices in USD · missing observations remain
           unavailable
+        </SourceFoot>
+      </Panel>
+      <Panel title="Transaction vault balances" kicker="Solana evidence">
+        {decoded.length ? (
+          <div className="content">
+            <p>
+              The net change covers the whole transaction. Each row compares a
+              protocol vault with the CoinGecko event leg for the same mint. A
+              quantity match supports the token amount. USD validation also
+              requires contemporaneous prices.
+            </p>
+            {decoded.map((d) => (
+              <div key={d.ordinal}>
+                <h3>
+                  {d.instruction} · instruction {d.ordinal + 1}
+                </h3>
+                <p>{d.version}</p>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          "Vault and mint",
+                          "Raw change",
+                          "Decimals",
+                          "Net token units",
+                          "Provider units",
+                          "Signed amount match",
+                        ].map((t) => (
+                          <th key={t}>{t}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.vaults.map((v) => {
+                        const comparison = compareVault(v, {
+                          base_mint: row.base_mint,
+                          quote_mint: row.quote_mint,
+                          base_amount: row.base_amount,
+                          quote_amount: row.quote_amount,
+                          kind: row.kind,
+                        });
+                        return (
+                          <tr key={v.vault}>
+                            <td>
+                              <a
+                                href={
+                                  "https://explorer.solana.com/address/" +
+                                  v.vault
+                                }
+                              >
+                                {v.vault.slice(0, 8)}… ↗
+                              </a>
+                              {v.mint && (
+                                <Link
+                                  className="subline"
+                                  href={"/tokens/" + v.mint}
+                                >
+                                  {v.mint.slice(0, 8)}…
+                                </Link>
+                              )}
+                            </td>
+                            <td>{v.delta ?? "Missing"}</td>
+                            <td>{v.decimals ?? "Missing"}</td>
+                            <td>{comparison.units ?? "Missing"}</td>
+                            <td>{comparison.reported ?? "Missing"}</td>
+                            <td>
+                              {comparison.matches === null
+                                ? "Insufficient evidence"
+                                : comparison.matches
+                                  ? "Matches"
+                                  : "Differs"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="content">
+            No decoded vault changes have been recorded for this pool and
+            transaction.
+          </p>
+        )}
+        <SourceFoot>
+          Finalized Solana transaction · whole-transaction pre- and post-token
+          balances
         </SourceFoot>
       </Panel>
     </>

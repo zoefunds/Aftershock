@@ -46,7 +46,7 @@ export async function integritySample(q: Record<string, string>) {
       "exists(select 1 from decoded_liquidity d where d.pool=v.pool and d.signature=v.signature and d.direction_matched)",
     );
   const where = conditions.join(" and ");
-  const [summary, items] = await Promise.all([
+  const [summary, items, categories] = await Promise.all([
     rows(
       `select dex,count(*)::int observations,count(*) filter(where valuation_status='Validated')::int validated,count(*) filter(where valuation_status='Flagged')::int flagged,count(*) filter(where valuation_status='Missing')::int missing,count(*) filter(where valuation_status='Provider-reported')::int reported,sum(usd) raw,sum(usd) filter(where valuation_status<>'Flagged') screened,sum(reconciled_usd) filter(where valuation_status='Validated') reconciled,max(t) latest from event_valuations v where ${where} group by dex order by sum(usd) desc nulls last`,
       args,
@@ -55,6 +55,10 @@ export async function integritySample(q: Record<string, string>) {
       `select v.pool,v.provider_id,v.t,v.name,v.dex,v.usd,v.flags,v.valuation_status,v.kind,v.signature,i.id from event_valuations v left join investigations i using(pool,provider_id) where ${where} order by (v.valuation_status='Flagged') desc,v.usd desc nulls last,v.t desc,v.pool,v.provider_id limit 50`,
       args,
     ),
+    rows<{ flag: string; observations: number }>(
+      `select flag,count(*)::int observations from event_valuations v cross join lateral unnest(v.flags) flag where ${where} group by flag order by count(*) desc,flag`,
+      args,
+    ),
   ]);
-  return { summary, items };
+  return { summary, items, categories };
 }

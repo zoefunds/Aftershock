@@ -2,7 +2,11 @@ import { z } from "zod";
 import { poolSchema } from "../domain/schemas";
 import { cg, ProviderError } from "./provider";
 import { rows, first, transaction, hash, limit } from "./db";
-import { directory, documentsEvents } from "./protocols";
+import {
+  directory,
+  documentsEvents,
+  liquidityRequestFailure,
+} from "./protocols";
 import { enqueue } from "./queue";
 const day = 86400;
 export const sec = (iso: string) => Math.floor(Date.parse(iso) / 1000);
@@ -55,7 +59,7 @@ export async function saveMarkets(records: PoolRecord[]) {
     );
     await rows(
       `insert into pools(address,dex,mint,quote,name,created_at,source_id)
-      select x->>'pool',x->>'dex',x->>'mint',x->>'quote',x->>'name',(x->>'created')::timestamptz,(x->>'source')::uuid from jsonb_array_elements($1::jsonb) x
+      select distinct on(x->>'pool') x->>'pool',x->>'dex',x->>'mint',x->>'quote',x->>'name',(x->>'created')::timestamptz,(x->>'source')::uuid from jsonb_array_elements($1::jsonb) with ordinality as batch(x,ord) order by x->>'pool',ord
       on conflict(address) do update set name=excluded.name,source_id=excluded.source_id,created_at=coalesce(pools.created_at,excluded.created_at)
       where pools.mint=excluded.mint and pools.quote=excluded.quote and pools.dex=excluded.dex
         and (pools.created_at is null or excluded.created_at is null or pools.created_at=excluded.created_at)`,
@@ -161,7 +165,7 @@ export async function discover(bucket: string) {
       ],
     );
     if (!cohort) return {};
-    await saveMarkets([...all.values()]);
+    await saveMarkets(groups.flat());
     await rows(
       "insert into cohort_members(cohort,pool,rank,selected,reason) select $1,p,i,i<=$3,case when i>$3 then 'MONITOR_LIMIT' end from unnest($2::text[]) with ordinality a(p,i)",
       [cohort.id, addresses, max],
@@ -249,6 +253,15 @@ export async function pollLiquidity(args: Record<string, string>) {
           hi: args.hi,
           restarted: "1",
         });
+      }
+      if (e instanceof ProviderError && e.code === "CG_HTTP_400") {
+        const protocol = await first(
+          "select d.name from pools p join protocols d on d.id=p.dex where p.address=$1",
+          [pool],
+        );
+        throw new ProviderError(
+          liquidityRequestFailure(protocol?.name, !!cursor),
+        );
       }
       throw e;
     }

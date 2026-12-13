@@ -132,6 +132,12 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
                   <td>{signed(p.change_h24)}</td>
                   <td>
                     {money(p.market_cap, true)} / {money(p.fdv, true)}
+                    {p.base_fields_applicable === false && (
+                      <small className="subline">
+                        Source requested a different or unspecified mint.
+                        Base-token marks are unavailable.
+                      </small>
+                    )}
                   </td>
                   <td>{stamp(p.captured_at)}</td>
                 </tr>

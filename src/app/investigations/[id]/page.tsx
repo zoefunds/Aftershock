@@ -3,7 +3,6 @@ import { eventValuation, reasons, valuationMethod } from "@/server/integrity";
 import { notFound } from "next/navigation";
 import { detail, replay, idSchema } from "@/server/read";
 import { crossReplay } from "@/server/cross-replay";
-import { CrossPoolReplay } from "@/components/cross-replay";
 import { ReplayDesk } from "@/components/replay";
 import { CopyAction } from "@/components/actions";
 import { Header, Stat } from "@/components/ui";
@@ -125,8 +124,13 @@ export default async function Page({
           </Link>
         </section>
       )}
-      <ReplayDesk key={id + w} data={data} record={record} windowName={w} />
-      <CrossPoolReplay data={comparison} />
+      <ReplayDesk
+        key={id + w}
+        data={data}
+        record={record}
+        windowName={w}
+        comparison={comparison}
+      />
       <section className="article-card">
         <h2>What the evidence shows</h2>
         <p>

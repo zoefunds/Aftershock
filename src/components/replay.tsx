@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Pause,
   Play,
@@ -20,6 +21,8 @@ import {
   fmt,
 } from "@/domain/display";
 import { Attribution, Badge, Empty, Panel, SourceFoot, Stat } from "./ui";
+import type { CrossReplay } from "@/server/cross-replay";
+import { CrossPoolReplay } from "./cross-replay";
 import { ReplayFlow } from "./replay-flow";
 import { CopyAction } from "./actions";
 const Chart = dynamic(() => import("./candles"), {
@@ -56,15 +59,24 @@ export function ReplayDesk({
   data,
   record,
   windowName,
+  comparison,
 }: {
   data: Replay;
   record: Detail;
   windowName: string;
+  comparison: CrossReplay;
 }) {
+  const params = useSearchParams();
   const { event: e } = record;
   const lo = time(data.lo),
     hi = time(data.hi),
     t0 = time(data.t0);
+  const [range, setRange] = useState<[number, number]>([lo, hi]);
+  const windowHref = (w: string) => {
+    const next = new URLSearchParams(params.toString());
+    next.set("window", w);
+    return "?" + next.toString();
+  };
   const [cursor, setCursor] = useState(t0),
     [playing, play] = useState(false),
     [speed, setSpeed] = useState(1),
@@ -123,7 +135,7 @@ export function ReplayDesk({
                   <Link
                     key={w}
                     className={w === windowName ? "selected" : ""}
-                    href={"?window=" + w}
+                    href={windowHref(w)}
                   >
                     {w}
                   </Link>
@@ -135,6 +147,7 @@ export function ReplayDesk({
                 data={data}
                 cursor={cursor}
                 benchmark={benchmark}
+                onRange={setRange}
                 onSelect={(t) => {
                   const nearest = data.markers.reduce<typeof active>(
                     (best, m) =>
@@ -493,7 +506,8 @@ export function ReplayDesk({
             )}
             <p className="sub">
               {m.matchingMode} matching · {m.controls.length} selected controls
-              · measured at {stamp(m.asOf)}.
+              · calculation cutoff {stamp(m.asOf)}. Event occurred {stamp(e.t0)}
+              .
             </p>
             <div className="table-scroll">
               <table>
@@ -558,6 +572,7 @@ export function ReplayDesk({
         )}
         <SourceFoot>Observational comparison · methodology 1.0.0</SourceFoot>
       </Panel>
+      <CrossPoolReplay data={comparison} cursor={cursor} range={range} />
       <p className="footnote">
         Transaction evidence via Solana mainnet RPC and Explorer.{" "}
         <Attribution />

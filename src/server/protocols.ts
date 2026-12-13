@@ -8,6 +8,15 @@ export function documentsEvents(name: string) {
     name.toLowerCase().replace(/[^a-z0-9]/g, ""),
   );
 }
+export function liquidityRequestFailure(
+  protocol: string | undefined,
+  cursor: boolean,
+) {
+  if (protocol && !documentsEvents(protocol)) return "EVENTS_UNSUPPORTED";
+  return cursor
+    ? "CG_LIQUIDITY_CURSOR_REJECTED"
+    : "CG_LIQUIDITY_REQUEST_REJECTED";
+}
 export function protocolAdapter(id: string, name: string, provider = cg) {
   return {
     id,

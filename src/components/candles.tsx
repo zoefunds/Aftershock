@@ -18,10 +18,12 @@ export default function CandleChart({
   cursor,
   benchmark,
   onSelect,
+  onRange,
 }: {
   data: Replay;
   cursor: number;
   benchmark: boolean;
+  onRange: (range: [number, number]) => void;
   onSelect?: (t: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null),
@@ -67,8 +69,7 @@ export default function CandleChart({
       },
     });
     const bars = data.candles,
-      low = Math.min(...bars.map((b) => Number(b.low))),
-      high = Math.max(...bars.map((b) => Number(b.high)));
+      low = Math.min(...bars.map((b) => Number(b.low)));
     const price = chart.addSeries(CandlestickSeries, {
       upColor: "#44e6ba",
       downColor: "#ff8985",
@@ -81,12 +82,6 @@ export default function CandleChart({
         minMove:
           10 ** -Math.min(12, Math.max(2, 2 - Math.floor(Math.log10(low)))),
       },
-      autoscaleInfoProvider: () => ({
-        priceRange: {
-          minValue: low,
-          maxValue: high === low ? high * 1.01 : high,
-        },
-      }),
     });
     const volume = chart.addSeries(HistogramSeries, {
       priceScaleId: "volume",
@@ -191,6 +186,9 @@ export default function CandleChart({
     line.textContent = "t₀";
     host.current.appendChild(line);
     const align = () => {
+      const bounds = chart.timeScale().getVisibleRange();
+      if (bounds && Number(bounds.to) > Number(bounds.from))
+        onRange([Number(bounds.from), Number(bounds.to)]);
       const x = chart.timeScale().timeToCoordinate(timestamp(t0));
       line.style.left = x === null ? "-100px" : x + "px";
     };
@@ -209,7 +207,7 @@ export default function CandleChart({
       markers.detach();
       chart.remove();
     };
-  }, [data, benchmark]);
+  }, [data, benchmark, onRange]);
   return (
     <div
       className="chart-host"

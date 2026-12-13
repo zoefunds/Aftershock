@@ -110,8 +110,8 @@ export default async function Landing({
             </h1>
             <p className="lp-lede">
               Follow a Solana liquidity shock from CoinGecko’s market data to
-              its onchain transaction. Compare the price response with matched
-              pools and inspect the published findings.
+              its onchain transaction. Check the token amounts, investigate
+              unusual valuations and reproduce the published findings.
             </p>
             <div className="lp-actions">
               <Link className="lp-primary" href="/observatory">
@@ -261,6 +261,9 @@ export default async function Landing({
             <div className="lp-actions">
               <Link className="lp-secondary" href="/reports">
                 Browse all reports <ArrowRight size={16} />
+              </Link>
+              <Link className="lp-text" href="/integrity">
+                Inspect flagged valuations <ArrowUpRight size={16} />
               </Link>
               <Link className="lp-text" href="/methodology">
                 Read the methodology <ArrowUpRight size={16} />

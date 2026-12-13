@@ -51,10 +51,10 @@ export async function queueHealth() {
       `select kind,count(*)::int due,min(run_after) oldest from jobs where status='queued' and run_after<=now() group by kind order by due desc,kind`,
     ),
     rows<{ kind: string; code: string; count: number; latest: string }>(
-      `select kind,coalesce(error_code,'UNKNOWN') code,count(*)::int count,max(updated_at) latest from jobs where status='failed' group by kind,error_code order by latest desc`,
+      `select j.kind,case when j.error_code='CG_HTTP_400' and j.kind='liquidity' and not (j.payload?'cursor') and d.direct_events=false then 'CG_HTTP_400 · undocumented venue' else coalesce(j.error_code,'UNKNOWN') end code,count(*)::int count,max(j.updated_at) latest from jobs j left join pools p on p.address=j.payload->>'pool' left join protocols d on d.id=p.dex where j.status='failed' group by j.kind,2 order by latest desc`,
     ),
     first(
-      `select count(*) filter(where status='done')::int completed,count(*) filter(where status='failed')::int failed,count(*) filter(where status='deferred')::int deferred,count(*) filter(where counts ? 'coingeckoRequests')::int metered,sum((counts->>'coingeckoRequests')::int) requests,count(*) filter(where counts ? 'shared_job')::int shared, (select count(*)::int from jobs where created_at>=now()-interval '1 hour') arrivals,round(avg(extract(epoch from finished_at-started_at)) filter(where status='done'),2) mean_seconds from job_runs where finished_at>=now()-interval '1 hour'`,
+      `select count(*) filter(where status='done')::int completed,count(*) filter(where status='failed')::int failed,count(*) filter(where status='deferred')::int deferred,count(*) filter(where counts ? 'coingeckoRequests')::int metered,percentile_cont(0.95) within group(order by extract(epoch from finished_at-started_at)) filter(where status='done' and not coalesce(counts ? 'shared_job',false)) p95_seconds,sum((counts->>'coingeckoRequests')::int) requests,count(*) filter(where counts ? 'shared_job')::int shared, (select count(*)::int from jobs where created_at>=now()-interval '1 hour') arrivals,round(avg(extract(epoch from finished_at-started_at)) filter(where status='done'),2) mean_seconds from job_runs where finished_at>=now()-interval '1 hour'`,
     ),
     collectionBudget(),
     first(

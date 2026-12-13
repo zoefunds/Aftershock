@@ -19,7 +19,7 @@ export function resilienceInputs(asOf: string) {
     array_remove(array[m->'inputs'->'benchmarkPre'->>'source',m->'inputs'->'benchmarkPost'->>'source'],null) "benchmarkSources",
     coalesce(bars.closes,'[]'::jsonb) closes from candidates c
     left join lateral(select metrics m from investigation_metrics where investigation=c.id and horizon=1800 and (metrics->>'asOf')::timestamptz>=c.t0+interval '30 minutes') metrics on true
-    left join lateral(select reserve,market_cap,source_id from pool_snapshots where pool=c.pool and captured_at<c.t0 and captured_at>=c.t0-interval '10 minutes' order by captured_at desc limit 1) pre on true
+    left join lateral(select reserve,market_cap,source_id from base_market_snapshots where pool=c.pool and captured_at<c.t0 and captured_at>=c.t0-interval '10 minutes' order by captured_at desc limit 1) pre on true
     left join lateral(select reserve,source_id from pool_snapshots where pool=c.pool and captured_at between c.t0+interval '25 minutes' and c.t0+interval '30 minutes' order by captured_at desc limit 1) post on true
     left join lateral(select jsonb_agg(jsonb_build_object('end',extract(epoch from start_at)::bigint+300,'close',b.c::text,'source',source_id) order by start_at) closes from candles b where b.pool=c.pool and b.mint=c.mint and b.seconds=300 and b.v>0 and b.start_at>=date_bin(interval '5 minutes',c.t0,'2000-01-01')-interval '1 hour' and b.start_at+interval '5 minutes'<=c.t0+interval '30 minutes') bars on true
     where rank=1 order by c.t0,c.id limit 501`,

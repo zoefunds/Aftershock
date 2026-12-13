@@ -15,6 +15,9 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   ).toBeVisible();
   await page.getByRole("link", { name: "7 days" }).click();
   await expect(page).toHaveURL(/period=7d/);
+  const scale = page.getByRole("combobox", { name: "Scale", exact: true });
+  await scale.selectOption("log");
+  await expect(scale).toHaveValue("log");
   await page.getByRole("link", { name: "View all" }).click();
   await page.getByLabel("Pool or mint").fill("no-matching-symbol");
   await page.getByRole("button", { name: "Apply" }).click();
@@ -28,6 +31,9 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   expect(Number(await slider.inputValue())).toBeGreaterThanOrEqual(+before);
   await page.getByRole("button", { name: "Restart replay" }).click();
   expect(await slider.inputValue()).toBe(await slider.getAttribute("min"));
+  await expect(
+    page.getByText(/Observations through the replay playhead/),
+  ).toContainText("UTC");
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();

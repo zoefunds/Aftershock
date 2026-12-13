@@ -24,3 +24,5 @@ Production stores normalized observations for research and attribution. Retentio
 [CoinGecko API terms](https://www.coingecko.com/en/api_terms) · [Attribution guide](https://brand.coingecko.com/resources/attribution-guide)
 
 `pool_identity_conflicts` retains the registered and incoming identities, source UUID and capture time for contradictory observations. `valuation_reviews` holds immutable independently reconciled USD amounts and evidence. `event_valuations` projects rule flags, status, earlier price close and reserve capture, both source IDs and any review. The numeric units, comparison windows and null policy are specified in [Data integrity](../DATA_INTEGRITY.md).
+
+`base_market_snapshots` exposes source-scoped base-token cap, FDV, return and buy/sell fields. `market_latest.base_fields_applicable` is false when the token-specific source request addressed a different mint or lacks the required mint provenance. The underlying `pool_snapshots` retains every original provider mark. The investigation vault table uses signed, exact net token units from finalized balances with the mint-specific decimal shift.

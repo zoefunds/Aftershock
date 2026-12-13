@@ -1609,3 +1609,18 @@ time {
 .recovery-bar span[data-category="3"] {
   background: repeating-linear-gradient(135deg, #394859 0 2px, #1f2c3b 2px 5px);
 }
+
+.chart-legend .flow-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.flow-scale select {
+  max-width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.3rem;
+}

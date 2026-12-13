@@ -264,7 +264,10 @@ it("flags anomalous USD values independently of amounts, deduplicates event rows
       "insert into source_records(provider,endpoint,digest) values('fixture','/sample','test-conflict') returning id",
     )
   ).id;
-  await saveMarkets([{ p: conflict, source: second, at: t }]);
+  await saveMarkets([
+    { p: row, source, at: iso(fixtureTime - 2800) },
+    { p: conflict, source: second, at: t },
+  ]);
   expect(
     await first("select name,mint from pools where address=$1", [pool]),
   ).toMatchObject({ name: "Original / Q", mint });
@@ -308,4 +311,55 @@ it("flags anomalous USD values independently of amounts, deduplicates event rows
     expect.arrayContaining(["BASE_PRICE_DIVERGENCE", "RESERVE_CONTEXT"]),
   );
   expect(Number(v.reference_price)).toBe(0.000075);
+});
+
+it("retains quote-scoped source marks and excludes them from base-token analyses", async () => {
+  const { saveMarkets } = await import("../../src/server/ingestion");
+  const { poolSchema } = await import("../../src/domain/schemas");
+  const pool = key(220),
+    base = key(221),
+    quote = key(222);
+  const row = poolSchema.parse({
+    attributes: {
+      address: pool,
+      name: "A / Q",
+      volume_usd: { h24: "30" },
+      reserve_in_usd: "25",
+      fdv_usd: "400000",
+      market_cap_usd: "170000000000",
+      price_change_percentage: { h24: "10" },
+    },
+    relationships: {
+      base_token: { data: { id: "solana_" + base } },
+      quote_token: { data: { id: "solana_" + quote } },
+      dex: { data: { id: "test-dex" } },
+    },
+  });
+  for (const [i, mint] of [quote, base].entries()) {
+    const source = await first(
+      "insert into source_records(provider,endpoint,params,digest) values('fixture','/onchain/networks/solana/tokens/{mint}/pools',$1,'fixture') returning id",
+      [{ resource: "/onchain/networks/solana/tokens/" + mint + "/pools" }],
+    );
+    await saveMarkets([
+      { p: row, source: source.id, at: iso(fixtureTime + i * 300) },
+    ]);
+    expect(
+      await first(
+        "select market_cap,reserve from pool_snapshots where pool=$1 and source_id=$2",
+        [pool, source.id],
+      ),
+    ).toMatchObject({ market_cap: "170000000000", reserve: "25" });
+    expect(
+      await first(
+        "select market_cap,fdv,change_h24,reserve,base_fields_applicable from market_latest where address=$1",
+        [pool],
+      ),
+    ).toMatchObject({
+      market_cap: i ? "170000000000" : null,
+      fdv: i ? "400000" : null,
+      change_h24: i ? "10" : null,
+      reserve: "25",
+      base_fields_applicable: !!i,
+    });
+  }
 });

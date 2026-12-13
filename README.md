@@ -175,3 +175,9 @@ Research Studio can freeze a 30-minute withdrawal resilience edition using the o
 ## Investigate data quality
 
 Open [Data Integrity](https://after--shock.vercel.app/integrity) to compare reported event values, values remaining after anomaly screens, and independently reviewed USD. Inspect the [UOF / SOL withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) to see why precise onchain quantities can coexist with an unresolved USD valuation. The [frozen sensitivity supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) measures the impact of a single reported reserve on a 40-pool edition. [Validation rules](DATA_INTEGRITY.md) · [Reproduction](RESEARCH_REPRODUCIBILITY.md) · [Audit](AUDIT_REPORT.md)
+
+## Verify the valuation investigation
+
+Open the [UOF withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) and follow its valuation evidence link. Compare the original CoinGecko prices with the earlier same-mint close and inspect the two signed vault changes. The withdrawal quantities match the finalized transaction. Its reported $442.23M valuation remains unresolved.
+
+Run `node scripts/judge.mjs --sensitivity` to verify the first report and independently calculate how removing one pool changes the published reserve share. No credentials are needed. [Public supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) · [Five-pool Solana vault audit](DATA_INTEGRITY.md) · [Release evidence](AUDIT_REPORT.md)

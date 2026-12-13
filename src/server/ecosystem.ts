@@ -85,7 +85,8 @@ export async function poolCapabilities(pool: string) {
       (select count(*)::int from (select 1 from pool_snapshots s where s.pool=m.address and s.reserve is not null limit 2) s) reserves,
       exists(select 1 from investigations i where i.pool=m.address) investigation,
       exists(select 1 from investigations i join investigation_metrics im on im.investigation=i.id where i.pool=m.address and im.metrics->'peer'->>'value' is not null) study,
-      exists(select 1 from liquidity_events a join liquidity_events b on ${migrationPair} where (a.pool=m.address or b.pool=m.address) and a.t>=now()-interval '7 days') candidate
+      (exists(select 1 from liquidity_events a join liquidity_events b on ${migrationPair} where a.pool=m.address and a.t>=now()-interval '7 days') or
+       exists(select 1 from liquidity_events b join liquidity_events a on ${migrationPair} where b.pool=m.address and b.t>=now()-interval '7 days' and a.t>=now()-interval '7 days')) candidate
     from market_latest m left join protocols d on d.id=m.dex left join pool_programs r on r.pool=m.address
     left join pool_history_checks h on h.pool=m.address where m.address=$1`,
     [pool],

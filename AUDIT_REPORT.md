@@ -75,3 +75,76 @@ GitHub’s check annotation for the baseline explicitly confirmed the account bi
 ### Local release gates
 
 The integrity release candidate passed Node 24.15.0 and pnpm 9.15.9 frozen installation, formatting, lint, TypeScript, 20 unit tests, 13 PostgreSQL integration tests, optimized production build and six Playwright workflows. A bounded authenticated live probe returned 11 liquidity observations, 10 candles, three trades, 12 SOL benchmark observations and a finalized pool-matched transaction. Report 001’s verifier reproduced 24 matched five-minute outcomes and −0.657808 percentage points from 37 retained tokens.
+
+## Follow-up findings and measured remediation
+
+| ID and severity | Reproduction and expected result | Observed cause, remediation and check |
+| --- | --- | --- |
+| VAL-004 · high | Inspect archived source `953de123-3835-4d23-b861-79bc4c1316fa` and the base and quote mints in its three high-cap Raydium rows. Base-token fields require a matching source subject. | A quote-mint request supplied token-relative fields. The baseline latest-market view attributed them to the base. Migration 015 preserves all original marks and withholds the affected fields in reads. At audit time, 337 of 5,587 snapshots had a nonmatching token scope, including 305 non-null caps. Zero resilience input rows had an affected cap. The activity edition used reserve and volume. Two-source regression checks both sides of the mint test. [Data evidence](DATA_INTEGRITY.md) · [view](db/migrations/015_snapshot_token_scope.sql) |
+| ID-003 · medium | Ingest the same pool twice in one provider batch with conflicting identities. An existing identity and conflicting evidence must both survive. | Discovery kept only the first address and discarded duplicate evidence before storage. The registry now selects one canonical candidate per address, examines every input for conflict and excludes conflicting snapshots. The isolated integration test includes two records in one call. [Ingestion](src/server/ingestion.ts) |
+| NUM-001 · medium | Parse an unsafe JSON integer, an unbounded exponent and a u64 above the SPL limit. | The original generic decimal validator accepted very large finite exponents. The parser bounds string length, decimal exponents and JSON integer precision. An SPL raw amount must fit a u64. The unit suite tests adversarial numeric bounds and signed exact vault quantities. [Schemas](src/domain/schemas.ts) · [unit regression](tests/unit/integrity.test.ts) |
+| REPLAY-001 · medium | Scrub the featured investigation and inspect the cross-pool graph. Older code showed observations after the selected playhead and used the entire future price range to scale the main chart. | The shared playhead and visible time interval now govern the comparison points, baseline availability and timeline. The chart autoscales on displayed bars. The URL carries selected pools, venue, metric and SOL toggle through window changes. [Replay](src/components/replay.tsx) · [cross-pool comparison](src/components/cross-replay.tsx) |
+| QUERY-001 · medium | Explain the capability check for the audited USDC / USDT pool on the restored data. | The candidate join tested an OR across both event pools. Splitting the same eligibility rule into two direction-specific EXISTS checks reduced the slowest query from 152.51 ms to 0.77 ms in the observed runs. This preserves candidate semantics. [Query](src/server/ecosystem.ts) |
+| TIME-001 · investigated | Compare ALM event time with its RPC block and subsequent computation. | CoinGecko occurrence and finalized block both give 11 December 10:07:14 UTC. Source retrieved 12 December 07:40:32 UTC. Latest saved metric computation at the audit read was 12 December 21:01:25 UTC. The displayed calculation cutoff now sits alongside event occurrence. These timestamps describe different operations. |
+| FLOW-001 · usability | Compare hourly USD bins containing an extreme observation. | Linear scale compresses smaller values. The chart provides an optional mirrored log(1 + USD) scale, inverse-transformed tick labels, unchanged tooltips and an exact interval table. Browser test operates the scale selector. [Flow chart](src/components/flow.tsx) |
+| UOF evidence · verified quantities | Follow the valuation evidence link in the public replay. | The dedicated reader now exposes decoder, ordinal, raw change, decimals, signed token amount, compatible CoinGecko leg, exact comparison and vault account links. The two-decimal financial summary no longer obscures the tiny reference price. USD eligibility remains separate. |
+
+### Release measurements
+
+The integrity release `7f8fe865e34a3e05cd2d409e195414d3aeb5e447` was served by Vercel deployment `dpl_BM5WfPwb5EkJpEK3PRWuZE74zxu3`. The deployment API’s Git SHA matched the repository and readiness returned ready. The judge verifier reproduced Report 001 on the alias. Playwright visited 19 public URLs at eight widths and at 1440px with 200% CSS zoom. All 171 combinations rendered with attribution, no unhandled page errors, no horizontal document overflow and no detected overlaps in the measured header, navigation and card groups. CSS zoom is a reflow check. The test does not certify every browser, assistive technology, chart pixel or native browser-zoom implementation.
+
+One desktop Chromium navigation per route through that production alias gave the following lab measurements without throttling. LCP is the largest contentful paint and CLS is cumulative layout shift. No field INP percentile was available.
+
+| Route | TTFB ms | LCP ms | CLS | JS transfer bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Landing | 634 | 1,204 | 0 | 148,667 |
+| Observatory | 496 | 1,056 | 0.00031 | 148,691 |
+| Data Integrity | 502 | 1,312 | 0.05213 | 148,691 |
+| UOF investigation | 467 | 1,496 | 0.05213 | 221,708 |
+| Report 001 | 488 | 1,328 | 0.00031 | 153,633 |
+
+Representative PostgreSQL queries were executed with EXPLAIN ANALYZE and BUFFERS on the restored sample. The slowest statement per workflow measured 16.36 ms for the screened Observatory, 1.26 ms for the filtered market directory, 8.12 ms for protocol summaries, 6.08 ms for the catalog, 1.01 ms for event replay, 0.43 ms for the report directory, 13.94 ms for resilience candidate generation and 1.32 ms for queue telemetry. The capability query change is recorded above. Database storage later measured 287,678,464 bytes. These are point-in-time observations under local audit load.
+
+### Requirement-level acceptance record
+
+The following expands the grouped architecture matrix. **V** means implemented and independently verified for the indicated scope, **T** implemented but insufficiently tested, **P** partially implemented, **B** blocked by external dependency and **D** intentionally deferred. Individual official eligibility and submission requirements are in [the competition matrix](HACKATHON_COMPLIANCE.md).
+
+| Requirement | Status | Evidence and qualification |
+| --- | --- | --- |
+| BUILD 0, 1.1, 2 · operating contract, judge workflow, priorities | V | Tracked status, dated live probe, public source, public report, 126.71-second recorded walkthrough and owner-controlled filing. |
+| 3.1, 3.3, 15.1–15.3 · public entry, routing, filtering | V | Interactive landing links to Observatory. Public search, market and investigation filters and deep links exercised in Chromium. |
+| 3.2, 15.6–15.7 · research and editorial workflows | P | Cohort preview, scheduled studies, draft edit, review, immutable publish and correction run through the operator workflow. Arbitrary public methodological configuration is restricted. |
+| 4–5 · architecture, environment, startup | V | Next App Router, native PostgreSQL migrations, pinned package/runtime, separate worker CLI and authenticated scheduled tick, ignored private environment. See README native setup. |
+| 6.1–6.2 · market provider, exact event contracts | V | Live Analyst request, paged liquidity, two original leg prices and quantities. Positive live probes for documented venues. |
+| 6.3–6.5 · trades, history, retries, attribution | V | Range-trade and OHLCV probes, closed candles, retry/budget tests, attribution on the 19-route matrix and in report reader. Historical endpoint availability varies. |
+| 7 · Solana evidence | V | Receipt success, signature, accounts, direct program and signed vault changes inspected in the UOF case. Unknown instructions remain unclassified. |
+| 8, 8.1 · database and read models | V | Verified clean migrations and upgraded restored copies. Views enforce token scope and retain normalized/raw provenance. Immutable study and report digests reproduced. |
+| 9.1–9.3 · discovery, scheduler, lease, budgets | P | Durable queue, active cohort, retries, real schedule, metered attempts, shared requests. Historical generic errors lack exception details. A long-running sustainable throughput surplus is unproven. |
+| 10.1–10.2 · event detection, withdrawal intensity | V | Real qualifying event, isolated threshold and denominator tests. UOF stale reserve correctly excluded. |
+| 10.3 · pool, SOL and peer return | V | Exact-horizon tests, closed-candle alignment and real ALM peer outcome. |
+| 10.4–10.6 · trading HHI, replenishment and coverage | V | Deterministic isolated calculation tests and explicit observation completeness. A particular event can legitimately lack a result. |
+| 11.1–11.4 · cohort, matching, outcomes, publication | V | Report 001 retained 37 unique mints and 24 supported five-minute outcomes. Resilience edition reproduced with zero eligible cross-DEX pairs. |
+| 12–13 · API, bounded reads/writes, privacy | T | Central handler, validation, capped body, session gates, trusted-origin write checks, timeouts, consent-free public reads. Most important routes tested. Exhaustive penetration testing is outside these checks. |
+| 14, 15.4, 15.5, 15.8 · design, charts, pools, error states | P | Compact self-hosted type, keyboard replay, responsive checks, chart tables, keyboard search and partial coverage. Native zoom and accessibility across every assistive technology are unverified. |
+| 16–17 · report integrity and performance | V | Public digest reproduction, immutable revisions, measured cold-context browser navigations, PostgreSQL plan checks and bounded public APIs. |
+| 18 · optional enhancements | D | No publication claim for an onchain memo, autonomous drafting or WebSocket streaming. |
+| 19.1–19.4 · regression, real DB, browser, real provider | V | Pinned local release suite, isolated synthetic fixtures, real provider and production read validations recorded separately. GitHub-hosted execution is blocked. |
+| 20–21 · operation and deployment | P | Scheduler, live public status, authentication, measured backup and restore, Vercel alias. Runtime credential privilege separation and sustained headroom remain operator-level limitations. |
+| 22–24 · staged execution, docs, demo | V/B | Engineering artifacts, live application, four screenshots, working MP4 and judge instructions delivered. Entrant eligibility, accepted-host video publication and Superteam filing belong to the owner. |
+| 25.1 · ten functional gates | V for measured flagship workflow | Native setup, Analyst authentication, discovery, persisted observations, scheduled collection, qualifying event, replay, closed-price comparisons, public revision and protected operator operations are covered by the tests and release checks above. |
+| 25.2 · six engineering gates | P | Reproducible local suite, scoped auth/security checks and 171 public reflows. Hosted CI and comprehensive manual assistive-technology coverage are outstanding. |
+| 25.3, 26–27 · release, handoff and references | P | Public deployment, source and judge materials available. No owner filing receipt. Official documents and verification records are linked in this audit and compliance matrix. |
+| Amendment 1–3 · ecosystem vision, tiers and adapter scope | V/P | Dynamic CoinGecko DEX discovery and pooled market analytics. Direct events verified on two documented venues. Extra CLMM checks verify five pool accounts and vault balances. Additional instruction layouts require real matching receipts before a support claim. |
+| Amendment 4–5 · backend and data model | V | Provider contracts, normalized sources, mints, pools, adapter capabilities, scoped observations, checkpoints, evidence, versions and immutable publications. |
+| Amendment 6.1–6.2 · monitored market and liquidity distribution | P | Source-based scope, marked reserves, gross flows, protocol comparison, evidence filters and outlier sensitivity. Complete ecosystem TVL is unavailable. Filter sets differ by analytical module. |
+| Amendment 6.3 · migrations | P | Actual provider withdrawal/deposit candidates linked by mint, distinct pools, authority, time and quantity. Verified full transfer paths require additional evidence. |
+| Amendment 6.4 · cross-market replay | V for bounded recorded series | Canonical shared mint, closed timestamps, visible-window and playhead filters, gap-aware chart, persistent peer and venue selectors. |
+| Amendment 6.5 · token lifecycle | P | Timestamped observed pool creation, events, mint identities, coverage and observed reserves. Launchpad origin, first-ever mint activity and bonding-curve graduation require specific evidence. |
+| Amendment 6.6 · DEX resilience | V for published method | Real eligible sample, covariates, incomplete horizons, no cross-DEX ranking without pairs. |
+| Amendment 6.7 · propagation | D | No sufficiently evidenced causal or calibrated propagation finding has been published. |
+| Amendment 6.8 · multi-DEX Research Studio | P | Activity, fragmentation and resilience methods plus original shock report. Additional migration/lifecycle/propagation templates require supporting evidence. |
+| Amendment 7–8 · UX, capability and missingness | P | Responsive profile pages, functional controls, real-data fallback states, scope and provenance. Coverage varies across pools and protocols. |
+| Amendment 9–10 · central provider and genuine research | V | All three original editions depend on CoinGecko. RPC corroborates pool identities and transaction quantities. |
+| Amendment 11–13 · priorities, testing and execution | P | Release gates and residual operational and scientific limits are documented. P2 enhancements remain secondary. |
+
+At 07:06 UTC the worker’s preceding hour recorded 228 arrivals, 268 completed attempts, 19 shared completions, two deferrals and zero expired attempts. Mean attempt duration was 0.27 seconds and the 95th percentile was 0.69 seconds. The 95th percentile from job creation to completion was 5,368 seconds. Recorded UTC-day usage was 4,296 requests. Four observed scheduled cycles between 06:15 and 07:00 UTC completed successfully. These measurements support progress on the backlog, while a single hour cannot establish sustained capacity.

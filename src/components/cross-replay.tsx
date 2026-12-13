@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { CrossReplay } from "@/server/cross-replay";
 import { Panel, Empty, SourceFoot } from "./ui";
@@ -12,13 +12,32 @@ const palette = [
   "#d2db83",
   "#90d5ec",
 ];
-export function CrossPoolReplay({ data }: { data: CrossReplay }) {
-  const [selected, setSelected] = useState(
-      data.pools.slice(0, 5).map((p) => p.address),
-    ),
-    [mode, setMode] = useState("price"),
-    [venue, setVenue] = useState(""),
-    [showSol, setSol] = useState(true);
+export function CrossPoolReplay({
+  data,
+  cursor,
+  range,
+}: {
+  data: CrossReplay;
+  cursor: number;
+  range: [number, number];
+}) {
+  const params = useSearchParams();
+  const selected = params.has("peers")
+    ? (params.get("peers") || "")
+        .split(",")
+        .slice(0, 70)
+        .filter((a) => data.pools.some((p) => p.address === a))
+    : data.pools.slice(0, 5).map((p) => p.address);
+  const mode = params.get("compare") === "reserve" ? "reserve" : "price",
+    venue = params.get("venue") || "",
+    showSol = params.get("sol") !== "off";
+  function update(key: string, value: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    window.history.replaceState(null, "", url);
+  }
+  const from = Math.max(data.lo, range[0]),
+    to = Math.min(data.hi, range[1]);
   const visible = data.pools.filter(
     (p) => selected.includes(p.address) && (!venue || p.dex === venue),
   );
@@ -41,28 +60,32 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
       .at(-1);
     return {
       ...s,
-      points: s.points.flatMap((b) =>
-        mode === "reserve"
-          ? [{ t: b.t, y: Number(b.value) }]
-          : baseline && Number(baseline.value) > 0
-            ? [
-                {
-                  t: b.t,
-                  y: 100 * (Number(b.value) / Number(baseline.value) - 1),
-                },
-              ]
-            : [],
-      ),
+      points: s.points
+        .filter((b) => b.t <= cursor && b.t >= from && b.t <= to)
+        .flatMap((b) =>
+          mode === "reserve"
+            ? [{ t: b.t, y: Number(b.value) }]
+            : baseline && baseline.t <= cursor && Number(baseline.value) > 0
+              ? [
+                  {
+                    t: b.t,
+                    y: 100 * (Number(b.value) / Number(baseline.value) - 1),
+                  },
+                ]
+              : [],
+        ),
     };
   });
   const ys = drawn.flatMap((s) => s.points.map((b) => b.y));
   const min = Math.min(0, ...ys),
     max = Math.max(0, ...ys),
-    x = (t: number) =>
-      62 + (735 * (t - data.lo)) / Math.max(1, data.hi - data.lo),
+    x = (t: number) => 62 + (735 * (t - from)) / Math.max(1, to - from),
     y = (v: number) => 157 - (128 * (v - min)) / (max - min || 1);
-  const items = data.markers.filter((m) =>
-    visible.some((p) => p.address === m.pool),
+  const items = data.markers.filter(
+    (m) =>
+      Date.parse(m.t) >= from * 1000 &&
+      Date.parse(m.t) <= Math.min(cursor, to) * 1000 &&
+      visible.some((p) => p.address === m.pool),
   );
   return (
     <Panel kicker="Shared token evidence" title="Cross-pool replay">
@@ -70,7 +93,10 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
         <div className="filters">
           <label>
             Visible protocol
-            <select value={venue} onChange={(e) => setVenue(e.target.value)}>
+            <select
+              value={venue}
+              onChange={(e) => update("venue", e.target.value)}
+            >
               <option value="">All protocols</option>
               {Array.from(new Set(data.pools.map((p) => p.dex))).map((id) => (
                 <option key={id}>{id}</option>
@@ -79,7 +105,10 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
           </label>
           <label>
             Comparison
-            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+            <select
+              value={mode}
+              onChange={(e) => update("compare", e.target.value)}
+            >
               <option value="price">Price response · %</option>
               <option value="reserve">Observed pool reserve · USD</option>
             </select>
@@ -89,7 +118,7 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
               <input
                 type="checkbox"
                 checked={showSol}
-                onChange={(e) => setSol(e.target.checked)}
+                onChange={(e) => update("sol", e.target.checked ? "on" : "off")}
               />{" "}
               SOL benchmark
             </label>
@@ -106,10 +135,12 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
                     type="checkbox"
                     checked={selected.includes(p.address)}
                     onChange={(e) =>
-                      setSelected(
-                        e.target.checked
+                      update(
+                        "peers",
+                        (e.target.checked
                           ? [...selected, p.address]
-                          : selected.filter((x) => x !== p.address),
+                          : selected.filter((x) => x !== p.address)
+                        ).join(","),
                       )
                     }
                   />{" "}
@@ -137,17 +168,21 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
                 </text>
               </g>
             ))}
-            <line
-              x1={x(data.t0)}
-              x2={x(data.t0)}
-              y1="12"
-              y2="162"
-              stroke="#94a9ba"
-              strokeDasharray="3 4"
-            />
-            <text x={x(data.t0) + 4} y="12">
-              Event
-            </text>
+            {data.t0 >= from && data.t0 <= to && (
+              <g>
+                <line
+                  x1={x(data.t0)}
+                  x2={x(data.t0)}
+                  y1="12"
+                  y2="162"
+                  stroke="#94a9ba"
+                  strokeDasharray="3 4"
+                />
+                <text x={x(data.t0) + 4} y="12">
+                  Event
+                </text>
+              </g>
+            )}
             {drawn.map((s, i) => (
               <g key={s.key} fill={palette[i % palette.length]}>
                 {s.points.map((b, j) => (
@@ -177,10 +212,10 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
               </g>
             ))}
             <text x="62" y="183">
-              {new Date(data.lo * 1000).toISOString().slice(11, 16) + " UTC"}
+              {new Date(from * 1000).toISOString().slice(11, 16) + " UTC"}
             </text>
             <text x="753" y="183">
-              {new Date(data.hi * 1000).toISOString().slice(11, 16)}
+              {new Date(to * 1000).toISOString().slice(11, 16)}
             </text>
           </svg>
         ) : (
@@ -237,10 +272,11 @@ export function CrossPoolReplay({ data }: { data: CrossReplay }) {
         </details>
       </div>
       <SourceFoot>
-        Shared UTC axis. Each price series uses its own latest eligible
-        pre-event close. Marked reserve changes can reflect repricing. Timeline
-        includes up to 100 recent liquidity observations and 30 largest
-        collected trades in the window.
+        Observations through the replay playhead at{" "}
+        {stamp(new Date(cursor * 1000).toISOString())}. Each price series uses
+        its own latest eligible pre-event close. Marked reserve changes can
+        reflect repricing. Timeline includes up to 100 recent liquidity
+        observations and 30 largest collected trades in the window.
       </SourceFoot>
     </Panel>
   );

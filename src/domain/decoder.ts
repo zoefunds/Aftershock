@@ -65,7 +65,13 @@ export const balanceSchema = z.object({
   accountIndex: z.number().int().nonnegative(),
   mint: address,
   uiTokenAmount: z.object({
-    amount: z.string().regex(/^\d+$/),
+    amount: z
+      .string()
+      .max(20)
+      .regex(/^\d+$/)
+      .refine(
+        (v) => /^\d{1,20}$/.test(v) && BigInt(v) <= 18446744073709551615n,
+      ),
     decimals: z.number().int().min(0).max(255),
   }),
 });

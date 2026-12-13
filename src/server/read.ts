@@ -268,7 +268,7 @@ export async function poolDetail(addr: string) {
   if (!p) return null;
   const [snapshot, related, siblings, recent] = await Promise.all([
     first(
-      "select captured_at,reserve,price,volume,transactions from pool_snapshots where pool=$1 order by captured_at desc limit 1",
+      "select captured_at,reserve,price,volume,transactions from base_market_snapshots where pool=$1 order by captured_at desc limit 1",
       [addr],
     ),
     events({ pool: addr, limit: "10" }),

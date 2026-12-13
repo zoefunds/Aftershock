@@ -16,11 +16,24 @@ export const address = base58(32),
   signature = base58(64);
 export const decimal = z
   .union([
-    z.string().regex(/^\d+(\.\d+)?(e[+-]?\d+)?$/i),
-    z.number().nonnegative(),
+    z
+      .string()
+      .max(512)
+      .regex(/^\d+(\.\d+)?(e[+-]?\d{1,3})?$/i),
+    z
+      .number()
+      .nonnegative()
+      .refine(
+        (n) => !Number.isInteger(n) || Number.isSafeInteger(n),
+        "Unsafe numeric integer",
+      ),
   ])
-  .transform((v) => new Decimal(v).toString())
-  .refine((v) => new Decimal(v).isFinite());
+  .transform((v) => new Decimal(v))
+  .refine(
+    (v) => v.isFinite() && Math.abs(v.e) <= 255,
+    "Unsupported decimal exponent",
+  )
+  .transform((v) => v.toString());
 const optionalNumber = decimal.nullish().transform((v) => v ?? null);
 const time = z.iso.datetime({ offset: true });
 const tokenId = z
@@ -50,7 +63,10 @@ export const poolSchema = z.object({
     transactions: z
       .object({
         h24: z
-          .object({ buys: z.number().int(), sells: z.number().int() })
+          .object({
+            buys: z.number().int().nonnegative(),
+            sells: z.number().int().nonnegative(),
+          })
           .passthrough(),
       })
       .optional(),

@@ -1,6 +1,11 @@
 import "server-only";
 import { integritySample } from "./integrity";
-import { freezeMarkets, publishMarkets, marketReport } from "./market-study";
+import {
+  freezeMarkets,
+  publishMarkets,
+  marketReport,
+  publishedSensitivity,
+} from "./market-study";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
@@ -333,6 +338,17 @@ export async function handle(req: NextRequest, path: string[]) {
       const record = await marketReport(idSchema.parse(key));
       data = record;
       dataTime = record?.as_of ?? null;
+      archive = true;
+    }
+    if (
+      root === "market-studies" &&
+      sub === "sensitivity" &&
+      path.length === 4 &&
+      path[3] === "1"
+    ) {
+      const record = await publishedSensitivity(idSchema.parse(key));
+      data = record;
+      dataTime = record?.asOf ?? null;
       archive = true;
     }
     if (root === "protocols" && path.length === 1) data = await protocolTable();

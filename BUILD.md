@@ -835,3 +835,5 @@ Build AFTERSHOCK as a genuine evidence-backed research product. Favor working, v
 ## December 13 release amendment
 
 The master audit extends the multi-DEX specification with a public valuation-integrity workflow. Preserve provider observations, classify uncertain valuations explicitly, expose sensitivity to outliers and refuse contradictory pool identity updates. Independent quantity evidence and independent USD price evidence have separate eligibility requirements. The landing page remains public at `/`; the Observatory is at `/observatory`. Track verification and open requirements in [the audit](AUDIT_REPORT.md) and [release checklist](RELEASE_CHECKLIST.md).
+
+The December 13 token-scope correction requires a match between the mint requested by token-address pool discovery and the registered base mint before attributing a cap, FDV, 24-hour change or directional transaction count to that base token. Preserve source values and report editions. Expose verified transaction quantities and USD valuation confidence separately. Use the public sensitivity verifier and the acceptance matrix in AUDIT_REPORT.md at release.

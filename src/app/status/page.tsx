@@ -77,6 +77,13 @@ export default async function Page() {
                 " metered attempts."
               : "Per-attempt request accounting begins with newly processed jobs."}
           </p>
+          {queue.runs.p95_seconds != null && (
+            <p className="sub">
+              95% of individually completed attempts finished within{" "}
+              {Number(queue.runs.p95_seconds).toFixed(2)} seconds in the last
+              hour. Shared completions are counted separately.
+            </p>
+          )}
           <p className="sub">
             {queue.budget.used.toLocaleString("en-US")} provider requests
             counted today against a configured daily budget of{" "}

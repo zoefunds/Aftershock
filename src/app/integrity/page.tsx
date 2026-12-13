@@ -157,6 +157,33 @@ export default async function Integrity({
           means no eligible values.
         </SourceFoot>
       </Panel>
+      {sample.categories.length > 0 && (
+        <Panel title="Why observations were flagged">
+          <div className="content">
+            <dl className="meta-list">
+              {sample.categories.map((x) => (
+                <div key={x.flag}>
+                  <dt>
+                    <Link
+                      href={
+                        "/integrity?" +
+                        new URLSearchParams({ ...q, category: x.flag })
+                      }
+                    >
+                      {reasons[x.flag] || x.flag}
+                    </Link>
+                  </dt>
+                  <dd>{x.observations}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <SourceFoot>
+            Matching observations per rule. One observation can trigger multiple
+            rules.
+          </SourceFoot>
+        </Panel>
+      )}
       <Panel title="Inspect source observations" kicker={valuationMethod}>
         <div className="table-scroll">
           <table>
