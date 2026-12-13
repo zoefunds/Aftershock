@@ -16,10 +16,37 @@ Production had 531 due `mature` enrichment jobs, 34 due trade jobs and 31 due pe
 Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs with `lo > hi`. Each came from a delayed discovery cutoff after a newer complete liquidity poll had advanced the pool's coverage. All seven pools had complete coverage through or beyond the failed job's cutoff. The scheduler now skips reversed windows, and the worker completes any previously queued reversed window without requesting CoinGecko or writing false coverage. Public status classifies the retained historical rows as obsolete cutoffs. An isolated PostgreSQL regression exercises the scheduler guard, worker guard and status classification. The failure records are preserved for audit. Commit `007c7118fcd13932b0f8bfc08ecec994cfdb44e5` is READY on `dpl_ATeUqdDxyMs2DA6N5YkuEFjGeF1j`; the public status page returned HTTP 200 with the corrected label and readiness returned HTTP 200.
 ## Release gates
 
+### Current scope checklist
+
+`Verified` means the named, limited capability is implemented, connected to real data and checked. `Partial` means the wider requested scope still lacks evidence. The requirement-level evidence is in [the release audit](../AUDIT_REPORT.md).
+
+| Priority | Requirement | Status and boundary |
+| --- | --- | --- |
+| P0 | Solana-wide multi-DEX discovery | Verified for the rotating CoinGecko directory sample; not an ecosystem census. |
+| P0 | Unified normalization and provenance | Verified in source records, pool/mint identities and additive migrations. |
+| P0 | Dynamic protocol capability registry | Verified for observed pool and protocol coverage. |
+| P0 | Multi-DEX Observatory | Verified for monitored markets with freshness and denominator labels. |
+| P0 | Token-to-pool relationships | Verified by canonical mint with source and RPC account checks. |
+| P0 | Deep forensics for supported CoinGecko protocols | Verified for PumpSwap and Meteora DAMM v2; missing historical windows remain explicit. |
+| P0 | Market Event Replay | Verified on recorded events, synchronized multi-pool series and transaction links. |
+| P0 | Solana transaction evidence | Verified finalized receipts and supported instruction/vault comparisons; USD valuation is separate. |
+| P0 | Cross-DEX market comparisons | Verified 40-pool activity edition; the resilience edition has zero eligible matched cross-DEX pairs. |
+| P0 | Evidence-backed Research Studio | Partial: operator-reviewed immutable publication works; arbitrary public method configuration is restricted. |
+| P0 | Genuine published research | Verified original shock, activity and resilience editions with reproducible inputs and limits. |
+| P0 | Functional production deployment | Verified Vercel alias, PostgreSQL migrations, scheduler and public readiness. |
+| P1 | Liquidity flow visualization and migration intelligence | Partial: observed flow and candidates exist; verified transfer trails are missing. |
+| P1 | Multi-pool replay | Verified for stored synchronized series and URL-persistent selectors. |
+| P1 | Token lifecycle | Partial: observed market stages exist; launchpad and first-ever activity need proof. |
+| P1 | DEX resilience | Partial: method and edition work; current data have no comparable cross-DEX matched pairs. |
+| P1 | Additional verified adapters | Partial: broader market adapters exist; additional protocol-specific event decoders are unverified. |
+| P2 | Propagation, extended graphs, automated publication and onchain registration | Deferred until evidence and release capacity permit. |
+
+### Release verification
+
 | Gate | Current evidence |
 | --- | --- |
 | Install and run | Anonymous clean clone, pinned Node/pnpm, PostgreSQL 16, migrations, authenticated probe, bootstrap, worker, publication and reproduction verified. See the public-clone record below. |
-| Market coverage | Dynamic CoinGecko directory, dedicated direct events on two protocols, seven-day hourly candles and mint-aware stored evidence. Production scheduler recorded 40 completed batches by 21:00 UTC. |
+| Market coverage | Dynamic CoinGecko directory, dedicated direct events on two protocols, seven-day hourly candles and mint-aware stored evidence. The production scheduler runs every 15 minutes; current freshness and backlog are shown on the live status page. |
 | Market investigation and publication | Public Report 001 preserves a real shock study. The second immutable edition covers 40 pools across 11 protocols. Replay, RPC evidence, peer comparisons, corrections and digest verification have executable checks. |
 | Submission materials | Live application, public Git, original research, four product screenshots and a narrated walkthrough are accessible. All external filing and video upload belong to the entrant. |
 | Hosted CI | GitHub reported an account billing lock. Local unit, PostgreSQL integration, browser, type, lint and build checks run independently. |
