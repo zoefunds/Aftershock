@@ -37,3 +37,5 @@ All browser writes require JSON, the configured application Origin and the X-Aft
 | POST | reports/{id}/publish | Expected digest and reviewed=true. Creates immutable revision. |
 
 The scheduler sends POST /api/internal/tick with a separate Authorization bearer secret. Credentials never belong in query strings. Errors use a stable code, safe message, retryable flag and request ID on versioned routes. Invalid input yields 400, private access 401, origin violations 403, missing records 404, revision conflicts 409, rate limits 429 and unavailable storage 503.
+
+`GET /api/v1/integrity` returns per-protocol counts, reported/screened/validated gross USD and a bounded observation list. Filters include `period=24h|7d`, `dex`, `pool`, `mint`, `kind=add|remove`, `status`, `category`, `usd` (minimum), and `evidence=matched`. `GET /api/v1/overview` accepts `mode=reported|screened|validated` for event flow and qualifying withdrawals. Latest market marks remain provider-reported. Empty denominators and absent directional sums are null.

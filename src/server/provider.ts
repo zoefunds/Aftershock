@@ -28,6 +28,7 @@ export class ProviderError extends Error {
     super(code);
   }
 }
+export const requestMeter = new AsyncLocalStorage<{ coingecko: number }>();
 const callBudget = new AsyncLocalStorage<{ left: number }>();
 export function withinCallBudget<T>(max: number, work: () => Promise<T>) {
   return callBudget.run({ left: max }, work);
@@ -107,6 +108,8 @@ async function request<T extends z.ZodType>(
     url.searchParams.set(k, String(v));
   for (let attempt = 1; ; attempt++) {
     await reserve();
+    const meter = requestMeter.getStore();
+    if (meter) meter.coingecko++;
     let pause = 0;
     try {
       const response = await fetch(url, {

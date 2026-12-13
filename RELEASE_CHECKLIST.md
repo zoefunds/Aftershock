@@ -1,0 +1,21 @@
+# Release verification
+
+Use the pinned Node version in `.nvmrc` and pnpm 9.15.9. Run the commands below from the repository root. Integration and browser tests create disposable schemas on a loopback PostgreSQL database whose name ends in `_test`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:integration
+pnpm build
+pnpm test:e2e
+node scripts/judge.mjs
+gitleaks git --redact
+pnpm audit --prod
+```
+
+Use the server-side Analyst key for the bounded provider probe, `pnpm test:live`. Keep provider credentials and operator tokens out of browser requests and release logs. Review the additive migrations and pre-release database backup. Restore the backup into an isolated database built at the previous migration level, apply the upgrade twice and compare immutable digests, event counts and snapshot counts. Production writes require the migration and hosting credentials documented in the runbook.
+
+After alias promotion, verify the Observatory, a real replay, every published edition, the Data Integrity filters, versioned supplement, readiness response, keyboard navigation and mobile layout. Record the commit, deployment ID, measured results and remaining omissions in [the audit](AUDIT_REPORT.md). The owner handles entry eligibility, accepted-host video upload and final submission.

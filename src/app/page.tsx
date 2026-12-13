@@ -109,9 +109,9 @@ export default async function Landing({
               Every market move has a story.<em>Find the evidence.</em>
             </h1>
             <p className="lp-lede">
-              Trace liquidity shocks across Solana markets. Replay the trades,
-              inspect the transactions and follow the evidence behind each
-              published finding.
+              Follow a Solana liquidity shock from CoinGecko’s market data to
+              its onchain transaction. Compare the price response with matched
+              pools and inspect the published findings.
             </p>
             <div className="lp-actions">
               <Link className="lp-primary" href="/observatory">
@@ -125,6 +125,9 @@ export default async function Landing({
               >
                 {example ? "Replay a real event" : "Browse investigations"}{" "}
                 <ArrowUpRight size={17} />
+              </Link>
+              <Link className="lp-text" href={reportPath}>
+                Read original research <ArrowRight size={16} />
               </Link>
             </div>
           </div>

@@ -831,3 +831,7 @@ Read these before coding and link in the README. Endpoint details were checked a
 Build AFTERSHOCK as a genuine evidence-backed research product. Favor working, verifiable functionality over marketing claims. No fabricated data, no generic dashboard reskin, no exposed credentials, no unfinished mandatory feature hidden by polished UI. The judge should be able to discover an original observation, inspect its supporting evidence, understand how it was calculated, and share a reproducible report — all from the functioning application.
 
 **Other platforms show the market. AFTERSHOCK investigates it.**
+
+## December 13 release amendment
+
+The master audit extends the multi-DEX specification with a public valuation-integrity workflow. Preserve provider observations, classify uncertain valuations explicitly, expose sensitivity to outliers and refuse contradictory pool identity updates. Independent quantity evidence and independent USD price evidence have separate eligibility requirements. The landing page remains public at `/`; the Observatory is at `/observatory`. Track verification and open requirements in [the audit](AUDIT_REPORT.md) and [release checklist](RELEASE_CHECKLIST.md).

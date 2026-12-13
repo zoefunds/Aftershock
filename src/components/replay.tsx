@@ -27,6 +27,29 @@ const Chart = dynamic(() => import("./candles"), {
   loading: () => <div className="chart-host">Loading price history…</div>,
 });
 type Replay = NonNullable<Awaited<ReturnType<typeof replay>>>;
+const reasonText: Record<string, string> = {
+  PRICE_ALIGNMENT_UNAVAILABLE:
+    "A closed pool price is missing near the baseline or outcome.",
+  BENCHMARK_RESOLUTION:
+    "The available SOL price observations do not support this interval.",
+  HORIZON_PENDING: "The outcome window has not closed.",
+  FEWER_THAN_THREE_CONTROLS:
+    "Fewer than three comparable pools met the matching criteria.",
+  FEWER_THAN_THREE_CLEAN_CONTROLS:
+    "Fewer than three matched peers had eligible outcomes.",
+  CONTROL_OUTCOME_COVERAGE: "The matched control outcomes are incomplete.",
+  PRE_EVENT_RESERVE_UNAVAILABLE:
+    "A positive reserve snapshot from the ten minutes before the event is missing.",
+  LIQUIDITY_COVERAGE_OR_VALUE:
+    "The event window or its USD values are incomplete.",
+  VALUE_CONSISTENCY:
+    "The reported removal exceeds the measured pre-event reserve.",
+};
+function explainMetric(reason: string | null | undefined, fallback: string) {
+  return reason
+    ? (reasonText[reason] ?? "Required observations are incomplete.")
+    : fallback;
+}
 type Detail = NonNullable<Awaited<ReturnType<typeof detail>>>;
 const time = (s: string) => Math.floor(Date.parse(s) / 1000);
 export function ReplayDesk({
@@ -431,17 +454,20 @@ export function ReplayDesk({
               <Stat
                 label="Pool return"
                 value={signed(m.raw.value)}
-                hint={m.raw.reason ?? "Closed USD prices"}
+                hint={explainMetric(m.raw.reason, "Closed USD prices")}
               />
               <Stat
                 label="Relative to SOL"
                 value={signed(m.solAdjusted.value, " pp")}
-                hint={m.solAdjusted.reason ?? "Pool minus SOL return"}
+                hint={explainMetric(
+                  m.solAdjusted.reason,
+                  "Pool minus SOL return",
+                )}
               />
               <Stat
                 label="Relative to peers"
                 value={signed(m.peer.value, " pp")}
-                hint={m.peer.reason ?? "Median matched control"}
+                hint={explainMetric(m.peer.reason, "Median matched control")}
               />
               <Stat
                 label="Evidence coverage"
@@ -449,6 +475,22 @@ export function ReplayDesk({
                 hint="Applicable checks passed"
               />
             </div>
+            {[m.raw, m.solAdjusted, m.peer].some((value) => value.reason) && (
+              <details>
+                <summary>Metric eligibility codes</summary>
+                <p>
+                  {[
+                    ...new Set(
+                      [
+                        m.raw.reason,
+                        m.solAdjusted.reason,
+                        m.peer.reason,
+                      ].filter(Boolean),
+                    ),
+                  ].join(" · ")}
+                </p>
+              </details>
+            )}
             <p className="sub">
               {m.matchingMode} matching · {m.controls.length} selected controls
               · measured at {stamp(m.asOf)}.

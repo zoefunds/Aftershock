@@ -29,14 +29,16 @@ export const metadata = { title: "Market Observatory" };
 export default async function Observatory({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string; dex?: string }>;
+  searchParams: Promise<{ period?: string; dex?: string; mode?: string }>;
 }) {
   const q = await searchParams,
     dex = (q.dex || "").slice(0, 100),
     period = q.period === "7d" ? "7d" : "24h",
+    mode =
+      q.mode === "screened" || q.mode === "validated" ? q.mode : "reported",
     dexQuery = dex ? "&dex=" + encodeURIComponent(dex) : "";
   const [d, eco, dexes] = await Promise.all([
-    overview(period, dex),
+    overview(period, dex, mode),
     ecosystemSummary(dex),
     venues(),
   ]);
@@ -52,7 +54,7 @@ export default async function Observatory({
               <Link
                 key={p}
                 className={p === period ? "selected" : ""}
-                href={"/observatory?period=" + p + dexQuery}
+                href={"/observatory?period=" + p + dexQuery + "&mode=" + mode}
               >
                 {p === "24h" ? "24 hours" : "7 days"}
               </Link>
@@ -73,6 +75,14 @@ export default async function Observatory({
                 {d.name}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Event USD values
+          <select name="mode" defaultValue={mode}>
+            <option value="reported">All reported values</option>
+            <option value="screened">Exclude flagged values</option>
+            <option value="validated">Independently validated only</option>
           </select>
         </label>
         <input type="hidden" name="period" value={period} />
@@ -106,9 +116,21 @@ export default async function Observatory({
           href={"/investigations?period=" + period + dexQuery}
         />
         <Stat
-          label="Gross withdrawals"
+          label={
+            mode === "reported"
+              ? "Reported withdrawals"
+              : mode === "screened"
+                ? "Screened withdrawals"
+                : "Validated withdrawals"
+          }
           value={money(d.kpis.withdrawals, true)}
-          hint="Qualifying removals · USD"
+          hint={
+            mode === "reported"
+              ? "Provider USD · includes flagged records"
+              : mode === "screened"
+                ? "Priced removals after flag exclusions"
+                : "Requires an independent USD review"
+          }
           tone="negative"
           icon={<MoveDownRight />}
           href={"/investigations?sort=magnitude&period=" + period + dexQuery}
@@ -124,8 +146,9 @@ export default async function Observatory({
       <div className="sample-strip">
         <Link href="/dex">{eco.protocols} monitored protocols</Link>
         <Link href="/tokens">{eco.tokens} unique mints</Link>
+        <Link href="/integrity">Inspect valuation flags ↗</Link>
         <Link href="/markets">
-          {money(eco.reserve, true)} observed reserves
+          {money(eco.reserve, true)} reported reserves
         </Link>
         <Link href={"/markets?anomaly=yes" + dexQuery}>Price anomalies ↗</Link>
       </div>
@@ -142,9 +165,9 @@ export default async function Observatory({
           {d.flow.length ? (
             <FlowChart data={d.flow} lo={d.from} hi={d.to} step={d.step} />
           ) : (
-            <Empty title="Awaiting liquidity history">
+            <Empty title="No eligible liquidity history">
               {d.health.configured
-                ? "Collection has no observations in this window."
+                ? "No observations match this period, protocol and valuation policy."
                 : "Live data not configured."}
             </Empty>
           )}

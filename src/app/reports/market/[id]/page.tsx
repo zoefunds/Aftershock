@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marketReport } from "@/server/market-study";
 import { idSchema } from "@/server/read";
@@ -12,5 +13,17 @@ export default async function Page({
   if (!idSchema.safeParse(id).success) notFound();
   const s = await marketReport(id);
   if (!s) notFound();
-  return <MarketPublication study={s} />;
+  return (
+    <>
+      <MarketPublication study={s} />
+      {s.kind === "activity" && (
+        <Link
+          className="text-action"
+          href={"/reports/market/" + id + "/sensitivity/1"}
+        >
+          Read the reserve sensitivity supplement →
+        </Link>
+      )}
+    </>
+  );
 }

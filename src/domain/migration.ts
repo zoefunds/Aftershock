@@ -10,10 +10,17 @@ export type MigrationInput = {
 export function classifyMigration(v: MigrationInput) {
   if (
     !v.sameMint ||
+    !Number.isFinite(v.seconds) ||
     v.seconds < 0 ||
     v.seconds > 1800 ||
     !v.outAmount ||
     !v.inAmount
+  )
+    return "Insufficient evidence";
+  if (
+    ![v.outAmount, v.inAmount].every(
+      (s) => s.length <= 120 && /^\d+(?:\.\d+)?(?:e[+-]?\d{1,3})?$/i.test(s),
+    )
   )
     return "Insufficient evidence";
   const outgoing = new Decimal(v.outAmount),

@@ -72,3 +72,7 @@ The home page introduces AFTERSHOCK with the real ALM / SOL withdrawal, stored f
 The landing page uses the same locally hosted Inter face as the workspace. The headline reaches 36 px on desktop and 30 px on phones, with 16 px introduction text and 15 px body text at the default browser setting. Dashboard page titles reach 30 px, report titles 32.25 px and dashboard metric values 26.25 px. Playwright checked the public route at 320, 390, 768 and 1440 px, plus 200% page zoom, keyboard navigation, automated accessibility and transitions to the dashboard and immutable report.
 
 The independently checked 58-mint resilience edition is [public](https://after--shock.vercel.app/reports/market/c6d89626-b9d0-4d79-874b-d6dfbce7dc77). Its production publication and anonymous reader were both verified.
+
+## Master technical audit · 13 December
+
+Reproduced the UOF valuation from an authenticated provider response and checked the two raw vault transfers in finalized slot 480644354. Migration 014 adds valuation screening and a pool identity conflict ledger. New reader workflows distinguish reported, screened and independently validated event USD. The frozen reserve supplement quantifies the largest pool’s contribution. The implementation and independently measured release status are recorded in [the audit](../AUDIT_REPORT.md).

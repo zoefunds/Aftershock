@@ -38,6 +38,7 @@ const navigation = [
   { name: "Published Reports", href: "/reports", icon: FileText },
 ];
 const resources = [
+  { name: "Data Integrity", href: "/integrity", icon: ScanLine },
   { name: "Methodology", href: "/methodology", icon: BookOpen },
   { name: "System status", href: "/status", icon: SquareActivity },
 ];

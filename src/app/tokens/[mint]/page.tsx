@@ -1,3 +1,5 @@
+import { CopyAction } from "@/components/actions";
+import { mintIdentity } from "@/domain/identity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { address } from "@/domain/schemas";
@@ -14,6 +16,7 @@ export default async function Page({
   if (!address.safeParse(mint).success) notFound();
   const d = await tokenMarkets(mint);
   if (!d.token) notFound();
+  const identity = mintIdentity(mint, d.token.symbol || "");
   const total = d.pools.reduce((n, p) => n + Number(p.reserve || 0), 0),
     priced = d.pools.filter((p) => p.reserve != null);
   const hhi =
@@ -25,6 +28,19 @@ export default async function Page({
       <Header eyebrow="Token lifecycle" title={d.token.symbol || short(mint)}>
         <a href={"https://explorer.solana.com/address/" + mint}>{mint} ↗</a>
       </Header>
+      <div className="market-links">
+        <CopyAction value={mint} label="Copy mint address" />
+        {identity.reference ? (
+          <a href={identity.reference.source}>
+            {identity.reference.name} · documented mint ↗
+          </a>
+        ) : (
+          <span>Issuer unverified · symbol from pool metadata</span>
+        )}
+        {identity.lookalike && (
+          <span>Symbol contains visually confusable characters.</span>
+        )}
+      </div>
       <div className="stats">
         <Stat
           label="Discovered pools"

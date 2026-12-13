@@ -56,12 +56,22 @@ export async function saveMarkets(records: PoolRecord[]) {
     await rows(
       `insert into pools(address,dex,mint,quote,name,created_at,source_id)
       select x->>'pool',x->>'dex',x->>'mint',x->>'quote',x->>'name',(x->>'created')::timestamptz,(x->>'source')::uuid from jsonb_array_elements($1::jsonb) x
-      on conflict(address) do update set name=excluded.name,source_id=excluded.source_id`,
+      on conflict(address) do update set name=excluded.name,source_id=excluded.source_id,created_at=coalesce(pools.created_at,excluded.created_at)
+      where pools.mint=excluded.mint and pools.quote=excluded.quote and pools.dex=excluded.dex
+        and (pools.created_at is null or excluded.created_at is null or pools.created_at=excluded.created_at)`,
+      [input],
+    );
+    await rows(
+      `insert into pool_identity_conflicts(pool,source,registered,incoming,observed_at)
+       select p.address,(x->>'source')::uuid,jsonb_build_object('mint',p.mint,'quote',p.quote,'dex',p.dex,'created',p.created_at),x,(x->>'at')::timestamptz
+       from jsonb_array_elements($1::jsonb) x join pools p on p.address=x->>'pool'
+       where p.mint<>x->>'mint' or p.quote<>x->>'quote' or p.dex<>x->>'dex'
+          or p.created_at<>(x->>'created')::timestamptz on conflict do nothing`,
       [input],
     );
     await rows(
       `insert into pool_snapshots(pool,bucket,captured_at,reserve,price,volume,transactions,source_id,market_cap,fdv,change_h24)
-      select x->>'pool',date_bin(interval '5 minutes',(x->>'at')::timestamptz,'2000-01-01'),(x->>'at')::timestamptz,(x->>'reserve')::numeric,nullif((x->>'price')::numeric,0),(x->>'volume')::numeric,x->'transactions',(x->>'source')::uuid,(x->>'cap')::numeric,(x->>'fdv')::numeric,(x->>'change')::numeric from jsonb_array_elements($1::jsonb) x on conflict do nothing`,
+      select x->>'pool',date_bin(interval '5 minutes',(x->>'at')::timestamptz,'2000-01-01'),(x->>'at')::timestamptz,(x->>'reserve')::numeric,nullif((x->>'price')::numeric,0),(x->>'volume')::numeric,x->'transactions',(x->>'source')::uuid,(x->>'cap')::numeric,(x->>'fdv')::numeric,(x->>'change')::numeric from jsonb_array_elements($1::jsonb) x where not exists(select 1 from pool_identity_conflicts c where c.pool=x->>'pool' and c.source=(x->>'source')::uuid) on conflict do nothing`,
       [input],
     );
   });
@@ -343,7 +353,7 @@ export async function storeCandles(
   const kind = asset?.mint === mint ? "candles" : "candles:" + mint;
   if (
     await first(
-      "select 1 from coverage_windows where scope=$1 and kind=$4 and lo<=$2 and hi>=$3 ",
+      "select 1 from coverage_windows w where scope=$1 and kind=$4 and lo<=$2 and hi>=$3 and (status='complete' or (status='partial' and exists(select 1 from source_records s where s.id=w.source_ids[1] and s.fetched_at>now()-interval '24 hours'))) limit 1",
       [pool, iso(lo), iso(hi), kind],
     )
   )

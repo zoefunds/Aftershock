@@ -1,4 +1,5 @@
 import "server-only";
+import { integritySample } from "./integrity";
 import { freezeMarkets, publishMarkets, marketReport } from "./market-study";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -343,10 +344,16 @@ export async function handle(req: NextRequest, path: string[]) {
     }
     if (root === "pools" && sub === "capabilities" && path.length === 3)
       data = await poolCapabilities(address.parse(key));
+    if (root === "integrity" && path.length === 1)
+      data = await integritySample(q);
     if (root === "overview" && path.length === 1)
       data = await overview(
         z.enum(["24h", "7d"]).default("24h").parse(q.period),
         (q.dex || "").slice(0, 100),
+        z
+          .enum(["reported", "screened", "validated"])
+          .default("reported")
+          .parse(q.mode),
       );
     if (root === "events" && path.length === 1) {
       const p = await events({ ...q, q: q.q ?? q.search ?? "" });

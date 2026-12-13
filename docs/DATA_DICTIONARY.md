@@ -22,3 +22,5 @@ Solana mainnet is the single network. Pool and mint addresses preserve their ori
 Production stores normalized observations for research and attribution. Retention cleanup prunes old detailed trades while preserving derived study inputs, frozen results and provenance references. Raw bulk redistribution is disabled. Historical access and continued storage are subject to the provider agreement. Public reports expose bounded derived results and source references.
 
 [CoinGecko API terms](https://www.coingecko.com/en/api_terms) · [Attribution guide](https://brand.coingecko.com/resources/attribution-guide)
+
+`pool_identity_conflicts` retains the registered and incoming identities, source UUID and capture time for contradictory observations. `valuation_reviews` holds immutable independently reconciled USD amounts and evidence. `event_valuations` projects rule flags, status, earlier price close and reserve capture, both source IDs and any review. The numeric units, comparison windows and null policy are specified in [Data integrity](../DATA_INTEGRITY.md).

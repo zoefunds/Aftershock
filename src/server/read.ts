@@ -194,7 +194,11 @@ export async function reports(q = "", limit = 20, cursor?: string) {
       items.length > limit ? encode([last.published_at, last.id]) : null,
   };
 }
-export async function overview(period: "24h" | "7d", dex = "") {
+export async function overview(
+  period: "24h" | "7d",
+  dex = "",
+  mode: "reported" | "screened" | "validated" = "reported",
+) {
   const [health, featured, feed] = await Promise.all([
     status(),
     reports("", 1),
@@ -202,8 +206,16 @@ export async function overview(period: "24h" | "7d", dex = "") {
   ]);
   const to = new Date().toISOString(),
     lo = iso(sec(to) - (period === "24h" ? 86400 : 604800));
+  const scope = mode === "reported" ? "liquidity_events" : "event_valuations";
+  const included =
+    mode === "validated"
+      ? " and l.valuation_status='Validated'"
+      : mode === "screened"
+        ? " and l.valuation_status<>'Flagged'"
+        : "";
+  const amount = mode === "validated" ? "l.reconciled_usd" : "l.usd";
   const kpis = await first(
-    "select count(*)::int events,sum(l.usd) withdrawals,((select count(*) from reports where latest>0)+(select count(*) from market_publications))::int publications from investigations i join liquidity_events l using(pool,provider_id) join pools p on p.address=i.pool where i.t0 between $1 and $2 and ($3='' or p.dex=$3)",
+    `select count(*)::int events,sum(${amount}) withdrawals,((select count(*) from reports where latest>0)+(select count(*) from market_publications))::int publications from investigations i join ${scope} l using(pool,provider_id) join pools p on p.address=i.pool where i.t0 between $1 and $2 and ($3='' or p.dex=$3)${included}`,
     [lo, to, dex],
   );
   const step = period === "24h" ? 3600 : 21600;
@@ -213,7 +225,10 @@ export async function overview(period: "24h" | "7d", dex = "") {
     removes: string | null;
     count: number;
   }>(
-    "select date_bin(make_interval(secs=>$3),t,'2000-01-01') as t,case when count(*) filter(where kind='add' and usd is null)=0 then coalesce(sum(usd) filter(where kind='add'),0)::text end adds,case when count(*) filter(where kind='remove' and usd is null)=0 then coalesce(sum(usd) filter(where kind='remove'),0)::text end removes,count(*)::int count from liquidity_events l join pools p on p.address=l.pool where t between $1 and $2 and ($4='' or p.dex=$4) group by 1 order by 1",
+    `select date_bin(make_interval(secs=>$3),l.t,'2000-01-01') as t,
+     sum(${amount}) filter(where l.kind='add')::text adds,
+     sum(${amount}) filter(where l.kind='remove')::text removes,count(*)::int count
+     from ${scope} l join pools p on p.address=l.pool where l.t between $1 and $2 and ($4='' or p.dex=$4)${included} group by 1 order by 1`,
     [lo, to, step, dex],
   );
   return {

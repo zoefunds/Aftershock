@@ -24,3 +24,5 @@ One Vercel Hobby project hosts the UI and Node endpoints. Neon Free supplies dur
 
 ## Core files
 The server folder contains adapters, ingestion, queue, read models, studies, publishing and auth. The domain folder contains validation and pure formulas. Browser components import read-model types only. Native PostgreSQL migrations are used in place of an ORM to express job locking, numeric domains, immutable records and snapshot isolation directly.
+
+Migration 014 adds a read-only valuation projection over canonical liquidity events, bounded as-of joins to prices and reserves, independent USD review evidence and a pool identity conflict ledger. The public integrity interface uses stored PostgreSQL data. It cannot enqueue jobs or consume CoinGecko credits. Frozen studies keep their original input rows. The versioned sensitivity supplement recomputes from an explicitly published activity edition.

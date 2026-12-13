@@ -227,3 +227,85 @@ it("preserves retry capacity when quota defers a held job", async () => {
     (await first("select status from job_runs where job=$1", [id])).status,
   ).toBe("deferred");
 });
+
+it("flags anomalous USD values independently of amounts, deduplicates event rows, and rejects contradictory pool metadata", async () => {
+  const { saveMarkets } = await import("../../src/server/ingestion");
+  const { poolSchema } = await import("../../src/domain/schemas");
+  const { integritySample } = await import("../../src/server/integrity");
+  const pool = key(212),
+    mint = key(213),
+    quote = key(214),
+    t = iso(fixtureTime);
+  const source = (
+    await first(
+      "insert into source_records(provider,endpoint,digest) values('fixture','/sample','test') returning id",
+    )
+  ).id;
+  const row = poolSchema.parse({
+    attributes: {
+      address: pool,
+      name: "Original / Q",
+      pool_created_at: t,
+      volume_usd: { h24: "100" },
+      reserve_in_usd: "108294.82",
+    },
+    relationships: {
+      base_token: { data: { id: "solana_" + mint } },
+      quote_token: { data: { id: "solana_" + quote } },
+      dex: { data: { id: "test-dex" } },
+    },
+  });
+  await saveMarkets([{ p: row, source, at: iso(fixtureTime - 2800) }]);
+  const conflict = structuredClone(row);
+  conflict.relationships.base_token.data.id = key(215);
+  conflict.attributes.name = "Other / Q";
+  const second = (
+    await first(
+      "insert into source_records(provider,endpoint,digest) values('fixture','/sample','test-conflict') returning id",
+    )
+  ).id;
+  await saveMarkets([{ p: conflict, source: second, at: t }]);
+  expect(
+    await first("select name,mint from pools where address=$1", [pool]),
+  ).toMatchObject({ name: "Original / Q", mint });
+  expect(
+    (
+      await first(
+        "select count(*) n from pool_identity_conflicts where pool=$1",
+        [pool],
+      )
+    ).n,
+  ).toBe("1");
+  expect(
+    (
+      await first("select count(*) n from pool_snapshots where source_id=$1", [
+        second,
+      ])
+    ).n,
+  ).toBe("0");
+  await rows(
+    "insert into candles(pool,mint,start_at,o,h,l,c,v,source_id) values($1,$2,$3,.000075,.000075,.000075,.000075,5,$4),($1,$2,$5,.513,.513,.513,.513,5,$4)",
+    [pool, mint, iso(fixtureTime - 480), source, iso(fixtureTime - 60)],
+  );
+  const insert =
+    "insert into liquidity_events(pool,provider_id,signature,t,kind,usd,base_mint,quote_mint,base_price,source_id) values($1,'case',$2,$3,'remove',442230970.30,$4,$5,0.51295,$6) on conflict do nothing";
+  for (let i = 0; i < 2; i++)
+    await rows(insert, [pool, key(230, 64), t, mint, quote, source]);
+  const screened = (await integritySample({ pool })).summary[0];
+  expect(screened).toMatchObject({
+    observations: 1,
+    flagged: 1,
+    validated: 0,
+    raw: "442230970.30",
+    reconciled: null,
+    screened: null,
+  });
+  const v = await first(
+    "select flags,reference_price from event_valuations where pool=$1",
+    [pool],
+  );
+  expect(v.flags).toEqual(
+    expect.arrayContaining(["BASE_PRICE_DIVERGENCE", "RESERVE_CONTEXT"]),
+  );
+  expect(Number(v.reference_price)).toBe(0.000075);
+});

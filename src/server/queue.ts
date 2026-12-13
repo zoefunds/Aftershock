@@ -92,7 +92,12 @@ export async function finish(
   });
 }
 
-export async function deferBudget(j: Job, code: string, until: Date) {
+export async function deferBudget(
+  j: Job,
+  code: string,
+  until: Date,
+  coingeckoRequests = 0,
+) {
   await transaction(async () => {
     const owned = await first(
       `update jobs set status='queued',error_code=$3,run_after=$4,retry_base=retry_base+1,
@@ -102,7 +107,11 @@ export async function deferBudget(j: Job, code: string, until: Date) {
     if (!owned) throw new Error("LEASE_LOST");
     await rows(
       "update job_runs set status='deferred',finished_at=now(),counts=$3 where job=$1 and attempt=$2",
-      [j.id, j.attempts, { reason: code, resume: until.toISOString() }],
+      [
+        j.id,
+        j.attempts,
+        { reason: code, resume: until.toISOString(), coingeckoRequests },
+      ],
     );
   });
 }

@@ -104,7 +104,25 @@ export default async function Page({
           migration requires a traced transfer between the pools.
         </SourceFoot>
       </Panel>
-      <Panel title="Direct liquidity events" kicker="Provider observations">
+      <Panel
+        title="Direct liquidity events"
+        kicker="Provider observations"
+        action={
+          <Link
+            className="text-action"
+            href={
+              "/integrity?" +
+              new URLSearchParams({
+                dex,
+                kind,
+                period: hours === 24 ? "24h" : "7d",
+              })
+            }
+          >
+            Review valuation quality →
+          </Link>
+        }
+      >
         {list.length ? (
           <div className="table-scroll">
             <table>
@@ -115,7 +133,7 @@ export default async function Page({
                     "Pool",
                     "Protocol",
                     "Event",
-                    "Combined USD",
+                    "Provider-reported USD",
                     "Evidence",
                   ].map((k) => (
                     <th key={k}>{k}</th>

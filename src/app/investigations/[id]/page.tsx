@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { eventValuation, reasons, valuationMethod } from "@/server/integrity";
 import { notFound } from "next/navigation";
 import { detail, replay, idSchema } from "@/server/read";
 import { crossReplay } from "@/server/cross-replay";
@@ -19,7 +20,11 @@ export default async function Page({
   if (!idSchema.safeParse(id).success) notFound();
   const w = (await searchParams).window ?? "6h";
   if (!["30m", "1h", "6h", "24h"].includes(w)) notFound();
-  const [record, data] = await Promise.all([detail(id), replay(id, w)]);
+  const [record, data, valuation] = await Promise.all([
+    detail(id),
+    replay(id, w),
+    eventValuation(id),
+  ]);
   if (!record || !data) notFound();
   const e = record.event,
     lwi = record.metrics[0]?.lwi;
@@ -38,9 +43,9 @@ export default async function Page({
       </Header>
       <div className="stats">
         <Stat
-          label="Observed withdrawal"
+          label="Provider-reported withdrawal"
           value={money(e.usd, true)}
-          hint="Combined token-leg value"
+          hint={valuation?.valuation_status + " · Combined token-leg value"}
           tone="negative"
         />
         <Stat
@@ -68,6 +73,58 @@ export default async function Page({
           href={"/pools/" + e.pool}
         />
       </div>
+      {valuation && (
+        <section className="article-card" id="valuation">
+          <h2>USD valuation · {valuation.valuation_status}</h2>
+          <p>
+            CoinGecko supplied the combined USD value. Finalized token movements
+            establish quantities. Independent USD reconciliation requires
+            event-time prices for both mints.
+          </p>
+          {(valuation.flags as string[]).map((reason) => (
+            <p key={reason}>{reasons[reason]}</p>
+          ))}
+          <dl className="meta-list">
+            <div>
+              <dt>Provider’s base-token price</dt>
+              <dd>{money(valuation.base_price)}</dd>
+            </div>
+            <div>
+              <dt>Recent closed five-minute base price</dt>
+              <dd>
+                {money(valuation.reference_price)}
+                {valuation.reference_close &&
+                  " · " + stamp(valuation.reference_close)}
+              </dd>
+            </div>
+            <div>
+              <dt>Earlier observed reserve</dt>
+              <dd>
+                {money(valuation.earlier_reserve)}
+                {valuation.reserve_at && " · " + stamp(valuation.reserve_at)}
+              </dd>
+            </div>
+            <div>
+              <dt>Independently reconciled USD</dt>
+              <dd>{money(valuation.reconciled_usd)}</dd>
+            </div>
+          </dl>
+          <details>
+            <summary>Inspect valuation provenance</summary>
+            <p>
+              Event observed {stamp(valuation.t)}. Provider response collected{" "}
+              {stamp(valuation.fetched_at)}. Rule version {valuationMethod}.
+            </p>
+            <p className="break">
+              CoinGecko source {valuation.source_id} · {valuation.endpoint} ·
+              normalized SHA-256 {valuation.digest}
+            </p>
+          </details>
+          <Link className="text-action" href={"/integrity?pool=" + e.pool}>
+            Inspect this pool’s valuation sample →
+          </Link>
+        </section>
+      )}
       <ReplayDesk key={id + w} data={data} record={record} windowName={w} />
       <CrossPoolReplay data={comparison} />
       <section className="article-card">

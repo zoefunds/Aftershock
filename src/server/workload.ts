@@ -54,7 +54,7 @@ export async function queueHealth() {
       `select kind,coalesce(error_code,'UNKNOWN') code,count(*)::int count,max(updated_at) latest from jobs where status='failed' group by kind,error_code order by latest desc`,
     ),
     first(
-      `select count(*) filter(where status='done')::int completed,count(*) filter(where status='failed')::int failed from job_runs where finished_at>=now()-interval '1 hour'`,
+      `select count(*) filter(where status='done')::int completed,count(*) filter(where status='failed')::int failed,count(*) filter(where status='deferred')::int deferred,count(*) filter(where counts ? 'coingeckoRequests')::int metered,sum((counts->>'coingeckoRequests')::int) requests,count(*) filter(where counts ? 'shared_job')::int shared, (select count(*)::int from jobs where created_at>=now()-interval '1 hour') arrivals,round(avg(extract(epoch from finished_at-started_at)) filter(where status='done'),2) mean_seconds from job_runs where finished_at>=now()-interval '1 hour'`,
     ),
     collectionBudget(),
     first(

@@ -1,7 +1,7 @@
 import { collectionBudget, siblingJobs, finishSharedJobs } from "./workload";
 import { rows, first, limit } from "./db";
 import { enqueue, lease, finish, deferBudget, type Kind } from "./queue";
-import { cg, ProviderError } from "./provider";
+import { cg, ProviderError, requestMeter } from "./provider";
 import {
   discover,
   snapshot,
@@ -86,112 +86,138 @@ export async function workOne(kinds?: Kind[], cachedRelatedOnly = false) {
       [j.id, j.lease_token],
     ).catch(() => {});
   }, 45000);
-  try {
-    let counts: object = {};
-    switch (j.kind) {
-      case "token_context":
-        await tokenContext(j.payload.mint);
-        break;
-      case "market_trades":
-        await sampleTrades(j.payload.pool, Number(j.payload.hi));
-        break;
-      case "programs":
-        await verifyPoolPrograms();
-        break;
-      case "discover":
-        counts = await discover(j.payload.asOf || bucket(60));
-        break;
-      case "related_history": {
-        const peers = await siblingJobs(j),
-          windows = [j, ...peers].map((job) => ({
-            t0: Number(job.payload.t0),
-            hi: Number(job.payload.hi),
-          }));
-        await scheduleRelatedHistory(
-          j.payload.pool,
-          j.payload.mint,
-          windows,
-          cachedRelatedOnly,
-        );
-        counts = {
-          shared: await finishSharedJobs(
-            peers.map((p) => p.id),
-            j.id,
-          ),
-        };
-        break;
+  const meter = { coingecko: 0 };
+  return requestMeter.run(meter, async () => {
+    try {
+      let counts: object = {};
+      switch (j.kind) {
+        case "token_context":
+          await tokenContext(j.payload.mint);
+          break;
+        case "market_trades":
+          await sampleTrades(j.payload.pool, Number(j.payload.hi));
+          break;
+        case "programs":
+          await verifyPoolPrograms();
+          break;
+        case "discover":
+          counts = await discover(j.payload.asOf || bucket(60));
+          break;
+        case "related_history": {
+          const peers = await siblingJobs(j),
+            windows = [j, ...peers].map((job) => ({
+              t0: Number(job.payload.t0),
+              hi: Number(job.payload.hi),
+            }));
+          await scheduleRelatedHistory(
+            j.payload.pool,
+            j.payload.mint,
+            windows,
+            cachedRelatedOnly,
+          );
+          counts = {
+            shared: await finishSharedJobs(
+              peers.map((p) => p.id),
+              j.id,
+            ),
+          };
+          break;
+        }
+        case "pool_history":
+          await collectPoolHistory(j.payload.pool, j.payload.mint);
+          break;
+        case "peer_history": {
+          const peers = await siblingJobs(j),
+            windows = [j, ...peers];
+          const lo = Math.min(...windows.map((w) => Number(w.payload.lo))),
+            hi = Math.max(...windows.map((w) => Number(w.payload.hi)));
+          await storeCandles(j.payload.pool, j.payload.mint, lo, hi);
+          counts = {
+            shared: await finishSharedJobs(
+              peers.map((p) => p.id),
+              j.id,
+            ),
+          };
+          break;
+        }
+        case "snapshot":
+          counts = await snapshot();
+          break;
+        case "liquidity":
+          counts = await pollLiquidity(j.payload);
+          break;
+        case "enrich":
+          counts = await enrich(j.payload.id);
+          break;
+        case "study":
+          counts = {
+            id: await runStudy(
+              j.payload.cohort,
+              j.payload.asOf,
+              j.payload.from,
+            ),
+          };
+          break;
+        case "health":
+          await cg.usage();
+          break;
+        case "cleanup":
+          await rows(
+            "delete from market_response_archive where expires_at<now()",
+          );
+          await rows("delete from trades where t<$1", [
+            iso(
+              Math.floor(Date.now() / 1000) -
+                limit("DATA_RETENTION_DAYS", 30, 1, 365) * 86400,
+            ),
+          ]);
+          await rows(
+            "delete from rate_limits where window_at<now()-interval '32 days'",
+          );
+          await rows("delete from admin_sessions where expires_at<now()");
+          break;
       }
-      case "pool_history":
-        await collectPoolHistory(j.payload.pool, j.payload.mint);
-        break;
-      case "peer_history": {
-        const peers = await siblingJobs(j),
-          windows = [j, ...peers];
-        const lo = Math.min(...windows.map((w) => Number(w.payload.lo))),
-          hi = Math.max(...windows.map((w) => Number(w.payload.hi)));
-        await storeCandles(j.payload.pool, j.payload.mint, lo, hi);
-        counts = {
-          shared: await finishSharedJobs(
-            peers.map((p) => p.id),
-            j.id,
-          ),
-        };
-        break;
+      counts = { ...counts, coingeckoRequests: meter.coingecko };
+      await finish(j, null, counts);
+      return { id: j.id, kind: j.kind, status: "done", counts };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      const sqlState =
+        e &&
+        typeof e === "object" &&
+        "code" in e &&
+        typeof e.code === "string" &&
+        /^[0-9A-Z]{5}$/.test(e.code)
+          ? e.code
+          : null;
+      const code = /^[A-Z_0-9]{2,80}$/.test(msg)
+        ? msg
+        : sqlState
+          ? "DB_" + sqlState
+          : "JOB_FAILED";
+      if (code === "RATE_LIMIT" || code === "CREDIT_BUDGET") {
+        const budget = await collectionBudget();
+        const window =
+          budget.atLimit || code === "CREDIT_BUDGET" ? 86400000 : 60000;
+        await deferBudget(
+          j,
+          code,
+          new Date((Math.floor(Date.now() / window) + 1) * window + 1000),
+          meter.coingecko,
+        );
+        return { id: j.id, kind: j.kind, status: "deferred", code };
       }
-      case "snapshot":
-        counts = await snapshot();
-        break;
-      case "liquidity":
-        counts = await pollLiquidity(j.payload);
-        break;
-      case "enrich":
-        counts = await enrich(j.payload.id);
-        break;
-      case "study":
-        counts = {
-          id: await runStudy(j.payload.cohort, j.payload.asOf, j.payload.from),
-        };
-        break;
-      case "health":
-        await cg.usage();
-        break;
-      case "cleanup":
-        await rows(
-          "delete from market_response_archive where expires_at<now()",
-        );
-        await rows("delete from trades where t<$1", [
-          iso(
-            Math.floor(Date.now() / 1000) -
-              limit("DATA_RETENTION_DAYS", 30, 1, 365) * 86400,
-          ),
-        ]);
-        await rows(
-          "delete from rate_limits where window_at<now()-interval '32 days'",
-        );
-        await rows("delete from admin_sessions where expires_at<now()");
-        break;
-    }
-    await finish(j, null, counts);
-    return { id: j.id, kind: j.kind, status: "done", counts };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "";
-    const code = /^[A-Z_0-9]{2,80}$/.test(msg) ? msg : "JOB_FAILED";
-    if (code === "RATE_LIMIT" || code === "CREDIT_BUDGET") {
-      const budget = await collectionBudget();
-      const window =
-        budget.atLimit || code === "CREDIT_BUDGET" ? 86400000 : 60000;
-      await deferBudget(
+      await finish(
         j,
         code,
-        new Date((Math.floor(Date.now() / window) + 1) * window + 1000),
+        { coingeckoRequests: meter.coingecko },
+        e instanceof ProviderError && !e.retryable,
       );
-      return { id: j.id, kind: j.kind, status: "deferred", code };
+      return { id: j.id, kind: j.kind, status: "attempt_failed", code };
+    } finally {
+      clearInterval(heartbeat);
     }
-    await finish(j, code, {}, e instanceof ProviderError && !e.retryable);
-    return { id: j.id, kind: j.kind, status: "attempt_failed", code };
-  } finally {
-    clearInterval(heartbeat);
-  }
+  });
 }
 
 /** Run inside the scheduler's invocation. Unfinished jobs remain durable for later runs. */
@@ -221,11 +247,14 @@ export async function scheduledBatch(maxSeconds = 170) {
       "market_trades",
       "token_context",
       "programs",
+      "peer_history",
+      "enrich",
     ];
     let mode = await collectionBudget();
     while (Date.now() < end && processed < 160) {
       if (processed && processed % 6 === 0) mode = await collectionBudget();
-      const kind = marketTurns[processed % 12];
+      const kind =
+        processed % 12 < 4 ? undefined : marketTurns[(processed % 12) - 4];
       const r = mode.monitoringOnly
         ? (await workOne(
             mode.atLimit

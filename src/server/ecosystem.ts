@@ -22,7 +22,7 @@ export async function marketList(q: Record<string, string> = {}) {
     /^\d{1,16}(\.\d{1,8})?$/.test(q[key] || "") ? q[key] : null;
   return rows(
     `select m.*,r.program,d.name venue from market_latest m left join protocols d on d.id=m.dex left join pool_programs r on r.pool=m.address
-    where ($1='' or m.dex=$1) and ($2='' or m.mint=$2 or m.quote=$2 or m.address=$2 or strpos(lower(m.name),lower($2))>0)
+    where ($1='' or m.dex=$1) and ($2='' or m.mint=$2 or m.quote=$2 or m.address=$2 or strpos(lower(normalize(m.name,NFKC)),lower(normalize($2,NFKC)))>0)
     and ($3::numeric is null or reserve>=$3) and ($4::numeric is null or market_cap>=$4) and ($5::numeric is null or m.created_at>=now()-$5*interval '1 day')
     and ($6=false or m.active) and ($7=false or abs(change_h24)>=20)
     order by m.active desc,m.reserve desc nulls last,m.address limit 100`,

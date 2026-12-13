@@ -117,13 +117,14 @@ export function marketReport(id: string, drafts = false) {
     as_of: string;
     input_digest: string;
     result_digest: string;
+    kind: EditionKind;
     result:
       | ReturnType<typeof summarizeMarkets>
       | ReturnType<typeof summarizeResilience>;
     published_at: string | null;
     refs: { pool: string; source: string | null; captured: string | null }[];
   }>(
-    `select s.id,s.cohort,s.as_of,s.input_digest,s.result_digest,s.result,p.published_at,(select jsonb_agg(jsonb_build_object('pool',x->>'pool','source',x->>'source','captured',x->>'captured') order by x->>'pool') from jsonb_array_elements(s.inputs) x) refs from market_studies s left join market_publications p on p.study=s.id where s.id=$1 and ($2 or p.study is not null)`,
+    `select s.id,s.kind,s.cohort,s.as_of,s.input_digest,s.result_digest,s.result,p.published_at,(select jsonb_agg(jsonb_build_object('pool',x->>'pool','source',x->>'source','captured',x->>'captured') order by x->>'pool') from jsonb_array_elements(s.inputs) x) refs from market_studies s left join market_publications p on p.study=s.id where s.id=$1 and ($2 or p.study is not null)`,
     [id, drafts],
   );
 }
@@ -141,4 +142,27 @@ async function captureMarkets(
   if (result.eligible < 2 || result.protocols < 2)
     throw new Error("INSUFFICIENT_PROTOCOL_COVERAGE");
   return { inputs, result };
+}
+
+export async function publishedSensitivity(id: string) {
+  const edition = await first<{
+    inputs: MarketInput[];
+    input_digest: string;
+    result_digest: string;
+    as_of: string;
+    cohort: string;
+  }>(
+    "select s.inputs,s.input_digest,s.result_digest,s.as_of,s.cohort from market_studies s join market_publications p on p.study=s.id where s.id=$1 and s.kind='activity'",
+    [id],
+  );
+  if (!edition) return null;
+  const { reserveSensitivity } = await import("../domain/market-study");
+  const result = reserveSensitivity(edition.inputs);
+  if (!result) return null;
+  return {
+    result,
+    digest: hash({ inputDigest: edition.input_digest, result }),
+    inputDigest: edition.input_digest,
+    asOf: edition.as_of,
+  };
 }

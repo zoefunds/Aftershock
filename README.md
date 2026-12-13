@@ -171,3 +171,7 @@ The repository began from an empty workspace on **12 December 2026**, during the
 On [System status](https://after--shock.vercel.app/status), compare the oldest due task in each category with the latest scheduler invocation, recent completions, recent failures and cumulative terminal history. Historical tasks may wait for provider credits while the scheduler refreshes current pool observations.
 
 Research Studio can freeze a 30-minute withdrawal resilience edition using the operator form or `pnpm market:study draft resilience`. Review the recorded events, missing outcomes, price paths and cross-DEX matching criteria. The report displays paired contrasts only after five eligible pairs. Verify the edition with `pnpm market:study verify <id>`. [Research Studio](https://after--shock.vercel.app/studio)
+
+## Investigate data quality
+
+Open [Data Integrity](https://after--shock.vercel.app/integrity) to compare reported event values, values remaining after anomaly screens, and independently reviewed USD. Inspect the [UOF / SOL withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) to see why precise onchain quantities can coexist with an unresolved USD valuation. The [frozen sensitivity supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) measures the impact of a single reported reserve on a 40-pool edition. [Validation rules](DATA_INTEGRITY.md) · [Reproduction](RESEARCH_REPRODUCIBILITY.md) · [Audit](AUDIT_REPORT.md)

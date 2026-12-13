@@ -87,8 +87,9 @@ export function LandingChart({
               return (
                 <g key={c.time} fill={color} stroke={color}>
                   <title>
-                    {stamp(new Date(c.time * 1000).toISOString())} · USD close{" "}
-                    {money(c.close)}
+                    {stamp(new Date(c.time * 1000).toISOString()) +
+                      " · USD close " +
+                      money(c.close)}
                   </title>
                   <line
                     x1={cx}

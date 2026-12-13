@@ -86,3 +86,44 @@ export function summarizeMarkets(inputs: MarketInput[], kind: MarketStudyKind) {
     groups: observations,
   };
 }
+
+/** Applies only to immutable activity editions and uses their original eligibility rule. */
+export function reserveSensitivity(inputs: MarketInput[]) {
+  const eligible = inputs.filter(
+    (p) => p.reserve !== null && p.volume !== null,
+  );
+  const sorted = [...eligible].sort(
+    (a, b) =>
+      new Amount(b.reserve!).cmp(a.reserve!) ||
+      (a.pool < b.pool ? -1 : a.pool > b.pool ? 1 : 0),
+  );
+  const largest = sorted[0];
+  if (!largest) return null;
+  function scenario(pools: MarketInput[]) {
+    const total = add(pools.map((p) => p.reserve!)),
+      group = add(
+        pools.filter((p) => p.dex === largest.dex).map((p) => p.reserve!),
+      );
+    return {
+      n: pools.length,
+      total: total.toString(),
+      group: group.toString(),
+      share: total.gt(0) ? group.div(total).mul(100).toString() : null,
+    };
+  }
+  const raw = scenario(sorted);
+  return {
+    method: "reserve-sensitivity/1",
+    selected: inputs.length,
+    missing: inputs.length - eligible.length,
+    largest,
+    raw,
+    withoutLargest: scenario(sorted.slice(1)),
+    belowThreshold: scenario(
+      sorted.filter((p) => new Amount(p.reserve!).lt("100000000")),
+    ),
+    largestShare: new Amount(raw.total).gt(0)
+      ? new Amount(largest.reserve!).div(raw.total).mul(100).toString()
+      : null,
+  };
+}

@@ -67,6 +67,17 @@ export default async function Page() {
                 : "The worker collects current market data and processes historical research tasks in bounded batches."}
           </p>
           <p className="sub">
+            Last hour · {queue.runs.arrivals} jobs created · {queue.runs.shared}{" "}
+            completed through shared work · {queue.runs.deferred} quota
+            deferrals.{" "}
+            {queue.runs.metered > 0
+              ? queue.runs.requests +
+                " CoinGecko requests across " +
+                queue.runs.metered +
+                " metered attempts."
+              : "Per-attempt request accounting begins with newly processed jobs."}
+          </p>
+          <p className="sub">
             {queue.budget.used.toLocaleString("en-US")} provider requests
             counted today against a configured daily budget of{" "}
             {queue.budget.daily.toLocaleString("en-US")} · polling target{" "}

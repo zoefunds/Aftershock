@@ -1,3 +1,4 @@
+import { marketFlags, mintIdentity } from "@/domain/identity";
 import Link from "next/link";
 import { money, fmt, signed, stamp, short } from "@/domain/display";
 import { venues, marketList, protocolTable } from "@/server/ecosystem";
@@ -111,9 +112,22 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
                       <Link href={"/tokens/" + p.mint}>{short(p.mint)}</Link> ·{" "}
                       {p.active ? "Monitoring" : "Discovered"}
                     </small>
+                    <small className="subline">
+                      {mintIdentity(p.mint, p.name.split(" / ")[0]).reference
+                        ?.name || "Issuer unverified"}{" "}
+                      · quote{" "}
+                      <Link href={"/tokens/" + p.quote}>{short(p.quote)}</Link>
+                    </small>
                   </td>
                   <td>{programs[p.program] || p.venue || p.dex}</td>
-                  <td>{money(p.reserve, true)}</td>
+                  <td>
+                    {money(p.reserve, true)}
+                    {marketFlags(p).map((flag) => (
+                      <small className="subline" key={flag}>
+                        {flag} · unverified
+                      </small>
+                    ))}
+                  </td>
                   <td>{money(p.volume, true)}</td>
                   <td>{signed(p.change_h24)}</td>
                   <td>

@@ -185,6 +185,8 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
 test("public introduction reflows and leads to the dashboard and research", async ({
   page,
 }) => {
+  const renderingErrors: string[] = [];
+  page.on("pageerror", (error) => renderingErrors.push(error.message));
   for (const [width, zoom] of [
     [320, 1],
     [390, 1],
@@ -256,4 +258,23 @@ test("public introduction reflows and leads to the dashboard and research", asyn
   await expect(
     page.getByRole("heading", { name: "Executive summary" }),
   ).toBeVisible();
+  expect(renderingErrors).toEqual([]);
+});
+
+test("integrity filters distinguish screened values from independent valuation", async ({
+  page,
+}) => {
+  await page.goto("/integrity");
+  await page.getByLabel("Validation status").selectOption("Validated");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No matching observations" }),
+  ).toBeVisible();
+  await page.goto("/observatory");
+  await page.getByLabel("Event USD values").selectOption("validated");
+  await page.getByRole("button", { name: "Apply scope" }).click();
+  await expect(
+    page.getByText("Validated withdrawals", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("No eligible liquidity history")).toBeVisible();
 });
