@@ -1,4 +1,5 @@
 import { collectionBudget, siblingJobs, finishSharedJobs } from "./workload";
+import { setTimeout as delay } from "node:timers/promises";
 import { rows, first, limit } from "./db";
 import { enqueue, lease, finish, deferBudget, type Kind } from "./queue";
 import { cg, ProviderError, requestMeter } from "./provider";
@@ -17,6 +18,10 @@ import { tokenContext, sampleTrades } from "./market-history";
 import { nextHistoryBatch, collectPoolHistory } from "./pool-history";
 import { scheduleRelatedHistory } from "./cross-replay";
 import { verifyPoolPrograms } from "./programs";
+export function minutePause(now: number, end: number) {
+  const pause = (Math.floor(now / 60000) + 1) * 60000 + 1000 - now;
+  return now + pause + 5000 < end ? pause : null;
+}
 const bucket = (minutes: number) =>
   new Date(
     Math.floor(Date.now() / (minutes * 60000)) * minutes * 60000,
@@ -239,16 +244,18 @@ export async function scheduledBatch(maxSeconds = 170) {
       return { id: run.id, processed, status: "storage_budget" };
     }
     await schedule();
-    // Give market collections a turn even during bursts of event enrichment.
+    // Reserve four of twelve turns for current monitoring and split the rest
+    // across due maturation and historical evidence. A large cohort must not
+    // starve the final event horizons needed by published investigations.
     const marketTurns: Kind[] = [
+      "enrich",
       "market_trades",
-      "token_context",
-      "pool_history",
-      "market_trades",
-      "token_context",
-      "programs",
+      "enrich",
       "peer_history",
       "enrich",
+      "token_context",
+      "enrich",
+      "pool_history",
     ];
     let mode = await collectionBudget();
     while (Date.now() < end && processed < 160) {
@@ -264,7 +271,13 @@ export async function scheduledBatch(maxSeconds = 170) {
         : (kind && (await workOne([kind]))) || (await workOne());
       if (!r) break;
       processed++;
-      if (r.code === "RATE_LIMIT" || r.code === "CREDIT_BUDGET") break;
+      if (r.code === "CREDIT_BUDGET") break;
+      if (r.code === "RATE_LIMIT") {
+        const pause = minutePause(Date.now(), end);
+        if (pause === null) break;
+        await delay(pause);
+        mode = await collectionBudget();
+      }
     }
     await rows(
       "update scheduler_runs set status='done',processed=$2,finished_at=now() where id=$1",
