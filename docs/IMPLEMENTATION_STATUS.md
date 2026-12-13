@@ -9,7 +9,7 @@ The [live system status](https://after--shock.vercel.app/status) is the source f
 
 ### Stale discovery cutoff remediation · 13 December
 
-Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs with `lo > hi`. Each came from a delayed discovery cutoff after a newer complete liquidity poll had advanced the pool's coverage. All seven pools had complete coverage through or beyond the failed job's cutoff. The scheduler now skips reversed windows, and the worker completes any previously queued reversed window without requesting CoinGecko or writing false coverage. Public status classifies the retained historical rows as obsolete cutoffs. An isolated PostgreSQL regression exercises the scheduler guard, worker guard and status classification. The failure records are preserved for audit.
+Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs with `lo > hi`. Each came from a delayed discovery cutoff after a newer complete liquidity poll had advanced the pool's coverage. All seven pools had complete coverage through or beyond the failed job's cutoff. The scheduler now skips reversed windows, and the worker completes any previously queued reversed window without requesting CoinGecko or writing false coverage. Public status classifies the retained historical rows as obsolete cutoffs. An isolated PostgreSQL regression exercises the scheduler guard, worker guard and status classification. The failure records are preserved for audit. Commit `007c7118fcd13932b0f8bfc08ecec994cfdb44e5` is READY on `dpl_ATeUqdDxyMs2DA6N5YkuEFjGeF1j`; the public status page returned HTTP 200 with the corrected label and readiness returned HTTP 200.
 ## Release gates
 
 | Gate | Current evidence |
