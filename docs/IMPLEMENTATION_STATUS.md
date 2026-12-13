@@ -1,5 +1,11 @@
 # Implementation status
-12 December 2026. The workspace started empty. BUILD.md preserves the supplied specification.
+13 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
+
+## Latest production verification · 13 December
+
+Commit `69b2745085302f8d3392f5854f30f9ebc7a37bb0` is READY on Vercel deployment `dpl_8PHMDo716VRM8k4EyZvqEKdnDfdu` and aliased to [after--shock.vercel.app](https://after--shock.vercel.app). This release makes the horizontally scrollable data tables keyboard focusable and replaces duplicated README claims with dated research evidence and a judge verification command. All six browser workflows passed after the change, including a 360px report-table focus and WCAG A/AA scan. The live production sweep then scanned 15 routes at 360px and 1440px: **30 route/viewport cases, zero automated WCAG A/AA violations**. The deployed Git SHA matched the committed SHA. This is automated coverage; assistive-technology and native zoom checks remain manual work.
+
+The [live system status](https://after--shock.vercel.app/status) is the source for current queue, monitoring freshness and API usage. Counts in the historical checkpoints below are dated measurements, not current operating totals.
 ## Release gates
 
 | Gate | Current evidence |
