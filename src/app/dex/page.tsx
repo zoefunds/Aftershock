@@ -15,7 +15,7 @@ export default async function Page() {
       <ProtocolTable />
       <Panel title="Change in marked reserves" kicker="One-hour comparison">
         {history.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

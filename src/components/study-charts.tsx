@@ -199,7 +199,7 @@ export function StudyCharts({ summary }: { summary: Results }) {
         <SourceFoot>One point per eligible research token</SourceFoot>
       </Panel>
       <Panel title="Horizon results">
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

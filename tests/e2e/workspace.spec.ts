@@ -70,6 +70,15 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   await expect(
     page.getByRole("heading", { name: "Executive summary" }),
   ).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 900 });
+  const reportTable = page.locator(".table-scroll").first();
+  await reportTable.focus();
+  await expect(reportTable).toBeFocused();
+  const tableScan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(tableScan.violations).toEqual([]);
+  await page.setViewportSize({ width: 1440, height: 950 });
   await page.getByRole("link", { name: "Exact revision permalink" }).click();
   await expect(page).toHaveURL(/\/1$/);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

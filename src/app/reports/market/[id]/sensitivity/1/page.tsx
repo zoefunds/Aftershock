@@ -40,7 +40,7 @@ export default async function Supplement({
         </SourceFoot>
       </Panel>
       <Panel title="Reproduce the comparison">
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

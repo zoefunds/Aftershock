@@ -109,7 +109,7 @@ export function PoolPrice({
       {points.length > 0 && (
         <details className="chart-data">
           <summary>Inspect recent price observations</summary>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <caption>
                 Latest {Math.min(10, points.length)} observations in this chart

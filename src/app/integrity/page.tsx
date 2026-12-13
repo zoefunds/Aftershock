@@ -104,7 +104,7 @@ export default async function Integrity({
         kicker="Matched observations"
       >
         {sample.summary.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -185,7 +185,7 @@ export default async function Integrity({
         </Panel>
       )}
       <Panel title="Inspect source observations" kicker={valuationMethod}>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

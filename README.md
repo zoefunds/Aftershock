@@ -30,7 +30,7 @@ Expected result for revision 1: **37 tokens · 24 matched five-minute outcomes �
 
 ![AFTERSHOCK Market Observatory with actual monitored withdrawals](docs/screenshots/observatory.png)
 
-## Cross-DEX evidence to inspect
+## Published evidence · frozen December 2026 samples
 
 The [published market activity study](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226) compares 40 pools across 11 protocols at a frozen cutoff. Raydium CLMM accounted for 98.18% of the sample’s reported USD reserves and 9.96% of its trailing volume. A single large provider reserve mark drives the difference. The report includes the pool-level inputs, inclusion criteria, independent verification digest and limits on interpretation.
 
@@ -38,7 +38,7 @@ Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigatio
 
 ## First publication
 
-The first frozen study contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.
+The first frozen study published on 12 December 2026 contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.
 
 The [ALM / SOL investigation](https://after--shock.vercel.app/investigations/e6f7df17-4f9b-4b45-b545-d3bbe78e64ba) links its provider observation to a successful finalized transaction containing the pool account. Its five-minute raw return measured +0.715116%. Historical reserve was unavailable. The report records the limitations of retrospective, volume-ranked discovery and observational comparisons.
 
@@ -52,7 +52,7 @@ The complimentary key expires on **31 December 2026**. Public pages read stored 
 
 ## How Solana is used
 
-AFTERSHOCK decodes case-sensitive addresses and signatures, then queries Solana mainnet using finalized jsonParsed getTransaction with version 0 support. It compares the returned signature, meta outcome and accounts with the provider observation. Pool account presence corroborates context. The original provider classifies the liquidity action. Readers can open Solana Explorer without connecting a wallet. [Solana RPC reference](https://solana.com/developers/docs/rpc/http/gettransaction)
+AFTERSHOCK decodes case-sensitive addresses and signatures, then queries Solana mainnet using finalized jsonParsed getTransaction with version 0 support. It compares the returned signature, meta outcome and accounts with the provider observation. Pool account presence corroborates context. CoinGecko supplies the liquidity action. For supported instructions, pinned protocol layouts identify deposits and withdrawals and compare signed vault balance changes. The valuation evidence reader displays raw units, decimals and same-mint quantity comparisons. Independent USD valuation requires additional price evidence. Readers can open Solana Explorer without connecting a wallet. [Solana RPC reference](https://solana.com/developers/docs/rpc/http/gettransaction)
 
 ## Run locally
 
@@ -85,7 +85,7 @@ pnpm worker
 
 Open [the local landing page](http://localhost:3000), [Observatory](http://localhost:3000/observatory), [status](http://localhost:3000/status) and [readiness check](http://localhost:3000/api/health/ready). The worker collects markets, enriches qualifying events, and stores coverage. An empty ledger immediately after setup means collection or enrichment is pending. To use a local production build, stop the development server and run `pnpm build && pnpm start`. [Operations and troubleshooting](docs/OPERATIONS.md)
 
-### Clean-checkout result · 12 December 2026
+### Historical clean-checkout verification · 12 December 2026
 
 A fresh anonymous GitHub clone on Node 24.15.0, pnpm 9.15.9 and a new PostgreSQL 16 instance passed the public verifier, frozen-lockfile install, local secret setup, migrations, live provider probe, bootstrap, worker, build and integration tests. That run sampled **192 pools across 13 protocols**, retained 50 active pools, found 26 qualifying withdrawals and produced a reviewed 10-token study. Its local revision returned HTTP 200 and the same digest printed at publication. These are historical run counts; today's samples will differ. The native PostgreSQL path was exercised. Docker Compose needs an available Docker daemon.
 
@@ -176,8 +176,27 @@ Research Studio can freeze a 30-minute withdrawal resilience edition using the o
 
 Open [Data Integrity](https://after--shock.vercel.app/integrity) to compare reported event values, values remaining after anomaly screens, and independently reviewed USD. Inspect the [UOF / SOL withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) to see why precise onchain quantities can coexist with an unresolved USD valuation. The [frozen sensitivity supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) measures the impact of a single reported reserve on a 40-pool edition. [Validation rules](DATA_INTEGRITY.md) · [Reproduction](RESEARCH_REPRODUCIBILITY.md) · [Audit](AUDIT_REPORT.md)
 
-## Verify the valuation investigation
+### Public verification and current limitations
 
-Open the [UOF withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) and follow its valuation evidence link. Compare the original CoinGecko prices with the earlier same-mint close and inspect the two signed vault changes. The withdrawal quantities match the finalized transaction. Its reported $442.23M valuation remains unresolved.
+Run the expanded public check from the checkout.
 
-Run `node scripts/judge.mjs --sensitivity` to verify the first report and independently calculate how removing one pool changes the published reserve share. No credentials are needed. [Public supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) · [Five-pool Solana vault audit](DATA_INTEGRITY.md) · [Release evidence](AUDIT_REPORT.md)
+```sh
+node scripts/judge.mjs --sensitivity
+```
+
+It verifies Report 001 and the sensitivity supplement, including the pinned checksums and a fixed-point calculation of the protocol share before and after excluding the largest pool. The frozen result is 98.17672% → 63.06797%. No API key or local database is needed.
+
+| Capability | Verified scope and current limit |
+| --- | --- |
+| Ecosystem discovery | CoinGecko's Solana DEX directory, bounded rotating discovery and an explicitly monitored sample. |
+| Deep liquidity history | PumpSwap and Meteora DAMM v2 have documented endpoints and positive live probes. Pool-level capability indicators reflect stored coverage. |
+| Solana evidence | Finalized receipts, pool association and supported instruction/vault checks. Five Raydium CLMM pools also passed account and mint checks through the read-only CLI. |
+| Valuation | Original values remain traceable. UOF withdrawal quantities match its transaction, while the $442.23M USD mark remains unresolved. |
+| Token identity | Canonical mint addresses, issuer reference checks and source-scoped market cap/FDV. Quote-token fields are withheld from base-token summaries. |
+| Research | Three frozen publications and a separately versioned sensitivity supplement. The resilience sample has zero eligible cross-DEX pairs. |
+| Public accessibility | Keyboard search, replay and table alternatives. Automated checks cover selected routes and viewports. The audit records remaining manual checks. |
+| Hosted verification | Local release gates run with pinned tooling. GitHub Actions remains blocked by the account billing restriction. |
+
+Current queue size, API use and monitoring freshness belong to the live [System status](https://after--shock.vercel.app/status) page. Historical test counts and dataset sizes in this README describe the dated runs or immutable editions identified alongside them.
+
+[Five-pool vault audit](DATA_INTEGRITY.md) · [Reproduction methods](RESEARCH_REPRODUCIBILITY.md) · [Release checklist](RELEASE_CHECKLIST.md) · [Detailed audit and remaining work](AUDIT_REPORT.md)

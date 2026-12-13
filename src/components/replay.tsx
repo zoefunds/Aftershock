@@ -247,7 +247,7 @@ export function ReplayDesk({
                 Closed price observations (
                 {data.candles.filter((b) => b.time + 300 <= cursor).length})
               </summary>
-              <div className="table-scroll">
+              <div className="table-scroll" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
@@ -509,7 +509,7 @@ export function ReplayDesk({
               · calculation cutoff {stamp(m.asOf)}. Event occurred {stamp(e.t0)}
               .
             </p>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0}>
               <table>
                 <thead>
                   <tr>

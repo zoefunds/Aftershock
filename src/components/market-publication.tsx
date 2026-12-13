@@ -77,7 +77,7 @@ export function MarketPublication({
             : "Reserve fragmentation by base mint"
         }
       >
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -161,7 +161,7 @@ export function MarketPublication({
         <p className="digest">Result SHA-256 · {s.result_digest}</p>
         <details>
           <summary>Source references ({s.refs.length} selected pools)</summary>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

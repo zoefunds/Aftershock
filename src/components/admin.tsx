@@ -189,7 +189,7 @@ export function Admin({ initial }: { initial: ConsoleData | null }) {
                 .join(" · ")}
             </p>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

@@ -103,7 +103,7 @@ export function ResiliencePublication({
         title="Response at 30 minutes"
         kicker="Protocol medians and eligible observations"
       >
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -218,7 +218,7 @@ export function ResiliencePublication({
         <Attribution />
       </article>
       <Panel title="Event evidence">
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -28,7 +28,7 @@ export default async function Page({
           </label>
           <button className="primary">Find token</button>
         </form>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

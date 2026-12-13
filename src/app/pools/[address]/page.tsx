@@ -90,7 +90,7 @@ export default async function Page({
                     : "No direct event coverage has been recorded for this pool."}
             </p>
             {d.recent.length > 0 && (
-              <div className="table-scroll">
+              <div className="table-scroll" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>

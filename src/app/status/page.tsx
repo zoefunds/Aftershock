@@ -92,7 +92,7 @@ export default async function Page() {
           </p>
         </div>
         {queue.groups.length > 0 ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -125,7 +125,7 @@ export default async function Page() {
         action={<Badge>{historicalFailures} recorded</Badge>}
       >
         {queue.failures.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -160,7 +160,7 @@ export default async function Page() {
         </SourceFoot>
       </Panel>
       <Panel title="Provider status" action={<Badge>{s.freshness}</Badge>}>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -237,7 +237,7 @@ export function CrossPoolReplay({
         </div>
         <details>
           <summary>View comparison observations</summary>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -268,7 +268,7 @@ export function CrossPoolReplay({
           <summary>
             Aligned trade and liquidity evidence ({items.length})
           </summary>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

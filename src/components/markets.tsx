@@ -86,7 +86,7 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
           Adjust the protocol, valuation or age filters.
         </Empty>
       ) : (
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -173,7 +173,7 @@ export async function ProtocolTable({
         ) : undefined
       }
     >
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0}>
         <table>
           <thead>
             <tr>
