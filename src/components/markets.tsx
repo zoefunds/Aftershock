@@ -202,7 +202,12 @@ export async function ProtocolTable({
                   <Link href={"/markets?dex=" + d.id}>{d.name}</Link>
                 </td>
                 <td>{d.active}</td>
-                <td>{money(d.reserve, true)}</td>
+                <td>
+                  {money(d.reserve, true)}
+                  <small className="subline">
+                    {d.priced} / {d.active} pools reported reserves
+                  </small>
+                </td>
                 <td>
                   {d.reserve != null && total > 0 ? (
                     <span className="share-meter">
@@ -219,13 +224,32 @@ export async function ProtocolTable({
                     "—"
                   )}
                 </td>
-                <td>{money(d.volume, true)}</td>
+                <td>
+                  {money(d.volume, true)}
+                  <small className="subline">
+                    {d.volume_priced} / {d.active} pools reported volume
+                  </small>
+                </td>
                 {!compact && (
                   <>
                     <td>
                       {fmt(d.buys)} / {fmt(d.sells)}
+                      <small className="subline">
+                        {d.activity_priced} / {d.active} pools reported both
+                        sides
+                      </small>
                     </td>
-                    <td>{d.discovery_state}</td>
+                    <td>
+                      {d.discovery_state}
+                      <small className="subline">
+                        Latest monitored capture {stamp(d.as_of)}
+                      </small>
+                      {d.stale > 0 && (
+                        <small className="subline">
+                          {d.stale} pool snapshots over 1h old
+                        </small>
+                      )}
+                    </td>
                     <td>
                       {d.direct_events
                         ? "Authenticated"
@@ -247,7 +271,8 @@ export async function ProtocolTable({
       )}
       <SourceFoot>
         One latest record per monitored pool · USD reserve includes both assets
-        · sample shares exclude missing reserves
+        · sample shares exclude missing reserves. Each metric shows its
+        reporting denominator.
       </SourceFoot>
     </Panel>
   );

@@ -363,3 +363,42 @@ it("retains quote-scoped source marks and excludes them from base-token analyses
     });
   }
 });
+
+it("reports separate missingness denominators and monitored freshness per protocol", async () => {
+  const { protocolTable } = await import("../../src/server/ecosystem");
+  const p = key(230),
+    mint = key(231),
+    quote = key(232);
+  const source = (
+    await first(
+      "insert into source_records(provider,endpoint,digest) values('fixture','/pools','coverage') returning id",
+    )
+  ).id;
+  await rows(
+    "insert into protocols(id,name,directory_source,seen_at) values('coverage-test','Coverage test',$1,now())",
+    [source],
+  );
+  await rows("insert into tokens(mint) values($1),($2)", [mint, quote]);
+  await rows(
+    "insert into pools(address,mint,quote,dex,name,source_id,active) values($1,$2,$3,'coverage-test','Coverage',$4,true)",
+    [p, mint, quote, source],
+  );
+  await rows(
+    "insert into pool_snapshots(pool,bucket,captured_at,reserve,volume,transactions,source_id) values($1,now()-interval '2h',now()-interval '2h',0,null,null,$2)",
+    [p, source],
+  );
+  const record = (await protocolTable()).find((x) => x.id === "coverage-test");
+  expect(record).toMatchObject({
+    active: 1,
+    priced: 1,
+    volume_priced: 0,
+    activity_priced: 0,
+    stale: 1,
+    reserve: "0",
+    volume: null,
+    buys: null,
+    sells: null,
+  });
+  expect(record).toBeDefined();
+  expect(Date.parse(record!.as_of)).toBeLessThan(Date.now() - 3600000);
+});

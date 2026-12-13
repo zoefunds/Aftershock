@@ -14,8 +14,8 @@ export function ecosystemSummary(dex = "") {
   );
 }
 export function protocolTable() {
-  return rows(`select d.*,coalesce(m.n,0) n,coalesce(m.active,0) active,m.reserve,m.volume,m.priced,m.as_of,m.buys,m.sells
-    from protocols d left join lateral(select count(*)::int n,count(*) filter(where active)::int active,sum(reserve) filter(where active) reserve,count(reserve) filter(where active)::int priced,sum(volume) filter(where active) volume,sum((transactions->>'buys')::bigint) filter(where active) buys,sum((transactions->>'sells')::bigint) filter(where active) sells,max(captured_at) as_of from market_latest where dex=d.id)m on true order by m.reserve desc nulls last,d.name`);
+  return rows(`select d.*,coalesce(m.n,0) n,coalesce(m.active,0) active,m.reserve,m.volume,m.priced,m.volume_priced,m.activity_priced,m.oldest,m.stale,m.as_of,m.buys,m.sells
+    from protocols d left join lateral(select count(*)::int n,count(*) filter(where active)::int active,sum(reserve) filter(where active) reserve,count(reserve) filter(where active)::int priced,sum(volume) filter(where active) volume,count(volume) filter(where active)::int volume_priced,count(*) filter(where active and transactions->>'buys' is not null and transactions->>'sells' is not null)::int activity_priced,min(captured_at) filter(where active) oldest,count(*) filter(where active and captured_at<now()-interval '1 hour')::int stale,sum((transactions->>'buys')::bigint) filter(where active) buys,sum((transactions->>'sells')::bigint) filter(where active) sells,max(captured_at) filter(where active) as_of from market_latest where dex=d.id)m on true order by m.reserve desc nulls last,d.name`);
 }
 export async function marketList(q: Record<string, string> = {}) {
   const numeric = (key: string) =>
