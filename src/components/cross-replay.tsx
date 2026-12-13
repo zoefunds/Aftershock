@@ -236,6 +236,35 @@ export function CrossPoolReplay({
           ))}
         </div>
         <details>
+          <summary>View comparison observations</summary>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Series</th>
+                  <th>Observation UTC</th>
+                  <th>
+                    {mode === "price"
+                      ? "Return from baseline (%)"
+                      : "Provider reserve (USD)"}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {drawn.flatMap((s) =>
+                  s.points.map((b) => (
+                    <tr key={s.key + ":" + b.t}>
+                      <td>{s.name}</td>
+                      <td>{stamp(new Date(b.t * 1000).toISOString())}</td>
+                      <td>{mode === "price" ? fmt(b.y, 6) : money(b.y)}</td>
+                    </tr>
+                  )),
+                )}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details>
           <summary>
             Aligned trade and liquidity evidence ({items.length})
           </summary>

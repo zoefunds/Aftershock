@@ -41,8 +41,30 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   await expect(
     page.getByRole("link", { name: "Solana Explorer" }),
   ).toHaveAttribute("href", /^https:\/\/explorer.solana.com\/tx\//);
+  await page
+    .getByRole("combobox", { name: "Comparison", exact: true })
+    .selectOption("reserve");
+  await expect(page).toHaveURL(/compare=reserve/);
+  await page.getByText(/Select pools \(/).click();
+  const poolCheckbox = page
+    .locator(".registry-list input[type=checkbox]")
+    .first();
+  await poolCheckbox.click();
+  await expect(poolCheckbox).not.toBeChecked();
+  await expect(page).toHaveURL(/peers=/);
+  await page.reload();
+  await expect(
+    page.getByRole("combobox", { name: "Comparison", exact: true }),
+  ).toHaveValue("reserve");
+  await page.getByText(/Select pools \(/).click();
+  await expect(
+    page.locator(".registry-list input[type=checkbox]").first(),
+  ).not.toBeChecked();
   await page.getByRole("link", { name: "30m", exact: true }).click();
   await expect(page).toHaveURL(/window=30m/);
+  await expect(
+    page.getByRole("combobox", { name: "Comparison", exact: true }),
+  ).toHaveValue("reserve");
   await page.goto("/reports");
   await page.getByRole("link", { name: "Open report" }).click();
   await expect(
