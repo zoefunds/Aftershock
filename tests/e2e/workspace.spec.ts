@@ -330,6 +330,20 @@ test("reader settings persist locally and reduce interface motion", async ({
   await expect(
     page.getByRole("heading", { name: "Reader settings" }),
   ).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.getByRole("textbox", { name: "Reader label" }).fill("R");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  expect(
+    await page
+      .getByRole("textbox", { name: "Reader label" })
+      .evaluate((input) => (input as HTMLInputElement).validity.tooShort),
+  ).toBe(true);
   await page
     .getByRole("textbox", { name: "Reader label" })
     .fill("Research desk");
