@@ -3,6 +3,7 @@ import { Header, Stat, Panel, SourceFoot, Attribution } from "./ui";
 import type { marketReport } from "@/server/market-study";
 import { fmt, money, signed, stamp, short } from "@/domain/display";
 import { ResiliencePublication } from "./resilience-publication";
+import { LifecyclePublication } from "./lifecycle-publication";
 import { CopyAction } from "./actions";
 const shareLabel = (value: string | null) =>
   value !== null && Number(value) > 0 && Number(value) < 0.01
@@ -16,6 +17,8 @@ export function MarketPublication({
   const d = s.result;
   if (d.kind === "resilience")
     return <ResiliencePublication study={s} result={d} />;
+  if (d.kind === "lifecycle")
+    return <LifecyclePublication study={s} result={d} />;
   const activity = d.kind !== "fragmentation",
     lead = d.groups[0],
     sensitivity = "sensitivity" in d ? d.sensitivity : null,

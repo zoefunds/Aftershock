@@ -10,8 +10,12 @@ import {
 const [command, input, digest, confirmation] = process.argv.slice(2);
 try {
   if (command === "draft") {
+    const kind = z
+      .enum(["activity", "fragmentation", "resilience", "brief", "lifecycle"])
+      .parse(input);
     const id = await freezeMarkets(
-      z.enum(["activity", "fragmentation", "resilience", "brief"]).parse(input),
+      kind,
+      kind === "lifecycle" ? digest : undefined,
     );
     const r = await marketReport(id, true);
     console.log({

@@ -116,12 +116,14 @@ A frozen revision includes the method version, study input digest, data as-of, s
 
 ### Comparative market editions
 
-In Research Studio, an authenticated operator can freeze a cross-DEX activity, base-mint fragmentation or long-tail intelligence brief, inspect its paired sample and publish its exact edition. The brief adds a one-pool reserve sensitivity and descriptive data-quality screens. Public readers can inspect the denominators and follow pool and source references. The equivalent local commands are:
+In Research Studio, an authenticated operator can freeze a cross-DEX activity, base-mint fragmentation, token lifecycle or long-tail intelligence brief, inspect its sample and publish its exact edition. The brief adds a one-pool reserve sensitivity and descriptive data-quality screens. A lifecycle edition uses a case-sensitive mint, all registered pool relationships up to 100 pools and all stored direct events up to 150 events; larger histories are rejected rather than silently truncated. It reports observed pool formation, comparable recent reserve coverage and CoinGecko-classified events without asserting launchpad graduation or migration. Public readers can inspect the denominators and follow pool and source references. The equivalent local commands are:
 
 ```sh
 pnpm market:study draft activity
 # Use "brief" for the long-tail intelligence brief.
 pnpm market:study draft brief
+# To investigate one canonical Solana mint:
+pnpm market:study draft lifecycle <mint-address>
 pnpm market:study verify <edition-uuid>
 # After reviewing /studio?preview=<edition-uuid> as an operator
 pnpm market:study publish <edition-uuid> <reviewed-result-digest> --reviewed

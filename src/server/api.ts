@@ -54,6 +54,18 @@ const feedback: Record<string, [number, string]> = {
     409,
     "At least two protocols with eligible paired snapshots are required.",
   ],
+  LIFECYCLE_COVERAGE_REQUIRED: [
+    422,
+    "A lifecycle edition needs at least three discovered pools across two venue identifiers and two dated pool creations for the same mint.",
+  ],
+  LIFECYCLE_POOL_LIMIT: [
+    422,
+    "This mint has more than 100 associated pools. The edition cannot freeze a complete pool sample.",
+  ],
+  LIFECYCLE_EVENT_LIMIT: [
+    422,
+    "This mint has more than 150 stored direct events. The edition cannot freeze a complete event sample.",
+  ],
   INVALID_INPUT: [400, "Check the requested parameters."],
   UNAUTHENTICATED: [401, "Operator sign-in required."],
   FORBIDDEN: [403, "This action requires the trusted application origin."],
@@ -171,18 +183,32 @@ export async function handle(req: NextRequest, path: string[]) {
       if (!(await session(raw))) throw new Error("UNAUTHENTICATED");
       if (key === "market-studies" && req.method === "POST") {
         if (path.length === 2) {
-          const { kind } = z
-            .object({
-              kind: z.enum([
-                "activity",
-                "fragmentation",
-                "resilience",
-                "brief",
-              ]),
-            })
-            .strict()
+          const request = z
+            .discriminatedUnion("kind", [
+              z
+                .object({ kind: z.literal("lifecycle"), mint: address })
+                .strict(),
+              z
+                .object({
+                  kind: z.enum([
+                    "activity",
+                    "fragmentation",
+                    "resilience",
+                    "brief",
+                  ]),
+                })
+                .strict(),
+            ])
             .parse(await body(req));
-          return respond({ id: await freezeMarkets(kind) }, 201);
+          return respond(
+            {
+              id: await freezeMarkets(
+                request.kind,
+                request.kind === "lifecycle" ? request.mint : undefined,
+              ),
+            },
+            201,
+          );
         }
         if (path.length === 4 && action === "publish") {
           const b = z

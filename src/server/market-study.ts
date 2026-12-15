@@ -6,7 +6,15 @@ import {
 } from "../domain/market-study";
 import { summarizeResilience } from "../domain/resilience";
 import { resilienceInputs } from "./resilience";
-export type EditionKind = MarketStudyKind | "resilience";
+import {
+  summarizeLifecycle,
+  type LifecyclePoolInput,
+  type LifecycleEventInput,
+  LIFECYCLE_POOL_LIMIT,
+  LIFECYCLE_EVENT_LIMIT,
+} from "../domain/lifecycle-study";
+import { address } from "../domain/schemas";
+export type EditionKind = MarketStudyKind | "resilience" | "lifecycle";
 async function captureResilience(asOf: string) {
   const inputs = await resilienceInputs(asOf);
   if (inputs.length > 500) throw new Error("RESILIENCE_SAMPLE_LIMIT");
@@ -15,7 +23,7 @@ async function captureResilience(asOf: string) {
     throw new Error("RESILIENCE_COVERAGE_REQUIRED");
   return { inputs, result };
 }
-export async function freezeMarkets(kind: EditionKind) {
+export async function freezeMarkets(kind: EditionKind, mint?: string) {
   return transaction(async () => {
     const cohort = await first(
       "select id,as_of from monitor_cohorts where criteria ? 'dexes' order by as_of desc limit 1",
@@ -25,7 +33,9 @@ export async function freezeMarkets(kind: EditionKind) {
     const { inputs, result } =
       kind === "resilience"
         ? await captureResilience(asOf)
-        : await captureMarkets(cohort.id, asOf, kind);
+        : kind === "lifecycle"
+          ? await captureLifecycle(address.parse(mint), asOf)
+          : await captureMarkets(cohort.id, asOf, kind);
     const inputDigest = hash({
       kind,
       cohort: cohort.id,
@@ -63,7 +73,9 @@ export async function verifyMarketStudy(id: string) {
   const result =
     s.kind === "resilience"
       ? summarizeResilience(s.inputs)
-      : summarizeMarkets(s.inputs, s.kind, s.result.method);
+      : s.kind === "lifecycle"
+        ? summarizeLifecycle(s.inputs, s.as_of)
+        : summarizeMarkets(s.inputs, s.kind, s.result.method);
   if (
     hash({
       kind: s.kind,
@@ -120,13 +132,60 @@ export function marketReport(id: string, drafts = false) {
     kind: EditionKind;
     result:
       | ReturnType<typeof summarizeMarkets>
-      | ReturnType<typeof summarizeResilience>;
+      | ReturnType<typeof summarizeResilience>
+      | ReturnType<typeof summarizeLifecycle>;
     published_at: string | null;
     refs: { pool: string; source: string | null; captured: string | null }[];
   }>(
     `select s.id,s.kind,s.cohort,s.as_of,s.input_digest,s.result_digest,s.result,p.published_at,(select jsonb_agg(jsonb_build_object('pool',x->>'pool','source',x->>'source','captured',x->>'captured') order by x->>'pool') from jsonb_array_elements(s.inputs) x) refs from market_studies s left join market_publications p on p.study=s.id where s.id=$1 and ($2 or p.study is not null)`,
     [id, drafts],
   );
+}
+
+async function captureLifecycle(mint: string, asOf: string) {
+  const pools = await rows<
+    Omit<LifecyclePoolInput, "events"> & { events?: LifecycleEventInput[] }
+  >(
+    `select p.address pool,$1::text "tokenMint",p.dex,p.name,
+       case when p.mint=$1 then 'base' else 'quote' end role,
+       p.created_at created,p.discovered_at discovered,p.source_id source,
+       s.source_id "snapshotSource",s.captured_at captured,s.reserve
+     from pools p left join lateral(
+       select source_id,captured_at,reserve from pool_snapshots s
+       where s.pool=p.address and s.captured_at<=$2 and s.captured_at>=$2::timestamptz-interval '60 minutes'
+       order by s.captured_at desc limit 1
+     ) s on true
+     where (p.mint=$1 or p.quote=$1) and p.discovered_at<=$2
+     order by p.created_at nulls last,p.address limit $3`,
+    [mint, asOf, LIFECYCLE_POOL_LIMIT + 1],
+  );
+  if (pools.length > LIFECYCLE_POOL_LIMIT)
+    throw new Error("LIFECYCLE_POOL_LIMIT");
+  if (pools.length < 3 || new Set(pools.map((p) => p.dex)).size < 2)
+    throw new Error("LIFECYCLE_COVERAGE_REQUIRED");
+  const events = await rows<LifecycleEventInput & { pool: string }>(
+    `select e.pool,e.provider_id "providerId",e.signature,e.t,e.kind,e.usd,
+      e.source_id source,coalesce(r.status='found_success' and e.pool=any(r.accounts),false) "rpcMatched"
+     from liquidity_events e left join rpc_transactions r on r.signature=e.signature
+     where e.pool=any($1::text[]) and e.t<=$2
+     order by e.t,e.pool,e.provider_id limit $3`,
+    [pools.map((p) => p.pool), asOf, LIFECYCLE_EVENT_LIMIT + 1],
+  );
+  if (events.length > LIFECYCLE_EVENT_LIMIT)
+    throw new Error("LIFECYCLE_EVENT_LIMIT");
+  const byPool = new Map<string, LifecycleEventInput[]>();
+  for (const { pool, ...event } of events) {
+    const list = byPool.get(pool) ?? [];
+    list.push(event);
+    byPool.set(pool, list);
+  }
+  const inputs: LifecyclePoolInput[] = pools.map((p) => ({
+    ...p,
+    events: byPool.get(p.pool) ?? [],
+  }));
+  const result = summarizeLifecycle(inputs, asOf);
+  if (result.createdPools < 2) throw new Error("LIFECYCLE_COVERAGE_REQUIRED");
+  return { inputs, result };
 }
 
 async function captureMarkets(

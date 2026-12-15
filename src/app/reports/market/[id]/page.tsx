@@ -4,6 +4,22 @@ import { marketReport } from "@/server/market-study";
 import { idSchema } from "@/server/read";
 import { MarketPublication } from "@/components/market-publication";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const report = idSchema.safeParse(id).success ? await marketReport(id) : null;
+  return report
+    ? {
+        title: report.result.title,
+        description:
+          "Frozen, source-linked Solana market research powered by CoinGecko API.",
+        alternates: { canonical: "/reports/market/" + id },
+      }
+    : { title: "Research report" };
+}
 export default async function Page({
   params,
 }: {

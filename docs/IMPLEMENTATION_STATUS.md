@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Token lifecycle research edition · 15 December
+
+Research Studio now has a `token-lifecycle/1` draft path for a canonical mint. It freezes registered base/quote pool relationships, source-dated pool creation times, recent reserve observations, CoinGecko direct events, original source IDs and Solana signatures, then computes an observed multi-venue timeline and coverage. It refuses incomplete samples above 100 pools or 150 events. It does not infer launchpad graduation or migration from temporal order. A read-only production audit found an ORDYNALS mint with ten registered pools, four venue identifiers and 37 stored direct events; this is a candidate for an accurately scoped original edition. Unit, PostgreSQL integration, type, lint, production-build and browser gates passed locally. A private PostgreSQL 18 pre-migration backup is in progress. Hosted migration, editorial review, publication and anonymous rendering are pending verification.
+
 ## Shared cross-DEX comparison cutoff · 15 December
 
 The Observatory and DEX Intelligence previously summed each active pool's latest reserve even when captures differed in time. The read model now uses one one-hour cohort anchored to the newest active capture; protocol reserve shares and reporting denominators use that same cohort. Older or undated pools remain visible in coverage counts and cannot contribute stale reserve, volume or directional activity. The reserve-change view keeps only same-pool pairs whose current legs fall in the common window. An isolated PostgreSQL regression verifies that a stale $999,999,999 reserve does not change the aggregate, while a new observed zero remains a valid priced observation. Commit `1603def` is READY on deployment `dpl_FKazdx3oej7fpcCMB1nhs71EbUWg`. Anonymous desktop and 390px Observatory/DEX views returned HTTP 200 without page errors or overflow. The release passed 56 unit, 34 PostgreSQL integration and six browser workflows, plus formatting, lint, typecheck and production build.

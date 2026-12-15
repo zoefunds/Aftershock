@@ -47,9 +47,10 @@ export default async function Page({
         <div className="content">
           <p>
             Freeze observations to study withdrawal resilience, protocol
-            activity, token-level liquidity fragmentation or the influence of
-            the largest observed pool. Every edition retains its sample, time
-            bounds, calculation method and source references.
+            activity, token-level liquidity fragmentation, a mint’s observable
+            market lifecycle or the influence of the largest observed pool.
+            Every edition retains its sample, time bounds, calculation method
+            and source references.
           </p>
           {signedIn ? (
             <StudioControls />

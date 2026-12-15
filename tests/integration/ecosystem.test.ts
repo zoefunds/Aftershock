@@ -78,6 +78,7 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   const id = await freezeMarkets("activity");
   expect(await marketReport(id)).toBeUndefined();
   const draft = await marketReport(id, true);
+  if (draft.result.kind === "lifecycle") throw new Error("Unexpected edition");
   expect(draft.result.eligible).toBe(6);
   expect(draft.result.groups).toHaveLength(2);
   expect((await verifyMarketStudy(id)).digest).toBe(draft.result_digest);
@@ -101,6 +102,67 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   expect((await verifyMarketStudy(briefId)).digest).toBe(brief.result_digest);
   await publishMarkets(briefId, brief.result_digest, true);
   expect((await marketReport(briefId)).published_at).toBeTruthy();
+});
+
+it("freezes, reproduces and publishes a complete multi-venue token lifecycle", async () => {
+  const mint = key(240),
+    quote = key(241),
+    addresses = [key(242), key(243), key(244)];
+  const source = (
+    await first(
+      "insert into source_records(provider,endpoint,digest) values('fixture','/lifecycle','lifecycle-edition') returning id",
+    )
+  ).id;
+  await rows(
+    "insert into protocols(id,name,directory_source,seen_at) values('lifecycle-a','Lifecycle A',$1,now()),('lifecycle-b','Lifecycle B',$1,now())",
+    [source],
+  );
+  await rows("insert into tokens(mint) values($1),($2)", [mint, quote]);
+  for (const [i, pool] of addresses.entries()) {
+    await rows(
+      "insert into pools(address,mint,quote,dex,name,created_at,source_id) values($1,$2,$3,$4,$5,now()-($6::int*interval '1 day'),$7)",
+      [
+        pool,
+        mint,
+        quote,
+        i ? "lifecycle-b" : "lifecycle-a",
+        "Lifecycle / quote",
+        3 - i,
+        source,
+      ],
+    );
+    await rows(
+      "insert into pool_snapshots(pool,bucket,captured_at,reserve,source_id) values($1,now()-interval '15 minutes',now()-interval '15 minutes',$2,$3)",
+      [pool, String((i + 1) * 100), source],
+    );
+  }
+  await rows(
+    "insert into liquidity_events(pool,provider_id,signature,t,kind,usd,source_id) values($1,'event-add','lifecycle-signature',now()-interval '1 day','add',25,$2)",
+    [addresses[0], source],
+  );
+  await rows(
+    "insert into rpc_transactions(signature,status,accounts,programs) values('lifecycle-signature','found_success',$1,array[]::text[])",
+    [[addresses[0]]],
+  );
+  const id = await freezeMarkets("lifecycle", mint);
+  const draft = await marketReport(id, true);
+  expect(draft.result).toMatchObject({
+    kind: "lifecycle",
+    method: "token-lifecycle/1",
+    mint,
+    selected: 3,
+    eligible: 3,
+    protocols: 2,
+    eventCount: 1,
+    rpcMatched: 1,
+    recentReserve: "600",
+  });
+  expect(draft.refs).toHaveLength(3);
+  expect((await verifyMarketStudy(id)).digest).toBe(draft.result_digest);
+  await migrate();
+  expect((await verifyMarketStudy(id)).digest).toBe(draft.result_digest);
+  await publishMarkets(id, draft.result_digest, true);
+  expect((await marketReport(id)).published_at).toBeTruthy();
 });
 
 it("labels real coverage and queued work independently of event eligibility", async () => {

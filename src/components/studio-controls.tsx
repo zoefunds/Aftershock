@@ -11,7 +11,8 @@ export function StudioControls({
   const router = useRouter(),
     [working, setWorking] = useState(false),
     [message, setMessage] = useState(""),
-    [reviewed, setReviewed] = useState(false);
+    [reviewed, setReviewed] = useState(false),
+    [kind, setKind] = useState("resilience");
   return (
     <form
       className="filters"
@@ -30,7 +31,14 @@ export function StudioControls({
                 "x-aftershock-action": "operator",
               },
               body: JSON.stringify(
-                id ? { digest, reviewed } : { kind: form.get("kind") },
+                id
+                  ? { digest, reviewed }
+                  : {
+                      kind: form.get("kind"),
+                      ...(kind === "lifecycle"
+                        ? { mint: String(form.get("mint") || "").trim() }
+                        : {}),
+                    },
               ),
             },
           );
@@ -61,23 +69,46 @@ export function StudioControls({
           I reviewed the sample, calculations and limitations.
         </label>
       ) : (
-        <label>
-          Research question
-          <select name="kind">
-            <option value="resilience">
-              How did markets respond in the 30 minutes after withdrawals?
-            </option>
-            <option value="activity">
-              How does trading volume compare with reserve distribution?
-            </option>
-            <option value="fragmentation">
-              How fragmented are the observed pools for each base mint?
-            </option>
-            <option value="brief">
-              How sensitive is the long-tail market picture to its largest pool?
-            </option>
-          </select>
-        </label>
+        <>
+          <label>
+            Research question
+            <select
+              name="kind"
+              value={kind}
+              onChange={(event) => setKind(event.target.value)}
+            >
+              <option value="resilience">
+                How did markets respond in the 30 minutes after withdrawals?
+              </option>
+              <option value="activity">
+                How does trading volume compare with reserve distribution?
+              </option>
+              <option value="fragmentation">
+                How fragmented are the observed pools for each base mint?
+              </option>
+              <option value="brief">
+                How sensitive is the long-tail market picture to its largest
+                pool?
+              </option>
+              <option value="lifecycle">
+                How has one mint appeared across observed Solana markets?
+              </option>
+            </select>
+          </label>
+          {kind === "lifecycle" && (
+            <label>
+              Canonical token mint
+              <input
+                name="mint"
+                required
+                minLength={32}
+                maxLength={44}
+                placeholder="Solana mint address"
+                autoComplete="off"
+              />
+            </label>
+          )}
+        </>
       )}
       <button className="primary" disabled={working || (!!id && !reviewed)}>
         {working

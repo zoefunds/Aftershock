@@ -1340,6 +1340,31 @@ details summary {
   overflow-wrap: anywhere;
   font-size: 0.875rem;
 }
+.lifecycle-bars {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem 1.25rem;
+}
+.lifecycle-bar-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2rem;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.lifecycle-bar-track {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--elevated);
+}
+.lifecycle-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
 .chart-data .table-scroll {
   max-height: 220px;
 }
