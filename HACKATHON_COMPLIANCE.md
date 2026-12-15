@@ -6,6 +6,10 @@ The track rewards an original insight that people can inspect and share. AFTERSH
 
 [Official track, eligibility, judging and submission requirements](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) · [Hackathon dates](https://superteam.fun/earn/hackathon/long-tail) · [Builder Kit deadline and attribution](https://faint-thicket-5vqq.here.now/)
 
+## Final submission verification · 15 December, 20:14 UTC
+
+The official track requirements were rechecked against the public release. The [app](https://after--shock.vercel.app), [repository](https://github.com/zoefunds/Aftershock), [demo page](https://after--shock.vercel.app/demo) and [readiness endpoint](https://after--shock.vercel.app/api/health/ready) returned HTTP 200. The tracked README has setup steps, CoinGecko and Solana explanations and four dated screenshots; `.env.example` is tracked while private environment files are not. Browser metadata measured the on-site MP4 at 126.708 seconds with a caption track. The official listing requires the entrant to supply a publicly viewable YouTube, Loom or X link; that accepted-host upload, personal eligibility confirmation and final Earn filing remain owner actions. These checks establish availability at this time, not a submission receipt or future uptime.
+
 ## Eligibility and access
 
 | Requirement | Implementation or entrant evidence | Status |
