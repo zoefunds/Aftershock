@@ -23,6 +23,17 @@ export default async function Page({
   ]);
   const kind = q.kind === "add" || q.kind === "remove" ? q.kind : "";
   const list = ledger;
+  const selected = registry.find((item) => item.id === dex);
+  const receipt = (status: string | null) =>
+    status === "found_success"
+      ? "Finalized transaction"
+      : status === "found_failed"
+        ? "Failed transaction"
+        : status === "mismatch"
+          ? "Signature mismatch"
+          : status === "unavailable"
+            ? "Receipt unavailable"
+            : "RPC not checked";
   return (
     <>
       <Header eyebrow="Liquidity intelligence" title="Liquidity flows">
@@ -60,14 +71,17 @@ export default async function Page({
       </form>
       <Panel
         title="Potential liquidity migrations"
-        kicker="Paired transaction evidence"
+        kicker="Cross-pool event candidates"
       >
         {!links.length ? (
-          <Empty title="No qualifying event pairs">
-            The selected window has no observed same-base-mint withdrawal
-            followed within 30 minutes by an addition to another pool within the
-            amount tolerance.
-          </Empty>
+          <div className="content">
+            <p className="muted">
+              No qualifying event pairs in this window. A candidate needs a
+              same-mint withdrawal followed within 30 minutes by a comparable
+              addition to another pool. This observed sample does not establish
+              a migration.
+            </p>
+          </div>
         ) : (
           <div className="content">
             {links.map((x, i) => (
@@ -154,18 +168,23 @@ export default async function Page({
                       <a href={"https://explorer.solana.com/tx/" + x.signature}>
                         Transaction ↗
                       </a>
-                      <small className="subline">
-                        {x.status || "RPC not checked"}
-                      </small>
+                      <small className="subline">{receipt(x.status)}</small>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        ) : selected && !selected.direct_events ? (
+          <Empty title="Direct events unsupported for this protocol">
+            CoinGecko direct deposit and withdrawal history is currently
+            verified for PumpSwap and Meteora DAMM v2. Market snapshots and
+            independently decoded Solana instructions have separate coverage.
+          </Empty>
         ) : (
           <Empty title="No observed liquidity events">
-            See protocol and pool coverage for collection status.
+            No direct event was stored for this filter and window. Check the
+            protocol and pool coverage for collection status.
           </Empty>
         )}
         <SourceFoot>

@@ -51,6 +51,8 @@ The Observatory and DEX Intelligence aggregate a shared one-hour cohort ending a
 
 DEX Intelligence lists monitored venues first. Expand **Other discovered protocols** to inspect CoinGecko directory entries outside the current monitoring cohort. The one-hour reserve-change table can be empty after a collection gap even when current reserves are available; it does not interpolate missing snapshots.
 
+[Liquidity Flows](https://after--shock.vercel.app/flows) lists CoinGecko direct deposits and withdrawals for the two verified endpoint integrations. Selecting another protocol explains that direct-event history is unsupported there. The cross-pool panel requires a same-mint withdrawal and comparable later deposit before it shows even an inferred candidate; a verified migration would require a traced transaction trail. A raw USD reserve change is not treated as a deposit or withdrawal.
+
 ## First publication
 
 The first frozen study published on 12 December 2026 contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.

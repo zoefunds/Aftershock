@@ -5,8 +5,8 @@ import { documentsEvents } from "./protocols";
 import { programs } from "./programs";
 
 export const venues = () =>
-  rows<{ id: string; name: string }>(
-    "select id,name from protocols order by name,id",
+  rows<{ id: string; name: string; direct_events: boolean }>(
+    "select id,name,direct_events from protocols order by name,id",
   );
 export type PoolOnchainInstruction = {
   signature: string;
