@@ -106,3 +106,61 @@ export function ReaderSettingsForm() {
     </form>
   );
 }
+
+export function ClearReaderData() {
+  const [confirming, setConfirming] = useState(false);
+  const [message, setMessage] = useState("");
+  return (
+    <div className="stack">
+      <p className="muted">
+        Remove your reader label, motion preference, saved research links and
+        public-update read state from this browser. Market and publication data
+        on the server are unaffected.
+      </p>
+      {confirming ? (
+        <div
+          className="inline-actions"
+          role="group"
+          aria-label="Confirm local data removal"
+        >
+          <button onClick={() => setConfirming(false)}>Cancel</button>
+          <button
+            className="danger"
+            onClick={() => {
+              try {
+                for (const item of [
+                  key,
+                  "aftershock-reading-list-v1",
+                  "aftershock-read-updates-v1",
+                ])
+                  localStorage.removeItem(item);
+                for (const event of [
+                  "aftershock-reader-settings",
+                  "aftershock-reading-list",
+                  "aftershock-read-updates",
+                ])
+                  window.dispatchEvent(new Event(event));
+                applyReaderSettings();
+                setMessage("Local reader data removed from this browser.");
+              } catch {
+                setMessage("Browser storage is unavailable.");
+              }
+              setConfirming(false);
+            }}
+          >
+            Remove local data
+          </button>
+        </div>
+      ) : (
+        <div className="inline-actions">
+          <button onClick={() => setConfirming(true)}>
+            Clear device data…
+          </button>
+        </div>
+      )}
+      <p role="status" aria-live="polite">
+        {message}
+      </p>
+    </div>
+  );
+}

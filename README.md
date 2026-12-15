@@ -16,6 +16,8 @@ Investigation headlines with a flagged CoinGecko USD valuation say that the valu
 
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
+The settings page can clear the local profile, saved links and update read state after a confirmation. It does not alter published research or server records.
+
 [Watch the narrated walkthrough with captions](https://after--shock.vercel.app/demo) · [Read the evidence behind it](docs/DEMO_SCRIPT.md)
 
 The 2:07 recording documents the original ALM/PumpSwap case and its frozen first report. The demo page links onward to the current multi-DEX Observatory, protocol comparison and TENEO cross-protocol edition; the [three-minute live route](docs/DEMO_SCRIPT.md#current-three-minute-live-route) covers that wider scope.

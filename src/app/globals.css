@@ -832,6 +832,13 @@ label {
   background: #89f4d5;
   color: #08231c;
 }
+.danger {
+  color: #ffb0a9;
+  border-color: #8b4949;
+}
+.danger:hover {
+  background: #3b252a;
+}
 .filters,
 .controls,
 .inline-actions,

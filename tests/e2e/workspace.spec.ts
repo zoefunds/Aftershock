@@ -382,7 +382,9 @@ test("reader settings persist locally and reduce interface motion", async ({
     .fill("Research desk");
   await page.getByRole("combobox", { name: "Motion" }).selectOption("reduced");
   await page.getByRole("button", { name: "Save settings" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved in this browser.");
+  await expect(page.getByRole("status").first()).toHaveText(
+    "Saved in this browser.",
+  );
   await expect(page.locator("html")).toHaveAttribute(
     "data-reader-motion",
     "reduced",
@@ -394,6 +396,26 @@ test("reader settings persist locally and reduce interface motion", async ({
     "data-reader-motion",
     "reduced",
   );
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Clear device data…" }).click();
+  await expect(
+    page.getByRole("group", { name: "Confirm local data removal" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("group", { name: "Confirm local data removal" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear device data…" }).click();
+  await page.getByRole("button", { name: "Remove local data" }).click();
+  await expect(page.getByRole("status").last()).toHaveText(
+    "Local reader data removed from this browser.",
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-reader-motion",
+    "system",
+  );
+  await page.goto("/workspace");
+  await expect(page.getByText("Reader label not set.")).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
