@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+Commit `454966c` is READY on deployment `dpl_GJw9zknRb7UvxCvTBnA6f9JskPZS`. The phone-width Observatory liquidity legend now fits entirely inside its panel: Additions, Removals, Scale and the USD/bin unit all passed bounding-box checks at 390px. The rendered screenshot shows the unit on its own line, and the page had no horizontal overflow or script errors. Public readiness returned `ready`; a redacted 97-commit history scan found no leaks.
+
 The screened-default production Observatory showed $1.15 million screened withdrawals versus $407.87 million in the explicitly selected raw provider view at both 390px and 1440px. No script errors, document overflow or automated WCAG A/AA violations appeared. A phone screenshot also exposed a clipped USD/bin legend label inside the liquidity chart; the legend now wraps and places the unit on its own line at narrow widths. A phone browser regression checks every legend child remains within its panel. This chart layout correction awaits deployment.
 
 The Observatory now defaults to screened event USD, so a provider-reported $406.7 million G20/SOL observation flagged by both price divergence and reserve context does not dominate the first metric or flow chart. Readers can explicitly switch to all reported or independently validated values. The event ledger still exposes flagged observations with labels and investigation links. A browser regression checks the default selector state. Production verification is pending deployment.
