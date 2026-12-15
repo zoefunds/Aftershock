@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+One historical Raydium CPMM `withdraw` instruction from 22 September 2024 now has a successful finalized receipt, pool-account association, verified CPMM owner and two direction-matched vault decreases. The public TOKE / BERN pool reader exposes the signature, raw units, decoder and timestamp. Anonymous desktop and 390px reads returned HTTP 200 with the receipt link, no page errors, no document overflow and zero automated WCAG A/AA violations. This verifies one sampled CPMM decoder branch; it does not turn the old transaction into a current market shock or establish complete CPMM history. [Pool evidence](https://after--shock.vercel.app/pools/APHo5fAxsMMsp8huRRyUMgBj9DvTMVCrjW9UQHyjqqCc) · [capability record](API_CAPABILITIES.md).
+
 At the 19:55 UTC production read, all 40 active pools had a snapshot less than an hour old, a seven-day hourly candle observation, a stored trade coverage window and a holder observation. The four public judge verifiers (`node scripts/judge.mjs` plus `--brief`, `--lifecycle` and `--lifecycle-cross`) passed after the Orca release. `pnpm audit --prod` found no known vulnerabilities. The latest GitHub Actions job failed before a runner or any step started; local release gates and production reads passed independently. This operating snapshot and provider coverage will change as the monitored cohort rotates.
 
 Two successful finalized Orca Whirlpool `decrease_liquidity` instructions on the discovered OMFG / sHYUSD pool now have stored transaction receipts and direction-matched token vault balances. The public pool page exposes both signatures, raw changes, decoder version and verified program owner. A separate successful version 1 Whirlpool receipt matched the pool but decoded no liquidity instruction; the RPC request now accepts Solana transaction versions through 1. An isolated PostgreSQL integration test checks the request option and loaded-address association. Commit `8f90b95` deployed READY as `dpl_8TwKHjRLJQfimPi9EqLrCPHt36cX`. Formatting, lint, typecheck, 58 unit tests, 36 PostgreSQL integration tests, the local and hosted production builds and six browser workflows passed. Anonymous desktop and 390px pool reads returned HTTP 200, two receipt links, no page errors or document overflow and zero automated WCAG A/AA violations. These observations extend sampled instruction evidence to Orca; they do not provide complete Orca LP history, event-time USD values or migration proof. [Pool](https://after--shock.vercel.app/pools/GQaNVuUXQ65WW3UVY8YEwvf1y7mpb3xKWAWF4arMKGkT) · [capability record](API_CAPABILITIES.md).
@@ -84,7 +86,7 @@ Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs
 | P1 | Multi-pool replay | Verified for stored synchronized series and URL-persistent selectors. |
 | P1 | Token lifecycle | Verified for a published, source-dated observed multi-venue pool/event timeline; complete launchpad and first-ever activity remain unverified. |
 | P1 | DEX resilience | Partial: method and edition work; current data have no comparable cross-DEX matched pairs. |
-| P1 | Additional verified adapters | Partial: broader market adapters exist; live Raydium CLMM and Orca Whirlpool withdrawal instructions decoded with pool/program/vault checks, but full protocol event coverage is unverified. |
+| P1 | Additional verified adapters | Partial: broader market adapters exist; live Raydium CLMM and Orca Whirlpool withdrawals plus one historical Raydium CPMM withdrawal decoded with pool/program/vault checks, but full protocol event coverage is unverified. |
 | P2 | Propagation, extended graphs, automated publication and onchain registration | Deferred until evidence and release capacity permit. |
 
 ### Release verification
@@ -96,7 +98,7 @@ Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs
 | Market investigation and publication | Public Report 001 preserves a real shock study. The second immutable edition covers 40 pools across 11 protocols. Replay, RPC evidence, peer comparisons, corrections and digest verification have executable checks. |
 | Submission materials | Live application, public Git, original research, four product screenshots and a narrated walkthrough are accessible. All external filing and video upload belong to the entrant. |
 | Hosted CI | GitHub reported an account billing lock. Local unit, PostgreSQL integration, browser, type, lint and build checks run independently. |
-| Optional coverage | Program-specific event decoding has live positive checks for PumpSwap, DAMM v2, one sampled Raydium CLMM withdrawal and two sampled Orca Whirlpool withdrawals. A candidate migration requires both event legs. Full launchpad histories, verified transfer-path migrations, advanced propagation and onchain report registration have no release claim. |
+| Optional coverage | Program-specific event decoding has live positive checks for PumpSwap, DAMM v2, one sampled Raydium CLMM withdrawal, one historical Raydium CPMM withdrawal and two sampled Orca Whirlpool withdrawals. A candidate migration requires both event legs. Full launchpad histories, verified transfer-path migrations, advanced propagation and onchain report registration have no release claim. |
 
 The entries below preserve dated development checkpoints.
 
