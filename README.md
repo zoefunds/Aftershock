@@ -219,10 +219,10 @@ It verifies Report 001 and the sensitivity supplement, including the pinned chec
 | --- | --- |
 | Ecosystem discovery | CoinGecko's Solana DEX directory, bounded rotating discovery and an explicitly monitored sample. |
 | Deep liquidity history | PumpSwap and Meteora DAMM v2 have documented endpoints and positive live probes. Pool-level capability indicators reflect stored coverage. |
-| Solana evidence | Finalized receipts, pool association and supported instruction/vault checks. Five Raydium CLMM pools also passed account and mint checks through the read-only CLI. |
+| Solana evidence | Finalized receipts, pool association and supported instruction/vault checks. Real finalized instruction samples cover PumpSwap, Meteora DAMM v2, Raydium CLMM, Raydium CPMM and Orca Whirlpool; full protocol histories are not claimed. Five Raydium CLMM pools also passed account and mint checks through the read-only CLI. |
 | Valuation | Original values remain traceable. UOF withdrawal quantities match its transaction, while the $442.23M USD mark remains unresolved. |
 | Token identity | Canonical mint addresses, issuer reference checks and source-scoped market cap/FDV. Quote-token fields are withheld from base-token summaries. |
-| Research | Four frozen publications and a separately versioned sensitivity supplement. The latest brief includes one-pool sensitivity and nine flagged observations. The resilience sample has zero eligible cross-DEX pairs. |
+| Research | At the 15 December release check: one versioned shock report and six published market editions, plus a separately versioned sensitivity supplement. The long-tail brief includes one-pool sensitivity and nine flagged observations. The resilience sample has zero eligible cross-DEX pairs. |
 | Public accessibility | Keyboard search, replay and table alternatives. Automated checks cover selected routes and viewports. The audit records remaining manual checks. |
 | Hosted verification | Local release gates run with pinned tooling. GitHub Actions remains blocked by the account billing restriction. |
 
