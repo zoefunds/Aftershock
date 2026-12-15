@@ -137,10 +137,17 @@ export function MarketPublication({
               descriptive anomaly threshold. These pools remain in the
               reported-value totals; a flag is not proof of an incorrect value.
             </p>
+            <p className="scroll-cue">
+              Scroll the table horizontally for screens and source records →
+            </p>
           </div>
           {quality.length > 0 && (
-            <div className="table-scroll" tabIndex={0}>
-              <table>
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              aria-label="Scrollable data-quality observations"
+            >
+              <table className="quality-table">
                 <thead>
                   <tr>
                     <th>Pool</th>

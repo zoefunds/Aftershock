@@ -616,6 +616,24 @@ h3 {
   max-width: 100%;
   scrollbar-width: thin;
 }
+.quality-table {
+  width: max-content;
+  min-width: 100%;
+}
+.quality-table th,
+.quality-table td {
+  white-space: nowrap;
+}
+.scroll-cue {
+  display: none;
+}
+@media (max-width: 700px) {
+  .scroll-cue {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+  }
+}
 table {
   width: 100%;
   border-collapse: collapse;
