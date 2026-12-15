@@ -1621,6 +1621,20 @@ details summary {
 .update-unread {
   color: var(--accent);
 }
+.studio-editions {
+  margin-top: 16px;
+  gap: 10px;
+}
+.studio-editions p {
+  min-width: 0;
+  margin: 0;
+}
+.studio-editions .text-action {
+  display: block;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
 .sample-strip {
   display: flex;
   flex-wrap: wrap;

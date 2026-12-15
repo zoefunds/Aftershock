@@ -59,21 +59,23 @@ export default async function Page({
               Sign in to generate research
             </Link>
           )}
-          {editions.map((e) => (
-            <p key={e.id}>
-              <Link
-                className="text-action"
-                href={
-                  e.published_at
-                    ? "/reports/market/" + e.id
-                    : "/studio?preview=" + e.id
-                }
-              >
-                {e.title} · {stamp(e.as_of)} ·{" "}
-                {e.published_at ? "Read edition" : "Review draft"} →
-              </Link>
-            </p>
-          ))}
+          <div className="studio-editions stack">
+            {editions.map((e) => (
+              <p key={e.id}>
+                <Link
+                  className="text-action"
+                  href={
+                    e.published_at
+                      ? "/reports/market/" + e.id
+                      : "/studio?preview=" + e.id
+                  }
+                >
+                  {e.title} · {stamp(e.as_of)} ·{" "}
+                  {e.published_at ? "Read edition" : "Review draft"} →
+                </Link>
+              </p>
+            ))}
+          </div>
         </div>
         <SourceFoot>Reviewed reports share a permanent URL.</SourceFoot>
       </Panel>

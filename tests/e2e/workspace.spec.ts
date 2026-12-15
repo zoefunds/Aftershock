@@ -268,6 +268,31 @@ test("new readers can follow the guide and reach real support routes", async ({
   ).toBe(true);
 });
 
+test("research studio edition links wrap and open on phones", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/studio");
+  await expect(
+    page.getByRole("heading", { name: "Research Studio" }),
+  ).toBeVisible();
+  const defects = await page.evaluate(() => {
+    const edge = document.querySelector("main")!.getBoundingClientRect().right;
+    return [...document.querySelectorAll(".studio-editions a")]
+      .filter((link) => link.getBoundingClientRect().right > edge - 8)
+      .map((link) => link.textContent?.slice(0, 40));
+  });
+  expect(defects).toEqual([]);
+  const editions = page.locator(".studio-editions a[href^='/reports/market/']");
+  if (await editions.count()) {
+    await editions.first().click();
+    await expect(page).toHaveURL(/\/reports\/market\//);
+  } else {
+    await page.getByRole("link", { name: "Read revision" }).first().click();
+    await expect(page).toHaveURL(/\/reports\//);
+  }
+});
+
 test("public updates filter real investigations and reviewed research", async ({
   page,
 }) => {

@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+A 16-route production viewport audit at 390, 768, 1440 and 2560px found no document-level horizontal overflow. Deeper inspection found one real phone-width defect in Research Studio: a long mint-bearing edition link extended beyond its panel, despite the document width staying within the viewport. The edition list now uses a shrinkable grid track and wrapped block links. A phone-width browser regression checks link bounds and navigation; the production fix still requires post-deployment verification.
+
 Commit `5004045` is READY on Vercel deployment `dpl_BPvmfaWHv7UAvQEVR8q4ZNCwWdnF` at the requested alias. Public readiness returned HTTP 200 after the loading-state release. The redacted Git-history scan covered 90 commits with no leaks.
 
 The shared Next.js loading boundary now renders a compact page-shaped skeleton and an accessible status message instead of a lone text line. Its animation stops for device reduced-motion preference and the reader's local reduced-motion setting. This presentation change passed lint, typecheck, the production build and all ten browser workflows.
