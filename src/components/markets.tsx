@@ -159,7 +159,9 @@ export async function ProtocolTable({
   compact?: boolean;
 }) {
   const data = await protocolTable(),
-    shown = compact ? data.filter((d) => d.active > 0).slice(0, 6) : data;
+    monitored = data.filter((d) => d.active > 0),
+    shown = compact ? monitored.slice(0, 6) : monitored,
+    inactive = compact ? [] : data.filter((d) => d.active === 0);
   const total = data.reduce((n, d) => n + Number(d.reserve || 0), 0);
   return (
     <Panel
@@ -218,7 +220,10 @@ export async function ProtocolTable({
                             "%",
                         }}
                       />
-                      {fmt((100 * Number(d.reserve)) / total, 1)}%
+                      {(100 * Number(d.reserve)) / total > 0 &&
+                      (100 * Number(d.reserve)) / total < 0.1
+                        ? "<0.1%"
+                        : fmt((100 * Number(d.reserve)) / total, 1) + "%"}
                     </span>
                   ) : (
                     "—"
@@ -268,6 +273,22 @@ export async function ProtocolTable({
         <Empty title="Awaiting protocol sampling">
           The directory and observed pools populate after discovery.
         </Empty>
+      )}
+      {inactive.length > 0 && (
+        <details className="protocol-directory">
+          <summary>Other discovered protocols ({inactive.length})</summary>
+          <p>
+            These CoinGecko directory entries have no pool in the current
+            monitoring cohort. They are excluded from the comparison above.
+          </p>
+          <div className="protocol-directory-grid">
+            {inactive.map((d) => (
+              <Link key={d.id} href={"/markets?dex=" + d.id}>
+                {d.name}
+              </Link>
+            ))}
+          </div>
+        </details>
       )}
       <SourceFoot>
         Shared one-hour comparison window ending at{" "}

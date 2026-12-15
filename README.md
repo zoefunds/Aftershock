@@ -42,6 +42,8 @@ Token Intelligence uses the case-sensitive mint address as identity. Its pool re
 
 The Observatory and DEX Intelligence aggregate a shared one-hour cohort ending at the latest active pool capture. Their reported reserve and activity denominators count only monitored pools in that window; older and undated pools remain in the active-pool count and appear as coverage gaps. Protocol shares use the same cutoff across venues. The historical reserve-change table pairs each included pool with an observation 60–90 minutes earlier. USD reserve changes can reflect price movement rather than deposits or withdrawals.
 
+DEX Intelligence lists monitored venues first. Expand **Other discovered protocols** to inspect CoinGecko directory entries outside the current monitoring cohort. The one-hour reserve-change table can be empty after a collection gap even when current reserves are available; it does not interpolate missing snapshots.
+
 ## First publication
 
 The first frozen study published on 12 December 2026 contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.

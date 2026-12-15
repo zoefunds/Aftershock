@@ -1319,6 +1319,27 @@ details summary {
   cursor: pointer;
   padding: 9px 0;
 }
+.protocol-directory {
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+}
+.protocol-directory summary {
+  font-weight: 650;
+}
+.protocol-directory p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.protocol-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+.protocol-directory-grid a {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
 .chart-data .table-scroll {
   max-height: 220px;
 }

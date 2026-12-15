@@ -46,8 +46,10 @@ export default async function Page() {
             </table>
           </div>
         ) : (
-          <Empty title="Collecting paired snapshots">
-            Each pool needs two priced observations 60–90 minutes apart.
+          <Empty title="No comparable snapshot pairs">
+            Each pool needs two priced observations 60–90 minutes apart. A
+            collection gap or a newly monitored pool can leave this comparison
+            unavailable until enough history is retained.
           </Empty>
         )}
         <SourceFoot>
