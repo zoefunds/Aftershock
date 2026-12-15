@@ -8,9 +8,9 @@ export default function Page() {
       <h2>Public market research</h2>
       <p>
         AFTERSHOCK displays bounded derived research from CoinGecko market
-        observations and Solana mainnet transactions. Public accounts are
-        pseudonymous. The platform collects no wallet credentials and requires
-        no sign-in for reading.
+        observations and Solana mainnet transactions. Public reading requires
+        no account or wallet. Saved research links stay in this browser and are
+        not sent to the server. The platform collects no wallet credentials.
       </p>
       <h2>Sources and retention</h2>
       <p>

@@ -5,6 +5,7 @@ import { detail, replay, idSchema } from "@/server/read";
 import { crossReplay } from "@/server/cross-replay";
 import { ReplayDesk } from "@/components/replay";
 import { CopyAction } from "@/components/actions";
+import { SaveAction } from "@/components/reading-list";
 import { Header, Stat } from "@/components/ui";
 import { money, stamp, signed } from "@/domain/display";
 export const dynamic = "force-dynamic";
@@ -36,7 +37,16 @@ export default async function Page({
       <Header
         eyebrow="Liquidity withdrawal"
         title={e.name}
-        action={<CopyAction />}
+        action={
+          <div className="market-links">
+            <SaveAction
+              href={"/investigations/" + id}
+              title={e.name}
+              kind="Investigation"
+            />
+            <CopyAction />
+          </div>
+        }
       >
         {stamp(e.t0)} · {e.dex} · {e.severity} observed magnitude
       </Header>

@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+A browser-local Reader Workspace now stores saved investigation and report links, supports removal and cross-tab updates, validates stored paths and caps the list at 50. Report and investigation readers expose Save/Remove controls. The privacy page now accurately describes the local storage and absence of a public account. This is a personal reading list rather than hosted authentication or synchronized profile data.
+
 Research Updates now reads recent qualifying investigations and reviewed market and report publications from the database. Public URL filters select investigations or publications, and each item links to its actual evidence or immutable reader. The page discloses the current collection freshness and that it is a public feed rather than a personal alert service. A browser regression checks both filter paths.
 
 The public frontend now includes a four-step onboarding guide through actual monitored markets, the ALM event, DEX comparisons and immutable Report 001, plus a help route that sends coverage, valuation, migration and reproducibility questions to the relevant live pages. The public GitHub issue tracker was checked as enabled and is linked for reproducible problems. Public research remains open without an account or wallet; the existing operator session handles privileged editorial and collection actions. A mobile browser regression follows the guide to help and checks its live route targets and layout.

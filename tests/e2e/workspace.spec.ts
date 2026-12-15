@@ -296,6 +296,32 @@ test("public updates filter real investigations and reviewed research", async ({
   ).toHaveCount(0);
 });
 
+test("reader can save and remove a real investigation on this device", async ({
+  page,
+}) => {
+  await page.goto("/investigations");
+  await page.locator("a.instrument").first().click();
+  await page.getByRole("button", { name: "Save to reading list" }).click();
+  await expect(
+    page.getByRole("button", { name: "Saved · remove" }),
+  ).toBeVisible();
+  await page.goto("/workspace");
+  await expect(
+    page.getByRole("heading", { name: "Saved research" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".evidence-row a[href^='/investigations/']"),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(
+    page.locator(".evidence-row a[href^='/investigations/']"),
+  ).toHaveCount(1);
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(
+    page.getByText("No saved research in this browser"),
+  ).toBeVisible();
+});
+
 test("public introduction reflows and leads to the dashboard and research", async ({
   page,
 }) => {

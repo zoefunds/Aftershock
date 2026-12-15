@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { report, slugSchema } from "@/server/read";
 import { PublicationView } from "@/components/publication";
+import { SaveAction } from "@/components/reading-list";
 type Params = Promise<{ slug: string; revision?: string[] }>;
 async function load(params: Params) {
   const { slug, revision } = await params;
@@ -24,14 +25,23 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function Page({ params }: { params: Params }) {
   const r = await load(params);
   return (
-    <PublicationView
-      p={r.payload}
-      slug={r.slug}
-      version={r.version}
-      latest={r.latest}
-      number={r.number}
-      digest={r.digest}
-      publishedAt={r.published_at}
-    />
+    <>
+      <div className="market-links">
+        <SaveAction
+          href={"/reports/" + r.slug + "/" + r.version}
+          title={r.payload.title}
+          kind="Report"
+        />
+      </div>
+      <PublicationView
+        p={r.payload}
+        slug={r.slug}
+        version={r.version}
+        latest={r.latest}
+        number={r.number}
+        digest={r.digest}
+        publishedAt={r.published_at}
+      />
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { marketReport } from "@/server/market-study";
 import { idSchema } from "@/server/read";
 import { MarketPublication } from "@/components/market-publication";
+import { SaveAction } from "@/components/reading-list";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -31,6 +32,13 @@ export default async function Page({
   if (!s) notFound();
   return (
     <>
+      <div className="market-links">
+        <SaveAction
+          href={"/reports/market/" + id}
+          title={s.result.title}
+          kind="Market edition"
+        />
+      </div>
       <MarketPublication study={s} />
       {s.kind === "activity" && (
         <Link
