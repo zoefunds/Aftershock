@@ -38,7 +38,9 @@ function formationBuckets(pools: Result["poolTimeline"]) {
   return {
     unit,
     buckets: [...counts.entries()].map(([key, count]) => {
-      const [year, month, day] = key.split("-");
+      const year = key.slice(0, 4);
+      const month = key.slice(5, 7);
+      const day = key.slice(8, 10);
       const label =
         unit === "month"
           ? `${monthNames[Number(month) - 1]} ${year}`
