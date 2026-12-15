@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+Commit `75719a7` is READY on production deployment `dpl_GvhHkNocTTDXi82YwC8iwq4hCYUa`. At 390px, the live Reader Settings page saved a label, confirmed local-data removal, and left all three browser storage keys absent. The route returned HTTP 200 with no script errors, horizontal overflow or automated WCAG A/AA violations. At the subsequent read, the public status API showed 40 monitored pools, zero due jobs and eight of eight eligible direct-event pools with recent windows through 21:45 UTC. The redacted 88-commit history scan found no leaks.
+
 Reader Settings now has a two-step local-data removal control for the reader label, motion preference, saved research and update read state. It names the records affected and leaves server publications untouched. A browser regression covers cancellation, confirmed removal, profile reset and motion reset.
 
 Commit `b8b2787` is READY on deployment `dpl_Bew6XMXcNfm59kjtYgc6z53rM5Zu`. The production Research Updates headline now labels the G20/SOL case “USD valuation flagged” at phone and desktop widths. The linked investigation displays “Flagged USD” in the main metric and explains the independent screen while retaining the original provider value in its evidence section. Anonymous reads returned HTTP 200, readiness returned `ready`, and the inspected pages had no script errors, horizontal overflow or automated WCAG A/AA violations. The release passed 58 unit tests, 38 PostgreSQL integration tests, ten browser workflows, formatting, lint, typecheck and local/hosted production builds. A redacted scan of 86 commits found no leaks.
