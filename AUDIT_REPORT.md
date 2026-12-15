@@ -1,5 +1,11 @@
 # AFTERSHOCK release audit
 
+## Dated cross-DEX coverage · 15 December 2026
+
+The Observatory and DEX Intelligence formerly combined the latest active-pool records without a common capture cutoff. An isolated PostgreSQL regression inserted a $999,999,999 reserve two hours before the comparison anchor and verified that it no longer changes the reported total or protocol share. The same regression inserted a current zero and verified it remains a reported observation. The revised query applies one global 60-minute cohort to reserve, volume and directional activity and reports denominators and exclusions. The change in marked reserves further requires same-pool current legs in that cohort and priced prior legs 60–90 minutes earlier. It does not classify USD reserve changes as actual deposits or withdrawals.
+
+Commit `1603def` deployed as READY `dpl_FKazdx3oej7fpcCMB1nhs71EbUWg`; the presentation follow-up `be188be` deployed as READY `dpl_5zhVBqQsLtVhDXBVxUexMc5dmXxb`. The latter keeps 12 monitored protocols in the primary table, moves 28 unmonitored directory entries to a keyboard-operable expandable section, and displays positive shares below 0.1% without rounding them to zero. Anonymous desktop and 390px DEX requests returned HTTP 200, no page errors and no document overflow. The phone-width expanded section opened by keyboard and an automated WCAG A/AA scan found no violations. The no-pair state is expected after the observed 09:00–14:00 UTC collection gap; it does not interpolate missing snapshots. The release passed 56 unit tests, 34 PostgreSQL integration tests, six browser workflows, formatting, lint, typecheck and production build. The public research verifier and readiness endpoint also passed after deployment.
+
 ## Reviewed long-tail brief · 15 December 2026
 
 Migration 016 expands the study-kind constraint without changing prior records. A restricted pre-migration production backup was created and its archive catalog inspected. Applying the migration twice succeeded. The existing 40-pool activity edition reproduced digest `bba828a678e077ceb815dc5b08cc6ee8c3ed58f9b4d668eaa5b5af68a82a2d2f` before and after migration. The original `market-brief/1` draft also reproduced its frozen digest after the method advanced to version 2.
@@ -160,7 +166,7 @@ The following expands the grouped architecture matrix. **V** means implemented a
 | Amendment 6.7 · propagation | D | No sufficiently evidenced causal or calibrated propagation finding has been published. |
 | Amendment 6.8 · multi-DEX Research Studio | P | Activity, fragmentation and resilience methods plus original shock report. Additional migration/lifecycle/propagation templates require supporting evidence. |
 | Amendment 7–8 · UX, capability and missingness | P | Responsive profile pages, functional controls, real-data fallback states, scope and provenance. Coverage varies across pools and protocols. |
-| Amendment 9–10 · central provider and genuine research | V | All three original editions depend on CoinGecko. RPC corroborates pool identities and transaction quantities. |
+| Amendment 9–10 · central provider and genuine research | V | All four original publications depend on CoinGecko. RPC corroborates pool identities and transaction quantities. |
 | Amendment 11–13 · priorities, testing and execution | P | Release gates and residual operational and scientific limits are documented. P2 enhancements remain secondary. |
 
 At 07:06 UTC the worker’s preceding hour recorded 228 arrivals, 268 completed attempts, 19 shared completions, two deferrals and zero expired attempts. Mean attempt duration was 0.27 seconds and the 95th percentile was 0.69 seconds. The 95th percentile from job creation to completion was 5,368 seconds. Recorded UTC-day usage was 4,296 requests. Four observed scheduled cycles between 06:15 and 07:00 UTC completed successfully. These measurements support progress on the backlog, while a single hour cannot establish sustained capacity.
