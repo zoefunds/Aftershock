@@ -35,6 +35,28 @@ export default async function Page() {
       <Header eyebrow="Collection health" title="System status">
         Provider availability, collection cadence and observed coverage.
       </Header>
+      {s.freshness === "historical snapshot" && (
+        <Panel
+          title="Collection is behind schedule"
+          kicker="Data freshness"
+          action={<Badge>Historical snapshot</Badge>}
+        >
+          <div className="content" role="status">
+            <p>
+              The last completed liquidity window ended {stamp(s.asOf)}. Current
+              market conditions may differ from the observations shown across
+              AFTERSHOCK.
+            </p>
+            {scheduler?.status === "storage_budget" && (
+              <p className="sub">
+                The last scheduled collection stopped at the storage limit.
+                Collection resumes only after a scheduled run succeeds. Check
+                the scheduler result below for confirmation.
+              </p>
+            )}
+          </div>
+        </Panel>
+      )}
       <div className="stats">
         <Stat
           label="Monitoring"
