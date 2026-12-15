@@ -14,6 +14,8 @@ First-time readers can follow the [four-step investigation guide](https://after-
 
 Investigation headlines with a flagged CoinGecko USD valuation say that the valuation is flagged instead of presenting the reported amount as verified. The investigation reader still shows the original reported value, the screen result, reasons and source record for audit.
 
+Liquidity Flows shows the twelve most recent direct events first, with a working control to reveal more of the bounded 75-record ledger. At phone widths it presents each event as a readable card; wider screens retain the keyboard-scrollable table. Flagged USD values are labeled in both views and link onward to the Data Integrity sample.
+
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
 The settings page can clear the local profile, saved links and update read state after a confirmation. It does not alter published research or server records.

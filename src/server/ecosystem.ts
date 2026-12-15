@@ -121,8 +121,21 @@ export async function tokenMarkets(mint: string) {
   return { token, counts, pools, history, events, holder };
 }
 export function flowLedger(dex = "", hours = 24, kind = "") {
-  return rows(
-    `select p.dex,p.name,p.mint,e.pool,e.provider_id,e.t,e.kind,e.usd,e.signature,e.actor,r.status from liquidity_events e join pools p on p.address=e.pool left join rpc_transactions r on r.signature=e.signature where e.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1) and ($3='' or e.kind=$3) order by e.t desc,e.provider_id limit 75`,
+  return rows<{
+    dex: string;
+    name: string;
+    mint: string;
+    pool: string;
+    provider_id: string;
+    t: string;
+    kind: string;
+    usd: string | null;
+    signature: string;
+    actor: string | null;
+    status: string | null;
+    valuation_status: string;
+  }>(
+    `select p.dex,p.name,p.mint,e.pool,e.provider_id,e.t,e.kind,e.usd,e.signature,e.actor,r.status,coalesce(v.valuation_status,'Unavailable') valuation_status from liquidity_events e join pools p on p.address=e.pool left join rpc_transactions r on r.signature=e.signature left join event_valuations v using(pool,provider_id) where e.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1) and ($3='' or e.kind=$3) order by e.t desc,e.provider_id limit 75`,
     [dex, hours, kind],
   );
 }

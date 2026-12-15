@@ -7,7 +7,8 @@ import {
   venues,
 } from "@/server/ecosystem";
 import { ProtocolFlows } from "@/components/protocol-flows";
-import { money, stamp, short, fmt } from "@/domain/display";
+import { FlowLedger } from "@/components/flow-ledger";
+import { short, fmt } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Liquidity flows" };
 export default async function Page({
@@ -27,16 +28,6 @@ export default async function Page({
   ]);
   const list = ledger;
   const selected = registry.find((item) => item.id === dex);
-  const receipt = (status: string | null) =>
-    status === "found_success"
-      ? "Finalized transaction"
-      : status === "found_failed"
-        ? "Failed transaction"
-        : status === "mismatch"
-          ? "Signature mismatch"
-          : status === "unavailable"
-            ? "Receipt unavailable"
-            : "RPC not checked";
   return (
     <>
       <Header eyebrow="Liquidity intelligence" title="Liquidity flows">
@@ -166,43 +157,7 @@ export default async function Page({
         }
       >
         {list.length ? (
-          <div className="table-scroll" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "UTC",
-                    "Pool",
-                    "Protocol",
-                    "Event",
-                    "Provider-reported USD",
-                    "Evidence",
-                  ].map((k) => (
-                    <th key={k}>{k}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((x) => (
-                  <tr key={x.pool + x.provider_id}>
-                    <td>{stamp(x.t)}</td>
-                    <td>
-                      <Link href={"/pools/" + x.pool}>{x.name}</Link>
-                    </td>
-                    <td>{x.dex}</td>
-                    <td>{x.kind === "add" ? "Deposit" : "Withdrawal"}</td>
-                    <td>{money(x.usd)}</td>
-                    <td>
-                      <a href={"https://explorer.solana.com/tx/" + x.signature}>
-                        Transaction ↗
-                      </a>
-                      <small className="subline">{receipt(x.status)}</small>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <FlowLedger rows={list} />
         ) : selected && !selected.direct_events ? (
           <Empty title="Direct events unsupported for this protocol">
             CoinGecko direct deposit and withdrawal history is currently

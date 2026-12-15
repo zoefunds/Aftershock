@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+Liquidity Flows now presents the bounded direct-event ledger twelve records at a time. Phone widths use readable cards with event, pool, protocol, timestamp, valuation status and transaction link; wider screens keep the accessible table. A “Show 12 more events” control reveals the next real records without duplicating or fabricating data. The read model carries independent valuation status so flagged USD is labeled rather than displayed as an ordinary amount. The mobile browser regression checks card/table visibility and incremental expansion where the seeded sample has enough events.
+
 Commit `f14bd3a` is READY on deployment `dpl_3SZUhpgqAxPFqqGvh5w5YwdRzvqm`. On production Research Studio, all six edition links stayed inside their panel at 390px and 1440px. Both widths returned HTTP 200 with no document overflow, script errors or automated WCAG A/AA violations. The local release passed lint, typecheck, production build and all 11 browser workflows.
 
 A 16-route production viewport audit at 390, 768, 1440 and 2560px found no document-level horizontal overflow. Deeper inspection found one real phone-width defect in Research Studio: a long mint-bearing edition link extended beyond its panel, despite the document width staying within the viewport. The edition list now uses a shrinkable grid track and wrapped block links. A phone-width browser regression checks link bounds and navigation; the production fix still requires post-deployment verification.

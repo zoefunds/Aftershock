@@ -1635,6 +1635,46 @@ details summary {
   overflow-wrap: anywhere;
   line-height: 1.45;
 }
+.flow-ledger-cards {
+  display: none;
+}
+.flow-ledger-more {
+  padding-top: 0;
+}
+.flow-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.flow-card-top strong {
+  font-size: 0.85rem;
+}
+.flow-card-top span {
+  font-size: 0.75rem;
+}
+@media (max-width: 700px) {
+  .flow-ledger-table {
+    display: none;
+  }
+  .flow-ledger-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .flow-ledger-cards .evidence-row {
+    display: grid;
+    gap: 7px;
+  }
+  .flow-ledger-cards p {
+    margin: 0;
+  }
+  .flow-ledger-cards .text-action {
+    min-height: 0;
+    overflow-wrap: anywhere;
+  }
+}
 .sample-strip {
   display: flex;
   flex-wrap: wrap;

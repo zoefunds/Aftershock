@@ -202,6 +202,15 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
   await expect(
     page.getByRole("heading", { name: "Observed activity by protocol" }),
   ).toBeVisible();
+  await expect(page.locator(".flow-ledger-cards")).toBeVisible();
+  await expect(page.locator(".flow-ledger-table")).toBeHidden();
+  const initialCards = await page.locator(".flow-ledger-cards article").count();
+  if (await page.getByRole("button", { name: "Show 12 more events" }).count()) {
+    await page.getByRole("button", { name: "Show 12 more events" }).click();
+    expect(
+      await page.locator(".flow-ledger-cards article").count(),
+    ).toBeGreaterThan(initialCards);
+  }
   const metric = page.getByRole("combobox", {
     name: "Protocol flow comparison metric",
   });
