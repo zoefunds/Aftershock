@@ -21,7 +21,7 @@ import {
   runStudy,
   reproduceStudy,
 } from "../../src/server/study";
-import { report, study, events } from "../../src/server/read";
+import { report, study, events, status } from "../../src/server/read";
 import { login, passwordHash, session, logout } from "../../src/server/auth";
 import {
   discover,
@@ -298,5 +298,42 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+  it("does not report a whole direct-event cohort fresh from one current pool", async () => {
+    const eligible = await rows<{ address: string }>(
+      `select p.address from pools p join protocols d on d.id=p.dex
+       where p.active and d.direct_events order by p.address`,
+    );
+    expect(eligible.length).toBeGreaterThan(1);
+    await rows(
+      "delete from coverage_windows where kind='liquidity' and scope=any($1::text[])",
+      [eligible.map((pool) => pool.address)],
+    );
+    const before = await status();
+    expect(before.liquidityCoverage.eligible).toBe(eligible.length);
+    expect(before.liquidityCoverage.recent).toBe(0);
+    expect(before.freshness).toBe("awaiting collection");
+    const lo = new Date(Date.now() - 120000).toISOString();
+    const hi = new Date(Date.now() - 60000).toISOString();
+    await rows(
+      `insert into coverage_windows(scope,kind,lo,hi,status,source_ids)
+       values($1,'liquidity',$2,$3,'complete','{}')`,
+      [eligible[0].address, lo, hi],
+    );
+    const partial = await status();
+    expect(partial.liquidityCoverage).toMatchObject({
+      eligible: eligible.length,
+      recent: 1,
+    });
+    expect(partial.freshness).toBe("partial liquidity coverage");
+    for (const pool of eligible.slice(1))
+      await rows(
+        `insert into coverage_windows(scope,kind,lo,hi,status,source_ids)
+         values($1,'liquidity',$2,$3,'complete','{}')`,
+        [pool.address, lo, hi],
+      );
+    const complete = await status();
+    expect(complete.liquidityCoverage.recent).toBe(eligible.length);
+    expect(complete.freshness).toBe("periodically refreshed");
   });
 });

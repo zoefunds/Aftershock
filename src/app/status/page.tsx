@@ -35,17 +35,25 @@ export default async function Page() {
       <Header eyebrow="Collection health" title="System status">
         Provider availability, collection cadence and observed coverage.
       </Header>
-      {s.freshness === "historical snapshot" && (
+      {(s.freshness === "historical snapshot" ||
+        s.freshness === "partial liquidity coverage") && (
         <Panel
-          title="Collection is behind schedule"
+          title={
+            s.freshness === "historical snapshot"
+              ? "Collection is behind schedule"
+              : "Some liquidity windows are behind"
+          }
           kicker="Data freshness"
-          action={<Badge>Historical snapshot</Badge>}
+          action={<Badge>{s.freshness}</Badge>}
         >
           <div className="content" role="status">
             <p>
-              The last completed liquidity window ended {stamp(s.asOf)}. Current
-              market conditions may differ from the observations shown across
-              AFTERSHOCK.
+              {s.liquidityCoverage.recent} of {s.liquidityCoverage.eligible}{" "}
+              active pools with a verified direct-event endpoint have a
+              completed liquidity window within two polling intervals. The
+              newest completed window ended {stamp(s.liquidityCoverage.newest)}.
+              Other pools may have older or missing direct-event coverage;
+              current market conditions may differ.
             </p>
             {scheduler?.status === "storage_budget" && (
               <p className="sub">
@@ -221,7 +229,24 @@ export default async function Page() {
             {[
               ["Monitored protocols", String(counts.n)],
               ["Last pool snapshot", stamp(s.last_snapshot)],
-              ["Last completed liquidity window", stamp(s.asOf)],
+              [
+                "Direct-event pool coverage · recent / eligible",
+                s.liquidityCoverage.eligible
+                  ? `${s.liquidityCoverage.recent} / ${s.liquidityCoverage.eligible}`
+                  : "No active pools with a verified endpoint",
+              ],
+              [
+                "Pools with a completed direct-event window",
+                `${s.liquidityCoverage.observed} / ${s.liquidityCoverage.eligible}`,
+              ],
+              [
+                "Oldest completed direct-event window",
+                stamp(s.liquidityCoverage.oldest),
+              ],
+              [
+                "Newest completed direct-event window",
+                stamp(s.liquidityCoverage.newest),
+              ],
               ["Last successful job", stamp(run?.at)],
               [
                 "Last scheduler invocation",

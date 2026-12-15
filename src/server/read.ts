@@ -127,6 +127,7 @@ export async function events(query: Record<string, string> = {}) {
   };
 }
 export async function status() {
+  const cadence = limit("LIQUIDITY_POLL_INTERVAL_MIN", 15, 5, 1440);
   const providers = await rows<{
     provider: string;
     last_attempt: string;
@@ -135,6 +136,24 @@ export async function status() {
     error_code: string | null;
   }>(
     "select provider,last_attempt,last_success,status,error_code from provider_health order by provider",
+  );
+  const liquidityCoverage = await first<{
+    eligible: number;
+    observed: number;
+    recent: number;
+    oldest: string | null;
+    newest: string | null;
+  }>(
+    `select count(*)::int eligible,count(w.hi)::int observed,
+      count(*) filter(where w.hi>=now()-$1::int*interval '2 minutes')::int recent,
+      min(w.hi) oldest,max(w.hi) newest
+     from pools p join protocols d on d.id=p.dex
+     left join lateral (
+       select max(hi) hi from coverage_windows
+       where scope=p.address and kind='liquidity' and status='complete'
+     ) w on true
+     where p.active and d.direct_events`,
+    [cadence],
   );
   const counters = await first<{
     monitored: number;
@@ -148,18 +167,22 @@ export async function status() {
     "select (select count(*)::int from pools where active) monitored,(select count(*)::int from pools) discovered,(select max(captured_at) from pool_snapshots) last_snapshot,(select max(hi) from coverage_windows where kind='liquidity' and status='complete') last_liquidity,(select count(*)::int from jobs where status='failed') failed,(select count(*)::int from jobs where status='running') running,(select count(*)::int from jobs where status='queued' and run_after<=now()) due",
   );
   const asOf = counters.last_liquidity as string | null;
-  const cadence = limit("LIQUIDITY_POLL_INTERVAL_MIN", 15, 5, 1440);
   return {
     providers,
     ...counters,
+    liquidityCoverage,
     asOf,
     freshness: !process.env.COINGECKO_API_KEY
       ? "setup required"
-      : !asOf
-        ? "awaiting collection"
-        : Date.now() - Date.parse(asOf) > cadence * 120000
-          ? "historical snapshot"
-          : "periodically refreshed",
+      : liquidityCoverage.eligible === 0
+        ? "market monitoring only"
+        : liquidityCoverage.observed === 0
+          ? "awaiting collection"
+          : liquidityCoverage.recent === 0
+            ? "historical snapshot"
+            : liquidityCoverage.recent < liquidityCoverage.eligible
+              ? "partial liquidity coverage"
+              : "periodically refreshed",
     cadence,
     method,
     configured: !!process.env.COINGECKO_API_KEY,

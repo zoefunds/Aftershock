@@ -18,7 +18,7 @@ All public reads are under `/api/v1`. The server returns JSON containing data an
 | search | q of 3–100 characters. Bounded stored pool, event and published report matches. |
 | studies, studies/{id} | Published studies and frozen aggregate results. Private studies require operator access. |
 | reports, reports/{slug} | q, limit and cursor for the archive. Optional positive version for an exact published revision. |
-| status | Provider last successes, cadence, latest coverage and queue counts. |
+| status | Provider last successes, cadence, queue counts and `liquidityCoverage` for active pools on verified direct-event protocols. `eligible` is the denominator, `observed` have any completed window, and `recent` have one within two polling intervals. `oldest` and `newest` are the completed cutoff range. `last_liquidity` and `asOf` identify the newest individual completed window; they do not establish complete cohort coverage. Freshness is partial when any eligible pool is missing or behind. `failed` is cumulative terminal job history, not recent failures. |
 
 A public request for `/api/v1/events?period=7d&sort=magnitude&limit=5` returns the five largest qualifying removals in the requested sample. The status and data timestamps indicate applicable coverage. A successful empty list can mean either an empty eligible sample or no collection, depending on coverage. `GET /api/health/live` checks the process. `GET /api/health/ready` checks configuration and stored integration evidence.
 
