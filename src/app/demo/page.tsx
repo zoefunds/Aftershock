@@ -41,6 +41,32 @@ export default function Demo() {
         </Link>
         <Attribution />
       </div>
+      <section className="article-card" aria-labelledby="current-coverage">
+        <h2 id="current-coverage">
+          Continue into the current multi-DEX research
+        </h2>
+        <p>
+          The 2:07 recording follows the original PumpSwap ALM case. That
+          publication is frozen as revision 1. The live Observatory now monitors
+          multiple CoinGecko Solana venues; the later token edition follows one
+          mint across Meteora and PumpSwap. Its transaction matches support the
+          recorded PumpSwap events, but do not establish a cross-DEX migration.
+        </p>
+        <div className="market-links">
+          <Link className="button" href="/observatory">
+            Explore monitored markets
+          </Link>
+          <Link className="button" href="/dex">
+            Compare DEX coverage
+          </Link>
+          <Link
+            className="button"
+            href="/reports/market/b97c1572-cd2e-4254-bbd8-29986031a2ac"
+          >
+            Read the cross-DEX edition
+          </Link>
+        </div>
+      </section>
     </>
   );
 }
