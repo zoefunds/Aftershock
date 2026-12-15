@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+The final judge-path rehearsal opened the public landing page, screened Observatory, reviewed Report 001, ALM investigation, RPC evidence tab and linked Solana Explorer transaction without credentials or browser errors. Four keyless public publication verifiers passed again; the production dependency audit found no known vulnerabilities. The externally hosted video URL and official Earn submission remain owner actions.
+
 Commit `454966c` is READY on deployment `dpl_GJw9zknRb7UvxCvTBnA6f9JskPZS`. The phone-width Observatory liquidity legend now fits entirely inside its panel: Additions, Removals, Scale and the USD/bin unit all passed bounding-box checks at 390px. The rendered screenshot shows the unit on its own line, and the page had no horizontal overflow or script errors. Public readiness returned `ready`; a redacted 97-commit history scan found no leaks.
 
 The screened-default production Observatory showed $1.15 million screened withdrawals versus $407.87 million in the explicitly selected raw provider view at both 390px and 1440px. No script errors, document overflow or automated WCAG A/AA violations appeared. A phone screenshot also exposed a clipped USD/bin legend label inside the liquidity chart; the legend now wraps and places the unit on its own line at narrow widths. A phone browser regression checks every legend child remains within its panel. This chart layout correction awaits deployment.
