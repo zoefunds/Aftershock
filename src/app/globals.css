@@ -861,6 +861,7 @@ label {
 }
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 15px;
 }
 .stack .panel + .panel {
@@ -1526,14 +1527,24 @@ details summary {
   border: 1px solid var(--border);
   border-radius: 6px;
 }
+.evidence-row {
+  min-width: 0;
+}
+.evidence-row p,
+.evidence-row a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .update-controls {
   display: flex;
   align-items: center;
   gap: 10px 16px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 .update-controls p {
   margin: 0 auto 0 0;
+  min-width: 0;
 }
 .update-filter {
   display: inline-flex;

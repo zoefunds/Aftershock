@@ -271,6 +271,7 @@ test("new readers can follow the guide and reach real support routes", async ({
 test("public updates filter real investigations and reviewed research", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/updates");
   await expect(
     page.getByRole("heading", { name: "Research updates" }),
@@ -281,6 +282,20 @@ test("public updates filter real investigations and reviewed research", async ({
   await expect(
     page.getByRole("heading", { name: "Reviewed publications" }),
   ).toBeVisible();
+  const clipped = await page.evaluate(() => {
+    const defects: string[] = [];
+    for (const panel of document.querySelectorAll("section.panel")) {
+      const edge = panel.getBoundingClientRect().right;
+      for (const item of panel.querySelectorAll(
+        ".evidence-row a,.update-controls",
+      )) {
+        if (item.getBoundingClientRect().right > edge - 8)
+          defects.push(item.textContent?.trim().slice(0, 50) || "control");
+      }
+    }
+    return defects;
+  });
+  expect(clipped).toEqual([]);
   const recent = page.locator("section.panel").filter({
     has: page.getByRole("heading", { name: "Recent investigations" }),
   });
