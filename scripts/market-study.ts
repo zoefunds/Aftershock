@@ -11,7 +11,7 @@ const [command, input, digest, confirmation] = process.argv.slice(2);
 try {
   if (command === "draft") {
     const id = await freezeMarkets(
-      z.enum(["activity", "fragmentation", "resilience"]).parse(input),
+      z.enum(["activity", "fragmentation", "resilience", "brief"]).parse(input),
     );
     const r = await marketReport(id, true);
     console.log({

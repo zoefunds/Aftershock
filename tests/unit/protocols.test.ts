@@ -58,3 +58,41 @@ it("keeps unpriced pools outside paired denominators and computes base-mint rese
   expect(r.groups[0].hhi).toBe("0.68");
   expect(r.groups[0].protocols).toBe(2);
 });
+it("freezes a distinct brief with the largest-pool sensitivity while preserving existing edition shapes", () => {
+  const a: MarketInput = {
+    pool: "a",
+    dex: "venue-a",
+    mint: "mint-a",
+    quote: "quote",
+    name: "A",
+    source: "source-a",
+    captured: "2026-12-12T00:00:00Z",
+    reserve: "90",
+    volume: "9001",
+  };
+  const inputs = [
+    a,
+    { ...a, pool: "b", dex: "venue-b", reserve: "10", volume: "1" },
+  ];
+  const brief = summarizeMarkets(inputs, "brief");
+  expect(brief).toMatchObject({
+    method: "market-brief/2",
+    groups: [{ group: "venue-a" }, { group: "venue-b" }],
+    sensitivity: {
+      largest: { pool: "a", source: "source-a" },
+      largestShare: "90",
+      raw: { n: 2, share: "90" },
+      withoutLargest: { n: 1, share: "0" },
+    },
+    quality: [{ pool: "a", flags: ["24h volume exceeds 100× reserves"] }],
+  });
+  const legacy = summarizeMarkets(inputs, "brief", "market-brief/1");
+  expect(legacy.method).toBe("market-brief/1");
+  expect(legacy).not.toHaveProperty("quality");
+  expect(summarizeMarkets(inputs, "activity")).not.toHaveProperty(
+    "sensitivity",
+  );
+  expect(() => summarizeMarkets(inputs, "brief", "market-brief/0")).toThrow(
+    "UNKNOWN_MARKET_METHOD",
+  );
+});

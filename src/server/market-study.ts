@@ -63,7 +63,7 @@ export async function verifyMarketStudy(id: string) {
   const result =
     s.kind === "resilience"
       ? summarizeResilience(s.inputs)
-      : summarizeMarkets(s.inputs, s.kind);
+      : summarizeMarkets(s.inputs, s.kind, s.result.method);
   if (
     hash({
       kind: s.kind,

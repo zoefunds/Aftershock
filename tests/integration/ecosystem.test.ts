@@ -86,6 +86,18 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   await expect(
     rows("update market_studies set result='{}' where id=$1", [id]),
   ).rejects.toThrow("Frozen");
+  const briefId = await freezeMarkets("brief");
+  const brief = await marketReport(briefId, true);
+  expect(brief.result).toMatchObject({
+    kind: "brief",
+    method: "market-brief/2",
+    selected: 6,
+    eligible: 6,
+    sensitivity: { raw: { n: 6 }, withoutLargest: { n: 5 } },
+  });
+  expect((await verifyMarketStudy(briefId)).digest).toBe(brief.result_digest);
+  await publishMarkets(briefId, brief.result_digest, true);
+  expect((await marketReport(briefId)).published_at).toBeTruthy();
 });
 
 it("labels real coverage and queued work independently of event eligibility", async () => {

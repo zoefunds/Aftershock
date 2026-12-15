@@ -73,6 +73,9 @@ export function StudioControls({
             <option value="fragmentation">
               How fragmented are the observed pools for each base mint?
             </option>
+            <option value="brief">
+              How sensitive is the long-tail market picture to its largest pool?
+            </option>
           </select>
         </label>
       )}

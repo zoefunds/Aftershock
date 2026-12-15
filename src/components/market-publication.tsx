@@ -12,8 +12,10 @@ export function MarketPublication({
   const d = s.result;
   if (d.kind === "resilience")
     return <ResiliencePublication study={s} result={d} />;
-  const activity = d.kind === "activity",
-    lead = d.groups[0];
+  const activity = d.kind !== "fragmentation",
+    lead = d.groups[0],
+    sensitivity = "sensitivity" in d ? d.sensitivity : null,
+    quality = "quality" in d ? d.quality : null;
   return (
     <>
       <Header
@@ -51,7 +53,19 @@ export function MarketPublication({
       </div>
       <article className="article-card">
         <h2>Finding</h2>
-        {activity ? (
+        {sensitivity ? (
+          <p>
+            <Link href={"/pools/" + sensitivity.largest.pool}>
+              The largest observed pool
+            </Link>{" "}
+            accounted for {fmt(sensitivity.largestShare, 2)}% of eligible
+            sampled reserves. Removing that one pool changes its protocol’s
+            reserve share from {fmt(sensitivity.raw.share, 2)}% to{" "}
+            {fmt(sensitivity.withoutLargest.share, 2)}%. This is a sensitivity
+            check on the observed cohort, not an estimate of all Solana
+            liquidity.
+          </p>
+        ) : activity ? (
           <p>
             {lead.group} accounted for {fmt(lead.reserveShare, 2)}% of the
             sample’s observed reserve and {fmt(lead.volumeShare, 2)}% of its
@@ -70,6 +84,93 @@ export function MarketPublication({
           </p>
         )}
       </article>
+      {sensitivity && (
+        <Panel title="Largest-pool sensitivity" kicker="One-pool exclusion">
+          <div className="table-scroll" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Observed cohort</th>
+                  <th>Eligible pools</th>
+                  <th>Total reserve</th>
+                  <th>{sensitivity.largest.dex} reserve share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { label: "All eligible pools", scenario: sensitivity.raw },
+                  {
+                    label: "Without largest pool",
+                    scenario: sensitivity.withoutLargest,
+                  },
+                ].map(({ label, scenario }) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td>{scenario.n}</td>
+                    <td>{money(scenario.total, true)}</td>
+                    <td>{fmt(scenario.share, 2)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <SourceFoot>
+            The largest pool is selected by reported USD reserve, with pool
+            address as the tie-breaker. The exclusion changes the denominator
+            and the selected protocol’s numerator; it does not reweight or
+            replace the sample.
+          </SourceFoot>
+        </Panel>
+      )}
+      {quality && (
+        <Panel
+          title="Observations needing review"
+          kicker="Data-quality screens"
+        >
+          <div className="content">
+            <p>
+              {quality.length} of {d.eligible} eligible pools crossed a
+              descriptive anomaly threshold. These pools remain in the
+              reported-value totals; a flag is not proof of an incorrect value.
+            </p>
+          </div>
+          {quality.length > 0 && (
+            <div className="table-scroll" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pool</th>
+                    <th>Protocol</th>
+                    <th>Reported reserve</th>
+                    <th>Trailing volume</th>
+                    <th>Screen</th>
+                    <th>Source record</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quality.map((p) => (
+                    <tr key={p.pool}>
+                      <td>
+                        <Link href={"/pools/" + p.pool}>{short(p.pool)}</Link>
+                      </td>
+                      <td>{p.dex}</td>
+                      <td>{money(p.reserve, true)}</td>
+                      <td>{money(p.volume, true)}</td>
+                      <td>{p.flags.join("; ")}</td>
+                      <td>{p.source ?? "Unavailable"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <SourceFoot>
+            Screens flag reported reserve at or above $100 million and trailing
+            volume above 100 times reserve. They do not change the published
+            denominators or verify USD valuation.
+          </SourceFoot>
+        </Panel>
+      )}
       <Panel
         title={
           activity
@@ -151,6 +252,16 @@ export function MarketPublication({
           price movements affect interpretation. The figures do not establish
           migration or rank protocol resilience.
         </p>
+        {sensitivity && (
+          <p>
+            The sensitivity calculation repeats the reserve share after
+            excluding exactly one largest eligible pool. It tests dependence on
+            that observation, not whether the provider’s valuation is correct.
+            The removed pool reported {money(sensitivity.largest.reserve, true)}{" "}
+            from CoinGecko at {stamp(sensitivity.largest.captured)}; its source
+            record is {sensitivity.largest.source ?? "unavailable"}.
+          </p>
+        )}
         <h2>Reproduce this edition</h2>
         <p>
           Run <code>pnpm market:study verify {s.id}</code> against the research

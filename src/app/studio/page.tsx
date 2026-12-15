@@ -8,6 +8,7 @@ import { StudioControls } from "@/components/studio-controls";
 import Link from "next/link";
 import { reports } from "@/server/read";
 import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
+import { stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Research Studio" };
 export default async function Page({
@@ -46,9 +47,9 @@ export default async function Page({
         <div className="content">
           <p>
             Freeze observations to study withdrawal resilience, protocol
-            activity or token-level liquidity fragmentation. Every edition
-            retains its sample, time bounds, calculation method and source
-            references.
+            activity, token-level liquidity fragmentation or the influence of
+            the largest observed pool. Every edition retains its sample, time
+            bounds, calculation method and source references.
           </p>
           {signedIn ? (
             <StudioControls />
@@ -67,7 +68,8 @@ export default async function Page({
                     : "/studio?preview=" + e.id
                 }
               >
-                {e.title} · {e.published_at ? "Read edition" : "Review draft"} →
+                {e.title} · {stamp(e.as_of)} ·{" "}
+                {e.published_at ? "Read edition" : "Review draft"} →
               </Link>
             </p>
           ))}

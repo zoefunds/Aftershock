@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { marketFlags } from "./identity";
 const Amount = Decimal.clone({
   precision: 20,
   rounding: Decimal.ROUND_HALF_UP,
@@ -14,14 +15,27 @@ export type MarketInput = {
   reserve: string | null;
   volume: string | null;
 };
-export type MarketStudyKind = "activity" | "fragmentation";
+export type MarketStudyKind = "activity" | "fragmentation" | "brief";
 export const marketTitles = {
   activity: "Where liquidity sits and trading happens",
   fragmentation: "How concentrated are a token’s observed pool reserves?",
+  brief: "Solana long-tail market intelligence brief",
 };
 const add = (values: string[]) =>
   values.reduce((n, x) => n.add(x), new Amount(0));
-export function summarizeMarkets(inputs: MarketInput[], kind: MarketStudyKind) {
+export function summarizeMarkets(
+  inputs: MarketInput[],
+  kind: MarketStudyKind,
+  method?: string,
+) {
+  if (
+    (kind === "brief" &&
+      method &&
+      method !== "market-brief/1" &&
+      method !== "market-brief/2") ||
+    (kind !== "brief" && method && method !== "market-comparison/1")
+  )
+    throw new Error("UNKNOWN_MARKET_METHOD");
   const eligible = inputs.filter(
     (p) => p.reserve !== null && p.volume !== null,
   );
@@ -29,7 +43,7 @@ export function summarizeMarkets(inputs: MarketInput[], kind: MarketStudyKind) {
     volume = add(eligible.map((p) => p.volume!));
   const groups = new Map<string, MarketInput[]>();
   for (const p of eligible) {
-    const key = kind === "activity" ? p.dex : p.mint;
+    const key = kind === "fragmentation" ? p.mint : p.dex;
     const list = groups.get(key) || [];
     list.push(p);
     groups.set(key, list);
@@ -70,8 +84,9 @@ export function summarizeMarkets(inputs: MarketInput[], kind: MarketStudyKind) {
         new Amount(b.reserve).cmp(a.reserve) || a.group.localeCompare(b.group),
     );
   const dates = eligible.map((x) => x.captured!).sort();
-  return {
-    method: "market-comparison/1",
+  const result = {
+    method:
+      kind === "brief" ? (method ?? "market-brief/2") : "market-comparison/1",
     title: marketTitles[kind],
     kind,
     selected: inputs.length,
@@ -84,6 +99,33 @@ export function summarizeMarkets(inputs: MarketInput[], kind: MarketStudyKind) {
     earliest: dates[0] ?? null,
     latest: dates.at(-1) ?? null,
     groups: observations,
+  };
+  if (kind !== "brief") return result;
+  const comparison = reserveSensitivity(inputs);
+  const brief = {
+    ...result,
+    sensitivity: comparison
+      ? {
+          largest: comparison.largest,
+          largestShare: comparison.largestShare,
+          raw: comparison.raw,
+          withoutLargest: comparison.withoutLargest,
+        }
+      : null,
+  };
+  if (method === "market-brief/1") return brief;
+  return {
+    ...brief,
+    quality: eligible
+      .map((p) => ({
+        pool: p.pool,
+        dex: p.dex,
+        source: p.source,
+        reserve: p.reserve,
+        volume: p.volume,
+        flags: marketFlags(p),
+      }))
+      .filter((p) => p.flags.length > 0),
   };
 }
 

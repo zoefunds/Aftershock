@@ -173,7 +173,12 @@ export async function handle(req: NextRequest, path: string[]) {
         if (path.length === 2) {
           const { kind } = z
             .object({
-              kind: z.enum(["activity", "fragmentation", "resilience"]),
+              kind: z.enum([
+                "activity",
+                "fragmentation",
+                "resilience",
+                "brief",
+              ]),
             })
             .strict()
             .parse(await body(req));
