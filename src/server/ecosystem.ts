@@ -225,9 +225,9 @@ export async function poolCapabilities(pool: string) {
       "CoinGecko provides direct deposit and withdrawal history for PumpSwap and Meteora DAMM v2.",
     ],
     [
-      "RPC transaction association",
-      r.rpc ? "Available" : "No linked transaction",
-      "A successful finalized liquidity-event transaction must list this pool account. Account ownership is checked separately.",
+      "Direct-event transaction association",
+      direct ? (r.rpc ? "Available" : "No matched receipt") : "Unsupported",
+      "A CoinGecko direct liquidity event has a successful finalized transaction listing this pool account. Independently decoded Solana instructions are reported separately.",
     ],
     [
       "Decoded onchain liquidity instruction",

@@ -171,6 +171,10 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
     "Decoded onchain liquidity instruction",
     "Available",
   ]);
+  expect((await poolCapabilities(addresses[1]))?.capabilities).toContainEqual([
+    "Direct-event transaction association",
+    "Unsupported",
+  ]);
   const id = await freezeMarkets("lifecycle", mint);
   const draft = await marketReport(id, true);
   expect(draft.result).toMatchObject({
@@ -232,7 +236,7 @@ it("labels real coverage and queued work independently of event eligibility", as
     "Historical trades": "Queued",
     "Migration evidence": "No matching event pair",
     "Matched event studies": "No qualifying event",
-    "RPC transaction association": "No linked transaction",
+    "Direct-event transaction association": "No matched receipt",
   });
   vi.stubGlobal("fetch", async () =>
     Response.json({ data: { attributes: { ohlcv_list: [] } } }),
