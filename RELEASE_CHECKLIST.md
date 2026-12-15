@@ -12,6 +12,7 @@ pnpm test:integration
 pnpm build
 pnpm test:e2e
 node scripts/judge.mjs
+node scripts/judge.mjs --lifecycle
 gitleaks git --redact
 pnpm audit --prod
 ```
@@ -29,3 +30,5 @@ On 15 December, commit `7df170b` deployed as `dpl_9HfbckwJAukYfFBN4oB86WKn1btH` 
 The cross-DEX release `1603def`/`dpl_FKazdx3oej7fpcCMB1nhs71EbUWg` made Observatory and DEX reserve shares use the same one-hour capture cohort. A PostgreSQL regression verifies exclusion of a stale $999,999,999 mark and retention of a current zero. The presentation follow-up `be188be`/`dpl_5zhVBqQsLtVhDXBVxUexMc5dmXxb` replaced 28 zero-monitoring table rows with an expandable directory and distinguishes positive shares below 0.1%. Both releases were READY on the public alias. The latter passed all local gates and anonymous desktop/mobile DEX checks; the live no-pair state correctly discloses the retained snapshot gap.
 
 Migration 017 extended immutable market-study kinds for `token-lifecycle/1`. A private PostgreSQL 18 backup was checked before the hosted migration, which ran twice without changing prior frozen studies or publications. The new ORDYNALS edition reproduced its result digest before editorial publication. Commit `3e32644` deployed READY as `dpl_32wCCqAFrkVBgZuUyRdFzcg1p1Vg`; the public reader returned HTTP 200 at 1440px and 390px with all 37 event transaction links, no page exceptions or overflow, and zero automated WCAG A/AA violations. Local gates passed 58 unit tests, 35 PostgreSQL integration tests, six browser workflows, formatting, lint, typecheck and production build. The edition explicitly lacks finalized RPC event associations and cannot establish a launchpad graduation or liquidity migration.
+
+A fresh public GitHub clone with Node 24 and no installed dependencies, API key or database passed `node scripts/judge.mjs --lifecycle` against the permanent edition. Its public result digest, source count, event classifications and fixed-point reserve arithmetic matched. The post-release production status page returned HTTP 200 with 40 active monitored pools, 13 venue identifiers, zero tasks due, 195 completed attempts and zero failed attempts in the preceding hour; its last market and direct-event captures were 18:45 UTC on 15 December. This is a dated operating snapshot, not a guarantee of future freshness. `pnpm audit --prod` found no known vulnerabilities; the redacted Git secret scan found no leaks through commit `b69fa22`.
