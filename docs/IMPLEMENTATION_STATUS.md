@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+Commit `f14bd3a` is READY on deployment `dpl_3SZUhpgqAxPFqqGvh5w5YwdRzvqm`. On production Research Studio, all six edition links stayed inside their panel at 390px and 1440px. Both widths returned HTTP 200 with no document overflow, script errors or automated WCAG A/AA violations. The local release passed lint, typecheck, production build and all 11 browser workflows.
+
 A 16-route production viewport audit at 390, 768, 1440 and 2560px found no document-level horizontal overflow. Deeper inspection found one real phone-width defect in Research Studio: a long mint-bearing edition link extended beyond its panel, despite the document width staying within the viewport. The edition list now uses a shrinkable grid track and wrapped block links. A phone-width browser regression checks link bounds and navigation; the production fix still requires post-deployment verification.
 
 Commit `5004045` is READY on Vercel deployment `dpl_BPvmfaWHv7UAvQEVR8q4ZNCwWdnF` at the requested alias. Public readiness returned HTTP 200 after the loading-state release. The redacted Git-history scan covered 90 commits with no leaks.
