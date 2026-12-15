@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Shared cross-DEX comparison cutoff · 15 December
+
+The Observatory and DEX Intelligence previously summed each active pool's latest reserve even when captures differed in time. The read model now uses one one-hour cohort anchored to the newest active capture; protocol reserve shares and reporting denominators use that same cohort. Older or undated pools remain visible in coverage counts and cannot contribute stale reserve, volume or directional activity. The reserve-change view keeps only same-pool pairs whose current legs fall in the common window. An isolated PostgreSQL regression verifies that a stale $999,999,999 reserve does not change the aggregate, while a new observed zero remains a valid priced observation. Deployment and public rendering verification are pending.
+
 ## Token reserve comparability · 15 December
 
 A read-only production audit found a token whose reserve observations ranged from 14:30 UTC on 15 December back to 14 December. The former Token Intelligence page combined those different timestamps in one reserve HHI and pool-share denominator. The revised calculation deduplicates pool addresses, uses Decimal arithmetic and compares only non-null reserve observations within 60 minutes of the latest listed capture. The page labels the observation as recent or historical, shows all registered pool/protocol counts, and marks older, undated and missing reserves without assigning them a share. An empty or zero-reserve comparison leaves HHI unavailable. Unit tests cover stale exclusion, duplicate addresses, zero reserves and missing coverage; PostgreSQL integration checks registered relationship counts.

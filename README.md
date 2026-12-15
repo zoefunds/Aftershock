@@ -40,6 +40,8 @@ Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigatio
 
 Token Intelligence uses the case-sensitive mint address as identity. Its pool reserve concentration compares only distinct pools with reserve snapshots captured within 60 minutes of the latest listed observation; older, undated and missing values remain visible without a share. The page shows whether that observation is recent or historical. Pool reserve includes both assets and is not the token's own liquidity. The display is capped at 250 pools while the discovered-pool and protocol counts cover all registered relationships.
 
+The Observatory and DEX Intelligence aggregate a shared one-hour cohort ending at the latest active pool capture. Their reported reserve and activity denominators count only monitored pools in that window; older and undated pools remain in the active-pool count and appear as coverage gaps. Protocol shares use the same cutoff across venues. The historical reserve-change table pairs each included pool with an observation 60–90 minutes earlier. USD reserve changes can reflect price movement rather than deposits or withdrawals.
+
 ## First publication
 
 The first frozen study published on 12 December 2026 contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.

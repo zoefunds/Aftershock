@@ -10,13 +10,34 @@ export const venues = () =>
   );
 export function ecosystemSummary(dex = "") {
   return first(
-    `select count(*)::int pools,(select count(*)::int from pools where ($1='' or dex=$1)) discovered,count(distinct dex)::int protocols,(select count(distinct mint)::int from (select mint from market_latest where active and ($1='' or dex=$1) union select quote from market_latest where active and ($1='' or dex=$1)) t) tokens,sum(reserve) reserve,sum(volume) volume,count(reserve)::int priced,max(captured_at) as_of from market_latest where active and ($1='' or dex=$1)`,
+    `with anchor as(select max(captured_at) at from market_latest where active and ($1='' or dex=$1)),
+    scoped as(select m.*,coalesce(m.captured_at between a.at-interval '1 hour' and a.at,false) comparable
+      from market_latest m cross join anchor a where m.active and ($1='' or m.dex=$1))
+    select count(*)::int pools,(select count(*)::int from pools where ($1='' or dex=$1)) discovered,
+      count(distinct dex)::int protocols,
+      (select count(distinct mint)::int from (select mint from scoped union select quote from scoped) t) tokens,
+      sum(reserve) filter(where comparable) reserve,sum(volume) filter(where comparable) volume,
+      count(reserve) filter(where comparable)::int priced,
+      count(*) filter(where not comparable)::int outside_window,
+      (select at from anchor) as_of from scoped`,
     [dex],
   );
 }
 export function protocolTable() {
-  return rows(`select d.*,coalesce(m.n,0) n,coalesce(m.active,0) active,m.reserve,m.volume,m.priced,m.volume_priced,m.activity_priced,m.oldest,m.stale,m.as_of,m.buys,m.sells
-    from protocols d left join lateral(select count(*)::int n,count(*) filter(where active)::int active,sum(reserve) filter(where active) reserve,count(reserve) filter(where active)::int priced,sum(volume) filter(where active) volume,count(volume) filter(where active)::int volume_priced,count(*) filter(where active and transactions->>'buys' is not null and transactions->>'sells' is not null)::int activity_priced,min(captured_at) filter(where active) oldest,count(*) filter(where active and captured_at<now()-interval '1 hour')::int stale,sum((transactions->>'buys')::bigint) filter(where active) buys,sum((transactions->>'sells')::bigint) filter(where active) sells,max(captured_at) filter(where active) as_of from market_latest where dex=d.id)m on true order by m.reserve desc nulls last,d.name`);
+  return rows(`with anchor as(select max(captured_at) at from market_latest where active),
+    scoped as(select m.*,coalesce(m.captured_at between a.at-interval '1 hour' and a.at,false) comparable from market_latest m cross join anchor a)
+    select d.*,coalesce(m.n,0) n,coalesce(m.active,0) active,m.reserve,m.volume,m.priced,m.volume_priced,m.activity_priced,m.oldest,m.stale,m.as_of,m.buys,m.sells,(select at from anchor) comparison_at
+    from protocols d left join lateral(select count(*)::int n,count(*) filter(where active)::int active,
+      sum(reserve) filter(where active and comparable) reserve,
+      count(reserve) filter(where active and comparable)::int priced,
+      sum(volume) filter(where active and comparable) volume,
+      count(volume) filter(where active and comparable)::int volume_priced,
+      count(*) filter(where active and comparable and transactions->>'buys' is not null and transactions->>'sells' is not null)::int activity_priced,
+      min(captured_at) filter(where active and comparable) oldest,
+      count(*) filter(where active and not comparable)::int stale,
+      sum((transactions->>'buys')::bigint) filter(where active and comparable) buys,
+      sum((transactions->>'sells')::bigint) filter(where active and comparable) sells,
+      max(captured_at) filter(where active) as_of from scoped where dex=d.id)m on true order by m.reserve desc nulls last,d.name`);
 }
 export async function marketList(q: Record<string, string> = {}) {
   const numeric = (key: string) =>
@@ -78,9 +99,13 @@ export function flowLedger(dex = "", hours = 24, kind = "") {
   );
 }
 export function historicalReserves(dex = "") {
-  // Pair snapshots for the same active pool before comparing USD reserve.
+  // Pair the same pool, then restrict all current legs to a shared capture window.
   return rows(
-    `select m.dex,count(*)::int pairs,sum(past.reserve) before,sum(m.reserve) current,sum(m.reserve-past.reserve) delta,min(past.captured_at) earliest,max(m.captured_at) latest from market_latest m join lateral(select s.reserve,s.captured_at from pool_snapshots s where s.pool=m.address and s.captured_at<=m.captured_at-interval '1 hour' and s.captured_at>=m.captured_at-interval '90 minutes' and s.reserve is not null order by s.captured_at desc limit 1) past on true where m.active and m.reserve is not null and ($1='' or m.dex=$1) group by m.dex order by abs(sum(m.reserve-past.reserve)) desc`,
+    `with anchor as(select max(captured_at) at from market_latest where active and ($1='' or dex=$1))
+    select m.dex,count(*)::int pairs,sum(past.reserve) before,sum(m.reserve) current,sum(m.reserve-past.reserve) delta,min(past.captured_at) earliest,max(m.captured_at) latest
+      from market_latest m cross join anchor a join lateral(select s.reserve,s.captured_at from pool_snapshots s where s.pool=m.address and s.captured_at<=m.captured_at-interval '1 hour' and s.captured_at>=m.captured_at-interval '90 minutes' and s.reserve is not null order by s.captured_at desc limit 1) past on true
+      where m.active and m.reserve is not null and m.captured_at between a.at-interval '1 hour' and a.at and ($1='' or m.dex=$1)
+      group by m.dex order by abs(sum(m.reserve-past.reserve)) desc`,
     [dex],
   );
 }

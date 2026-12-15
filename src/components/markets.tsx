@@ -205,7 +205,7 @@ export async function ProtocolTable({
                 <td>
                   {money(d.reserve, true)}
                   <small className="subline">
-                    {d.priced} / {d.active} pools reported reserves
+                    {d.priced} / {d.active} pools in comparison window
                   </small>
                 </td>
                 <td>
@@ -227,7 +227,7 @@ export async function ProtocolTable({
                 <td>
                   {money(d.volume, true)}
                   <small className="subline">
-                    {d.volume_priced} / {d.active} pools reported volume
+                    {d.volume_priced} / {d.active} pools in comparison window
                   </small>
                 </td>
                 {!compact && (
@@ -235,8 +235,8 @@ export async function ProtocolTable({
                     <td>
                       {fmt(d.buys)} / {fmt(d.sells)}
                       <small className="subline">
-                        {d.activity_priced} / {d.active} pools reported both
-                        sides
+                        {d.activity_priced} / {d.active} pools with both sides
+                        in window
                       </small>
                     </td>
                     <td>
@@ -246,7 +246,7 @@ export async function ProtocolTable({
                       </small>
                       {d.stale > 0 && (
                         <small className="subline">
-                          {d.stale} pool snapshots over 1h old
+                          {d.stale} pools outside the shared window
                         </small>
                       )}
                     </td>
@@ -270,9 +270,11 @@ export async function ProtocolTable({
         </Empty>
       )}
       <SourceFoot>
-        One latest record per monitored pool · USD reserve includes both assets
-        · sample shares exclude missing reserves. Each metric shows its
-        reporting denominator.
+        Shared one-hour comparison window ending at{" "}
+        {stamp(data[0]?.comparison_at)}. One latest record per monitored pool ·
+        USD reserve includes both assets · sample shares exclude missing and
+        older reserves. Each metric shows its reporting denominator. If that
+        window is historical, values are historical observations.
       </SourceFoot>
     </Panel>
   );

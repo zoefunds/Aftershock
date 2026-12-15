@@ -51,8 +51,9 @@ export default async function Page() {
           </Empty>
         )}
         <SourceFoot>
-          Same-pool comparisons only. Price movements can change USD reserves
-          without deposits or withdrawals.
+          Same-pool comparisons only. Current legs use a shared one-hour capture
+          window; each prior leg is 60–90 minutes earlier. Price movements can
+          change USD reserves without deposits or withdrawals.
         </SourceFoot>
       </Panel>
     </>

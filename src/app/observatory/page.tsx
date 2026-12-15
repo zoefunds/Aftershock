@@ -148,7 +148,9 @@ export default async function Observatory({
         <Link href="/tokens">{eco.tokens} unique mints</Link>
         <Link href="/integrity">Inspect valuation flags ↗</Link>
         <Link href="/markets">
-          {money(eco.reserve, true)} reported reserves
+          {money(eco.reserve, true)} reported reserves · {eco.priced} /{" "}
+          {eco.pools}
+          pools within 1h of {stamp(eco.as_of)}
         </Link>
         <Link href={"/markets?anomaly=yes" + dexQuery}>Price anomalies ↗</Link>
       </div>
