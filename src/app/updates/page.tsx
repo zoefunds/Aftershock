@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Header, Panel, SourceFoot, Empty, Badge } from "@/components/ui";
+import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
+import { UpdateList } from "@/components/update-list";
 import { events, reports, status } from "@/server/read";
 import { marketReports } from "@/server/market-study";
 import { money, stamp } from "@/domain/display";
@@ -27,7 +28,7 @@ export default async function Updates({
       <Header eyebrow="Evidence feed" title="Research updates">
         Recent investigations and reviewed publications from the stored Solana
         sample. This is a public feed, refreshed from the database; it does not
-        send personal alerts.
+        send personal alerts. Read state is saved only on this device.
       </Header>
       <div className="market-links" aria-label="Update type">
         {[
@@ -60,22 +61,15 @@ export default async function Updates({
           }
         >
           {activity.items.length ? (
-            <div className="content stack">
-              {activity.items.map((event) => (
-                <article className="evidence-row" key={event.id}>
-                  <Badge>{event.dex}</Badge>
-                  <p>
-                    <Link
-                      className="text-action"
-                      href={"/investigations/" + event.id}
-                    >
-                      {event.name} · {money(event.usd)} withdrawal →
-                    </Link>
-                  </p>
-                  <small className="muted">{stamp(event.t0)}</small>
-                </article>
-              ))}
-            </div>
+            <UpdateList
+              items={activity.items.map((event) => ({
+                id: "event:" + event.id,
+                href: "/investigations/" + event.id,
+                title: `${event.name} · ${money(event.usd)} withdrawal`,
+                category: event.dex,
+                published: stamp(event.t0),
+              }))}
+            />
           ) : (
             <Empty title="No recent qualifying investigations">
               The observed window has no matching investigation. Check the
@@ -99,40 +93,26 @@ export default async function Updates({
           }
         >
           {editions.length || revisions.items.length ? (
-            <div className="content stack">
-              {editions.slice(0, 8).map((edition) => (
-                <article className="evidence-row" key={edition.id}>
-                  <Badge tone="green">Market edition</Badge>
-                  <p>
-                    <Link
-                      className="text-action"
-                      href={"/reports/market/" + edition.id}
-                    >
-                      {edition.title} →
-                    </Link>
-                  </p>
-                  <small className="muted">{stamp(edition.published_at)}</small>
-                </article>
-              ))}
-              {revisions.items.map((revision) => (
-                <article className="evidence-row" key={revision.id}>
-                  <Badge tone="green">
-                    Report · revision {revision.latest}
-                  </Badge>
-                  <p>
-                    <Link
-                      className="text-action"
-                      href={"/reports/" + revision.slug + "/" + revision.latest}
-                    >
-                      {revision.title} →
-                    </Link>
-                  </p>
-                  <small className="muted">
-                    {stamp(revision.published_at)}
-                  </small>
-                </article>
-              ))}
-            </div>
+            <UpdateList
+              items={[
+                ...editions.slice(0, 8).map((edition) => ({
+                  id: "market:" + edition.id,
+                  href: "/reports/market/" + edition.id,
+                  title: edition.title,
+                  category: "Market edition",
+                  published: stamp(edition.published_at),
+                  research: true,
+                })),
+                ...revisions.items.map((revision) => ({
+                  id: "report:" + revision.id + "-" + revision.latest,
+                  href: "/reports/" + revision.slug + "/" + revision.latest,
+                  title: revision.title,
+                  category: "Report · revision " + revision.latest,
+                  published: stamp(revision.published_at),
+                  research: true,
+                })),
+              ]}
+            />
           ) : (
             <Empty title="No reviewed publications">
               Public editions appear after an operator reviews and publishes a

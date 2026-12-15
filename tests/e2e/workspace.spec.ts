@@ -281,6 +281,24 @@ test("public updates filter real investigations and reviewed research", async ({
   await expect(
     page.getByRole("heading", { name: "Reviewed publications" }),
   ).toBeVisible();
+  const recent = page.locator("section.panel").filter({
+    has: page.getByRole("heading", { name: "Recent investigations" }),
+  });
+  await recent.getByRole("button", { name: "Mark shown as read" }).click();
+  await expect(recent.getByRole("status")).toContainText("0 unread");
+  await recent.getByLabel("Unread only").check();
+  await expect(
+    recent.getByText("All shown updates have been read on this device."),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page
+      .locator("section.panel")
+      .filter({
+        has: page.getByRole("heading", { name: "Recent investigations" }),
+      })
+      .getByRole("status"),
+  ).toContainText("0 unread");
   await page.getByRole("link", { name: "Publications", exact: true }).click();
   await expect(page).toHaveURL(/view=research/);
   await expect(

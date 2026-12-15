@@ -10,7 +10,7 @@ Start at the [public landing page](https://after--shock.vercel.app). Choose **Op
 
 First-time readers can follow the [four-step investigation guide](https://after--shock.vercel.app/guide). The [help page](https://after--shock.vercel.app/help) connects common coverage and valuation questions to live status, methodology and evidence, and links to the public issue tracker. Public research needs no account or wallet; the protected operator sign-in is for collection and editorial actions.
 
-[Research updates](https://after--shock.vercel.app/updates) is a public, database-backed feed of recent qualifying investigations and reviewed publications. Its URL filters switch between the two streams. It is not a personalized push notification service; each entry links to its evidence or immutable report.
+[Research updates](https://after--shock.vercel.app/updates) is a public, database-backed feed of recent qualifying investigations and reviewed publications. Its URL filters switch between the two streams. Readers can filter to unread items, mark shown items read, or open an item to mark it read; read state stays in the current browser. It is not a personalized push notification service; each entry links to its evidence or immutable report.
 
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
