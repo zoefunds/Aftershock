@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+The Observatory now defaults to screened event USD, so a provider-reported $406.7 million G20/SOL observation flagged by both price divergence and reserve context does not dominate the first metric or flow chart. Readers can explicitly switch to all reported or independently validated values. The event ledger still exposes flagged observations with labels and investigation links. A browser regression checks the default selector state. Production verification is pending deployment.
+
 Commit `aa4e635` is READY on deployment `dpl_Fjo8x5bdZD41eypgrBWjZijkUZYG`. Production Liquidity Flows returned HTTP 200 at 390px and 1440px. Both views expanded from twelve to twenty-four real records with the control; the phone view could reveal all 75 bounded records and showed one independently flagged USD observation as “Flagged USD.” Both tested widths had no document overflow, script errors or automated WCAG A/AA violations. Public readiness returned `ready`, and the redacted 94-commit history scan found no leaks.
 
 Liquidity Flows now presents the bounded direct-event ledger twelve records at a time. Phone widths use readable cards with event, pool, protocol, timestamp, valuation status and transaction link; wider screens keep the accessible table. A “Show 12 more events” control reveals the next real records without duplicating or fabricating data. The read model carries independent valuation status so flagged USD is labeled rather than displayed as an ordinary amount. The mobile browser regression checks card/table visibility and incremental expansion where the seeded sample has enough events.

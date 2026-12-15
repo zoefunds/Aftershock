@@ -35,7 +35,7 @@ export default async function Observatory({
     dex = (q.dex || "").slice(0, 100),
     period = q.period === "7d" ? "7d" : "24h",
     mode =
-      q.mode === "screened" || q.mode === "validated" ? q.mode : "reported",
+      q.mode === "reported" || q.mode === "validated" ? q.mode : "screened",
     dexQuery = dex ? "&dex=" + encodeURIComponent(dex) : "";
   const [d, eco, dexes] = await Promise.all([
     overview(period, dex, mode),
@@ -109,7 +109,13 @@ export default async function Observatory({
           href={"/markets?active=yes" + dexQuery}
         />
         <Stat
-          label="Qualifying events"
+          label={
+            mode === "screened"
+              ? "Screened events"
+              : mode === "validated"
+                ? "Validated events"
+                : "Observed events"
+          }
           value={d.health.asOf ? String(d.kpis.events) : "—"}
           hint={"Observed in the last " + period}
           icon={<Activity />}
@@ -173,7 +179,14 @@ export default async function Observatory({
                 : "Live data not configured."}
             </Empty>
           )}
-          <SourceFoot>Gross flow · sampled pools · UTC</SourceFoot>
+          <SourceFoot>
+            Gross flow · sampled pools · UTC ·{" "}
+            {mode === "screened"
+              ? "flagged USD excluded"
+              : mode === "validated"
+                ? "independent USD reviews only"
+                : "all provider-reported USD"}
+          </SourceFoot>
         </Panel>
         <section className="research-card">
           <div className="research-art" aria-hidden="true">
@@ -241,7 +254,8 @@ export default async function Observatory({
       >
         <Feed items={d.feed} />
         <SourceFoot>
-          <ScanLine size={13} /> Observed withdrawals · newest first
+          <ScanLine size={13} /> Observed withdrawals · newest first · flagged
+          valuations remain visible here for inspection
         </SourceFoot>
       </Panel>
       <ProtocolTable compact />

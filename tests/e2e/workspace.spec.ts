@@ -15,6 +15,8 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   ).toBeVisible();
   await page.getByRole("link", { name: "7 days" }).click();
   await expect(page).toHaveURL(/period=7d/);
+  await page.getByLabel("Event USD values").selectOption("reported");
+  await page.getByRole("button", { name: "Apply scope" }).click();
   const scale = page.getByRole("combobox", { name: "Scale", exact: true });
   await scale.selectOption("log");
   await expect(scale).toHaveValue("log");
@@ -546,6 +548,7 @@ test("integrity filters distinguish screened values from independent valuation",
     page.getByRole("heading", { name: "No matching observations" }),
   ).toBeVisible();
   await page.goto("/observatory");
+  await expect(page.getByLabel("Event USD values")).toHaveValue("screened");
   await page.getByLabel("Event USD values").selectOption("validated");
   await page.getByRole("button", { name: "Apply scope" }).click();
   await expect(
