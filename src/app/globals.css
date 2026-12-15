@@ -1050,7 +1050,61 @@ label {
   justify-content: flex-end;
 }
 .loading {
-  padding: 40px;
+  padding: 16px 0 30px;
+}
+.loading p {
+  margin: 0 0 17px;
+}
+.skeleton {
+  background: linear-gradient(
+    110deg,
+    var(--surface) 8%,
+    var(--elevated) 26%,
+    var(--surface) 42%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.8s ease-in-out infinite;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.loading-title {
+  width: min(350px, 72%);
+  height: 30px;
+}
+.loading-subtitle {
+  width: min(480px, 95%);
+  height: 15px;
+  margin: 13px 0 26px;
+}
+.loading-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.loading-cards > * {
+  height: 104px;
+}
+.loading-panel {
+  height: clamp(220px, 37vh, 420px);
+}
+@keyframes skeleton-sweep {
+  to {
+    background-position-x: -220%;
+  }
+}
+@media (max-width: 600px) {
+  .loading-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .loading-cards > :last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 .heading-link {
   font: 12px var(--mono);

@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+The shared Next.js loading boundary now renders a compact page-shaped skeleton and an accessible status message instead of a lone text line. Its animation stops for device reduced-motion preference and the reader's local reduced-motion setting. This presentation change passed lint, typecheck, the production build and all ten browser workflows.
+
 Commit `75719a7` is READY on production deployment `dpl_GvhHkNocTTDXi82YwC8iwq4hCYUa`. At 390px, the live Reader Settings page saved a label, confirmed local-data removal, and left all three browser storage keys absent. The route returned HTTP 200 with no script errors, horizontal overflow or automated WCAG A/AA violations. At the subsequent read, the public status API showed 40 monitored pools, zero due jobs and eight of eight eligible direct-event pools with recent windows through 21:45 UTC. The redacted 88-commit history scan found no leaks.
 
 Reader Settings now has a two-step local-data removal control for the reader label, motion preference, saved research and update read state. It names the records affected and leaves server publications untouched. A browser regression covers cancellation, confirmed removal, profile reset and motion reset.
