@@ -22,6 +22,7 @@ import {
   reproduceStudy,
 } from "../../src/server/study";
 import { report, study, events, status } from "../../src/server/read";
+import { protocolFlows } from "../../src/server/ecosystem";
 import { login, passwordHash, session, logout } from "../../src/server/auth";
 import {
   discover,
@@ -297,6 +298,43 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       await expect(cg.ping()).rejects.toThrow("CG_SCHEMA");
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+  it("compares direct events by protocol without including flagged USD in screened sums", async () => {
+    const pool = await first<{
+      address: string;
+      dex: string;
+      mint: string;
+      quote: string;
+      source_id: string;
+    }>(
+      `select p.address,p.dex,p.mint,p.quote,p.source_id from pools p
+       join protocols d on d.id=p.dex and d.direct_events where p.active limit 1`,
+    );
+    expect(pool).toBeDefined();
+    const before = (await protocolFlows(pool.dex, 24, "add"))[0];
+    await rows(
+      `insert into liquidity_events(pool,provider_id,signature,t,kind,usd,
+       base_mint,quote_mint,base_amount,quote_amount,base_price,quote_price,source_id)
+       values($1,'synthetic-flagged-flow',$2,now()-interval '1 minute','add',
+       999999999,$3,$4,1,1,1,1,$5)`,
+      [pool.address, key(201, 64), pool.mint, pool.quote, pool.source_id],
+    );
+    try {
+      const after = (await protocolFlows(pool.dex, 24, "add"))[0];
+      expect(after.adds).toBe((before?.adds ?? 0) + 1);
+      expect(after.removes).toBe(0);
+      expect(after.flagged).toBe((before?.flagged ?? 0) + 1);
+      expect(after.added_usd).toBe(before?.added_usd ?? null);
+      expect((await protocolFlows(pool.dex, 24, "remove"))[0]?.adds ?? 0).toBe(
+        0,
+      );
+      expect(await protocolFlows("missing-venue", 24, "")).toEqual([]);
+    } finally {
+      await rows(
+        "delete from liquidity_events where pool=$1 and provider_id='synthetic-flagged-flow'",
+        [pool.address],
+      );
     }
   });
   it("does not report a whole direct-event cohort fresh from one current pool", async () => {

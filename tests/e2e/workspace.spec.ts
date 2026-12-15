@@ -199,9 +199,29 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/flows");
+  await expect(
+    page.getByRole("heading", { name: "Observed activity by protocol" }),
+  ).toBeVisible();
+  const metric = page.getByRole("combobox", {
+    name: "Protocol flow comparison metric",
+  });
+  const firstValue = page
+    .locator(".protocol-flow-line")
+    .first()
+    .locator("strong");
+  const countValue = await firstValue.textContent();
+  await metric.selectOption("usd");
+  await expect(metric).toHaveValue("usd");
+  await expect(page.locator(".protocol-flow-row").first()).toBeVisible();
+  await expect(firstValue).not.toHaveText(countValue || "");
+  await metric.selectOption("count");
+  await expect(firstValue).toHaveText(countValue || "");
   await page.getByLabel("Event type").selectOption("remove");
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page).toHaveURL(/kind=remove/);
+  await expect(page.locator(".protocol-flow-line").first()).toContainText(
+    "Withdrawals",
+  );
   const withinViewport = () =>
     document.documentElement.scrollWidth <= innerWidth;
   expect(await page.evaluate(withinViewport)).toBe(true);

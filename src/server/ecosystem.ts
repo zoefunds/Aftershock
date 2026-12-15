@@ -126,6 +126,31 @@ export function flowLedger(dex = "", hours = 24, kind = "") {
     [dex, hours, kind],
   );
 }
+export function protocolFlows(dex = "", hours = 24, kind = "") {
+  return rows<{
+    dex: string;
+    name: string;
+    adds: number;
+    removes: number;
+    added_usd: string | null;
+    removed_usd: string | null;
+    flagged: number;
+    unpriced: number;
+    latest: string;
+  }>(
+    `select v.dex,d.name,count(*) filter(where v.kind='add')::int adds,
+      count(*) filter(where v.kind='remove')::int removes,
+      sum(v.usd) filter(where v.kind='add' and v.valuation_status<>'Flagged') added_usd,
+      sum(v.usd) filter(where v.kind='remove' and v.valuation_status<>'Flagged') removed_usd,
+      count(*) filter(where v.valuation_status='Flagged')::int flagged,
+      count(*) filter(where v.usd is null)::int unpriced,max(v.t) latest
+     from event_valuations v join protocols d on d.id=v.dex and d.direct_events
+     where v.t>=now()-$2*interval '1 hour'
+       and ($1='' or v.dex=$1) and ($3='' or v.kind=$3)
+     group by v.dex,d.name order by count(*) desc,v.dex limit 30`,
+    [dex, hours, kind],
+  );
+}
 export function historicalReserves(dex = "") {
   // Pair the same pool, then restrict all current legs to a shared capture window.
   return rows(

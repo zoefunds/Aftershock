@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
-import { flowLedger, migrations, venues } from "@/server/ecosystem";
+import {
+  flowLedger,
+  migrations,
+  protocolFlows,
+  venues,
+} from "@/server/ecosystem";
+import { ProtocolFlows } from "@/components/protocol-flows";
 import { money, stamp, short, fmt } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Liquidity flows" };
@@ -12,16 +18,13 @@ export default async function Page({
   const q = await searchParams,
     dex = (q.dex || "").slice(0, 100),
     hours = q.period === "24h" ? 24 : 168;
-  const [ledger, links, registry] = await Promise.all([
-    flowLedger(
-      dex,
-      hours,
-      q.kind === "add" || q.kind === "remove" ? q.kind : "",
-    ),
+  const kind = q.kind === "add" || q.kind === "remove" ? q.kind : "";
+  const [ledger, links, registry, protocolActivity] = await Promise.all([
+    flowLedger(dex, hours, kind),
     migrations(dex, hours),
     venues(),
+    protocolFlows(dex, hours, kind),
   ]);
-  const kind = q.kind === "add" || q.kind === "remove" ? q.kind : "";
   const list = ledger;
   const selected = registry.find((item) => item.id === dex);
   const receipt = (status: string | null) =>
@@ -69,6 +72,31 @@ export default async function Page({
         </label>
         <button className="primary">Apply</button>
       </form>
+      <Panel
+        title="Observed activity by protocol"
+        kicker="Direct-event comparison"
+      >
+        {protocolActivity.length ? (
+          <ProtocolFlows
+            rows={protocolActivity}
+            period={hours === 24 ? "24h" : "7d"}
+            kind={kind}
+          />
+        ) : (
+          <Empty title="No direct events in this selection">
+            Choose a verified direct-event protocol or a wider time range.
+          </Empty>
+        )}
+        <SourceFoot>
+          Screened USD sums provider values after excluding events flagged by
+          the documented valuation rules. Missing values remain unavailable. The
+          comparison covers stored observations in the selected window;
+          incomplete collection can undercount activity. These are gross events,
+          not net pool liquidity or assets transferred between protocols. The
+          ledger below shows only the 75 most recent records. Each link opens a
+          filtered, bounded Data Integrity event sample.
+        </SourceFoot>
+      </Panel>
       <Panel
         title="Potential liquidity migrations"
         kicker="Cross-pool event candidates"

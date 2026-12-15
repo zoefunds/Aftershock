@@ -1445,6 +1445,69 @@ details summary {
   flex-wrap: wrap;
   margin: 14px 0;
 }
+.protocol-flow-controls,
+.protocol-flow-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.protocol-flow-controls label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.protocol-flow-controls select {
+  margin-left: 7px;
+}
+.protocol-flow-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.protocol-flow-row {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 12px;
+  min-width: 0;
+}
+.protocol-flow-heading {
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.protocol-flow-heading a {
+  color: var(--accent);
+  font-size: 12px;
+}
+.protocol-flow-line {
+  display: grid;
+  grid-template-columns: minmax(70px, 95px) minmax(0, 1fr) minmax(72px, 92px);
+  align-items: center;
+  gap: 9px;
+  margin-top: 7px;
+  font-size: 12px;
+}
+.protocol-flow-line strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.protocol-flow-track {
+  display: block;
+  height: 8px;
+  background: #263547;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.protocol-flow-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.protocol-flow-row .sub {
+  margin-top: 9px;
+  font-size: 11px;
+}
 .registry-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
