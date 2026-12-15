@@ -29,11 +29,15 @@ node scripts/judge.mjs
 
 Expected result for revision 1: **37 tokens · 24 matched five-minute outcomes · median −0.657808 pp**. It also prints the transaction URL. Readers can inspect the published report at any time. To run your own collection and publishing workflow, follow the local setup below.
 
-![AFTERSHOCK Market Observatory with actual monitored withdrawals](docs/screenshots/observatory.png)
+The four product screenshots below were captured on 15 December 2026 UTC. Counts and market marks are dated observations; use the linked live pages for current coverage.
+
+![AFTERSHOCK Market Observatory with screened monitored withdrawals](docs/screenshots/observatory.png)
 
 ## Published evidence · frozen December 2026 samples
 
 The [15 December ORDYNALS lifecycle edition](https://after--shock.vercel.app/reports/market/110edcf6-fc28-4952-8cd4-ca72e1390e7e) freezes the registered relationships of the canonical mint `BTMoS9bQfNitPpZQkBrLW4Njd4G3GW7ESZyA7cxnETCH`: ten distinct pools across four CoinGecko venue identifiers and 37 direct liquidity records (23 adds, 14 removals) on Meteora DAMM v2. The first *observed pool creation timestamp* is 14 December 2026 at 13:10:08 UTC. Only two pools had comparable recent reserve snapshots at the edition cutoff; eight did not. None of the 37 event signatures had a stored finalized RPC pool association in this edition. The report therefore links the provider records and Solana Explorer transactions but makes no transaction-decoded graduation or migration claim. The frozen method `token-lifecycle/1`, source IDs, full event ledger, coverage and SHA-256 digests are inspectable in the reader. Run `node scripts/judge.mjs --lifecycle` from a clean clone to verify the public digest, event/source counts and reserve arithmetic without credentials. This public check verifies internal consistency; full frozen-input replay requires the research database and `pnpm market:study verify 110edcf6-fc28-4952-8cd4-ca72e1390e7e`. [Method](docs/METHODOLOGY.md)
+
+The [TENEO cross-protocol lifecycle edition](https://after--shock.vercel.app/reports/market/b97c1572-cd2e-4254-bbd8-29986031a2ac) follows one mint across three recorded pools on Meteora DBC, Meteora DAMM v2 and PumpSwap. Seven CoinGecko direct events on PumpSwap have seven stored successful finalized Solana receipts containing that pool. Independent instruction decoding found deposit or withdrawal directions consistent with all seven provider actions. No pool has a comparable recent reserve at the edition cutoff, and neither the pool timeline nor the receipts establishes a migration between venues. Run `node scripts/judge.mjs --lifecycle-cross` to check the public edition digest, pool and event evidence counts, matched-receipt flags and explicit missing reserve values. Full frozen-input replay requires the research database and `pnpm market:study verify b97c1572-cd2e-4254-bbd8-29986031a2ac`.
 
 The [15 December long-tail market intelligence brief](https://after--shock.vercel.app/reports/market/9ad6a85b-a4bf-4fc1-8e56-128834d9ab57) freezes 40 monitored pools across 12 protocols. Nine pools cross documented data-quality screens; none are silently removed from reported-value totals. One Raydium CLMM pool accounts for 41.49% of sampled reported reserve. Removing that single pool changes Raydium CLMM’s share from 85.81% to 75.74%. This is a sensitivity result for the monitored sample, not a valuation audit or a Solana-wide liquidity estimate. The report exposes pool-level flags, source records, capture times, both denominators and SHA-256 digests. Run `node scripts/judge.mjs --brief` from a clean clone to verify the public result digest, source-reference coverage, denominator arithmetic, one-pool sensitivity and the nine published quality flags without credentials. That public check verifies internal consistency; full replay from frozen pool inputs requires the research database and `pnpm market:study verify 9ad6a85b-a4bf-4fc1-8e56-128834d9ab57`. [Method](docs/METHODOLOGY.md)
 
@@ -167,9 +171,9 @@ Production uses Vercel Hobby, Neon Free and a 15-minute Vercel Schedule. Reads, 
 
 [Architecture](docs/ARCHITECTURE.md) · [HTTP contracts](docs/API.md) · [Data dictionary](docs/DATA_DICTIONARY.md) · [Methodology](docs/METHODOLOGY.md) · [Operations and troubleshooting](docs/OPERATIONS.md) · [Build specification](BUILD.md)
 
-![Frozen study and matched response distribution](docs/screenshots/research.png)
+![DEX Intelligence comparing reported reserves across monitored protocols](docs/screenshots/dex.png)
 
-![Reviewed first publication and its sample](docs/screenshots/report.png)
+![Reviewed long-tail brief with its largest-pool sensitivity](docs/screenshots/report.png)
 
 ## Attribution and license
 
