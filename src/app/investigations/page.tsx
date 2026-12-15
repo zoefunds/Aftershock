@@ -104,7 +104,9 @@ export default async function Page({
           </div>
         )}
         <SourceFoot>
-          Observed within collected windows. Unindexed activity may be absent.
+          Observed within collected windows. Flagged USD values are labeled in
+          the ledger and remain inspectable in the event. Unindexed activity may
+          be absent.
         </SourceFoot>
       </Panel>
     </>

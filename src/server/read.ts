@@ -49,6 +49,7 @@ export type FeedItem = {
   as_of: string;
   status: string;
   usd: string;
+  valuation_status: string;
   signature: string;
   rpc_status: string;
   response: string | null;
@@ -108,7 +109,7 @@ export async function events(query: Record<string, string> = {}) {
   }
   args.push(f.limit + 1);
   const list = await rows<FeedItem>(
-    "select i.id,i.pool,p.name,p.mint,p.dex,i.t0,i.severity,i.as_of,i.status,l.usd,l.signature,coalesce(r.status,'not_checked') rpc_status,m.metrics->'raw'->>'value' response from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) left join rpc_transactions r on r.signature=l.signature left join investigation_metrics m on m.investigation=i.id and m.horizon=1800 where " +
+    "select i.id,i.pool,p.name,p.mint,p.dex,i.t0,i.severity,i.as_of,i.status,l.usd,coalesce(v.valuation_status,'Unavailable') valuation_status,l.signature,coalesce(r.status,'not_checked') rpc_status,m.metrics->'raw'->>'value' response from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) left join event_valuations v using(pool,provider_id) left join rpc_transactions r on r.signature=l.signature left join investigation_metrics m on m.investigation=i.id and m.horizon=1800 where " +
       clauses.join(" and ") +
       " order by " +
       sort +

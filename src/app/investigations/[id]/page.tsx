@@ -53,7 +53,11 @@ export default async function Page({
       <div className="stats">
         <Stat
           label="Provider-reported withdrawal"
-          value={money(e.usd, true)}
+          value={
+            valuation?.valuation_status === "Flagged"
+              ? "Flagged USD"
+              : money(e.usd, true)
+          }
           hint={valuation?.valuation_status + " · Combined token-leg value"}
           tone="negative"
         />
@@ -140,13 +144,18 @@ export default async function Page({
         record={record}
         windowName={w}
         comparison={comparison}
+        valuationStatus={valuation?.valuation_status ?? "Unavailable"}
       />
       <section className="article-card">
         <h2>What the evidence shows</h2>
         <p>
-          CoinGecko recorded a {money(e.usd)} withdrawal in {e.name} at{" "}
-          {stamp(e.t0)}. The replay aligns the observation with closed USD price
-          bars. Other market activity can also affect returns.
+          CoinGecko recorded a liquidity withdrawal in {e.name} at {stamp(e.t0)}
+          . The provider-reported USD value is {money(e.usd)}
+          {valuation?.valuation_status === "Flagged"
+            ? " and failed the independent valuation screen."
+            : "."}{" "}
+          The replay aligns the observation with closed USD price bars. Other
+          market activity can also affect returns.
         </p>
         {record.related.length > 0 && (
           <div className="inline-actions">

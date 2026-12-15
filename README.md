@@ -12,6 +12,8 @@ First-time readers can follow the [four-step investigation guide](https://after-
 
 [Research updates](https://after--shock.vercel.app/updates) is a public, database-backed feed of recent qualifying investigations and reviewed publications. Its URL filters switch between the two streams. Readers can filter to unread items, mark shown items read, or open an item to mark it read; read state stays in the current browser. It is not a personalized push notification service; each entry links to its evidence or immutable report.
 
+Investigation headlines with a flagged CoinGecko USD valuation say that the valuation is flagged instead of presenting the reported amount as verified. The investigation reader still shows the original reported value, the screen result, reasons and source record for audit.
+
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
 [Watch the narrated walkthrough with captions](https://after--shock.vercel.app/demo) · [Read the evidence behind it](docs/DEMO_SCRIPT.md)

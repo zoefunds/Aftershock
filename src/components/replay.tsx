@@ -60,11 +60,13 @@ export function ReplayDesk({
   record,
   windowName,
   comparison,
+  valuationStatus,
 }: {
   data: Replay;
   record: Detail;
   windowName: string;
   comparison: CrossReplay;
+  valuationStatus: string;
 }) {
   const params = useSearchParams();
   const { event: e } = record;
@@ -400,8 +402,11 @@ export function ReplayDesk({
             {tab === "Math" && (
               <>
                 <p className="sub">
-                  Withdrawal numerator {money(e.usd)}. Return uses completed
-                  bars at or before each target.
+                  Provider-reported withdrawal numerator {money(e.usd)}
+                  {valuationStatus === "Flagged"
+                    ? " · flagged by the independent USD screen."
+                    : "."}{" "}
+                  Return uses completed bars at or before each target.
                 </p>
                 {m && (
                   <dl className="meta-list">

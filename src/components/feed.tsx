@@ -44,7 +44,11 @@ export function Feed({ items }: { items: FeedItem[] }) {
               <td className="mono">
                 {e.t0.slice(5, 10)} <span className="muted">{clock(e.t0)}</span>
               </td>
-              <td className="mono">{money(e.usd, true)}</td>
+              <td className="mono">
+                {e.valuation_status === "Flagged"
+                  ? "Flagged USD"
+                  : money(e.usd, true)}
+              </td>
               <td
                 className={
                   "mono " +

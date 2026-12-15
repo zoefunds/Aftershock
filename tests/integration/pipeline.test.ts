@@ -251,6 +251,9 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
     const a = await events({ limit: "1" }),
       b = await events({ limit: "1", cursor: a.nextCursor! });
     expect(a.items[0].id).not.toBe(b.items[0].id);
+    expect(a.items[0].valuation_status).toMatch(
+      /^(Validated|Flagged|Missing|Provider-reported|Unavailable)$/,
+    );
     await expect(events({ limit: "51" })).rejects.toThrow();
     await expect(events({ cursor: "!" })).rejects.toThrow();
     await take("test-quota", "minute", 1);

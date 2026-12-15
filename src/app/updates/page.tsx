@@ -65,7 +65,10 @@ export default async function Updates({
               items={activity.items.map((event) => ({
                 id: "event:" + event.id,
                 href: "/investigations/" + event.id,
-                title: `${event.name} · ${money(event.usd)} withdrawal`,
+                title:
+                  event.valuation_status === "Flagged"
+                    ? `${event.name} · withdrawal · USD valuation flagged`
+                    : `${event.name} · ${money(event.usd)} provider-reported withdrawal`,
                 category: event.dex,
                 published: stamp(event.t0),
               }))}
@@ -78,7 +81,9 @@ export default async function Updates({
           )}
           <SourceFoot>
             CoinGecko direct events in the monitored sample. An observed event
-            does not establish a cause or a trading recommendation.
+            does not establish a cause or a trading recommendation. Flagged USD
+            values are withheld from update headlines and remain inspectable in
+            the linked investigation.
           </SourceFoot>
         </Panel>
       )}
