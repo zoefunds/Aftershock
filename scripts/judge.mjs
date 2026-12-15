@@ -289,3 +289,67 @@ if (process.argv.includes("--lifecycle")) {
     `Verified public lifecycle · ${result.selected} pools, ${result.protocols} venue identifiers, ${result.eventCount} provider events, ${result.eligible} recent reserves · SHA-256 ${edition.result_digest}`,
   );
 }
+
+if (process.argv.includes("--lifecycle-cross")) {
+  const id = "b97c1572-cd2e-4254-bbd8-29986031a2ac";
+  const { data: edition } = await get("/api/v1/market-studies/" + id);
+  const result = edition.result;
+  assert.equal(edition.kind, "lifecycle");
+  assert.ok(edition.published_at);
+  assert.equal(result.method, "token-lifecycle/1");
+  assert.equal(result.mint, "8hC8vETj3Di9JsiFXh3vzCpyUfRYTeL9cEA79UrdQ2oJ");
+  assert.equal(
+    createHash("sha256").update(canonical(result)).digest("hex"),
+    edition.result_digest,
+  );
+  assert.equal(
+    edition.result_digest,
+    "e8c147fdc284dfa841eea6fc903fa92dedad7b59159bd6bf9f7b7b2adf170c3f",
+  );
+  assert.equal(result.selected, 3);
+  assert.equal(result.protocols, 3);
+  assert.deepEqual(
+    new Set(result.poolEvidence.map((pool) => pool.dex)),
+    new Set(["meteora-dbc", "meteora-damm-v2", "pumpswap"]),
+  );
+  const pools = new Set(result.poolEvidence.map((pool) => pool.pool));
+  assert.equal(pools.size, 3);
+  assert.equal(edition.refs.length, 3);
+  assert.deepEqual(pools, new Set(edition.refs.map((ref) => ref.pool)));
+  assert.equal(result.eventCount, 7);
+  assert.equal(result.eventTimeline.length, 7);
+  assert.equal(result.additions, 3);
+  assert.equal(result.removals, 4);
+  assert.equal(
+    result.eventTimeline.filter((event) => event.kind === "add").length,
+    3,
+  );
+  assert.equal(
+    result.eventTimeline.filter((event) => event.kind === "remove").length,
+    4,
+  );
+  assert.equal(result.rpcMatched, 7);
+  assert.ok(
+    result.eventTimeline.every(
+      (event) =>
+        pools.has(event.pool) &&
+        event.rpcMatched &&
+        event.source &&
+        event.signature &&
+        event.t <= edition.as_of,
+    ),
+  );
+  assert.equal(
+    new Set([
+      ...result.poolEvidence.map((pool) => pool.source),
+      ...result.eventTimeline.map((event) => event.source),
+    ]).size,
+    result.sources,
+  );
+  assert.equal(result.eligible, 0);
+  assert.equal(result.recentReserve, null);
+  assert.equal(result.reserveHhi, null);
+  console.log(
+    `Verified public cross-protocol lifecycle · ${result.selected} pools, ${result.protocols} venue identifiers, ${result.eventCount} provider events with stored matched receipts, no comparable recent reserves · SHA-256 ${edition.result_digest}`,
+  );
+}

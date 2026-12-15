@@ -174,8 +174,15 @@ export function LifecyclePublication({
         </div>
         <SourceFoot>
           Reserve includes both assets of each pool. An absent recent reserve is
-          unavailable, not zero. The {fmt(d.reserveHhi, 3)} HHI, when available,
-          uses only the {d.eligible} comparable reserve observations.
+          unavailable, not zero.{" "}
+          {d.reserveHhi === null ? (
+            <>Reserve concentration is unavailable for this edition.</>
+          ) : (
+            <>
+              The HHI is {fmt(d.reserveHhi, 3)} across {d.eligible} comparable
+              reserve observations.
+            </>
+          )}
         </SourceFoot>
       </Panel>
       <Panel title="Dated pool evidence" kicker="Canonical mint association">
@@ -217,11 +224,16 @@ export function LifecyclePublication({
       </Panel>
       <Panel title="Liquidity-event evidence" kicker="CoinGecko direct events">
         <div className="content">
-          <p>
-            {d.eventCount} retained events from {d.eventVenues} venue
-            identifiers, between {stamp(d.firstEvent)} and {stamp(d.lastEvent)}.
-            Open each signature to inspect the Solana transaction.
-          </p>
+          {d.eventCount > 0 ? (
+            <p>
+              {d.eventCount} retained events from {d.eventVenues} venue
+              identifier{d.eventVenues === 1 ? "" : "s"}, between{" "}
+              {stamp(d.firstEvent)} and {stamp(d.lastEvent)}. Open each
+              signature to inspect the Solana transaction.
+            </p>
+          ) : (
+            <p>No direct liquidity events are stored for these pools.</p>
+          )}
         </div>
         {d.eventCount > 0 && (
           <details className="lifecycle-event-ledger">
