@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+Commit `5004045` is READY on Vercel deployment `dpl_BPvmfaWHv7UAvQEVR8q4ZNCwWdnF` at the requested alias. Public readiness returned HTTP 200 after the loading-state release. The redacted Git-history scan covered 90 commits with no leaks.
+
 The shared Next.js loading boundary now renders a compact page-shaped skeleton and an accessible status message instead of a lone text line. Its animation stops for device reduced-motion preference and the reader's local reduced-motion setting. This presentation change passed lint, typecheck, the production build and all ten browser workflows.
 
 Commit `75719a7` is READY on production deployment `dpl_GvhHkNocTTDXi82YwC8iwq4hCYUa`. At 390px, the live Reader Settings page saved a label, confirmed local-data removal, and left all three browser storage keys absent. The route returned HTTP 200 with no script errors, horizontal overflow or automated WCAG A/AA violations. At the subsequent read, the public status API showed 40 monitored pools, zero due jobs and eight of eight eligible direct-event pools with recent windows through 21:45 UTC. The redacted 88-commit history scan found no leaks.
