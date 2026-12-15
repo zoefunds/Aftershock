@@ -6,7 +6,9 @@ The track rewards an original insight that people can inspect and share. AFTERSH
 
 [Official track, eligibility, judging and submission requirements](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) · [Hackathon dates](https://superteam.fun/earn/hackathon/long-tail) · [Builder Kit deadline and attribution](https://faint-thicket-5vqq.here.now/)
 
-## Final submission verification · 15 December, 20:14 UTC
+## Final submission verification · 15 December, 22:11 UTC
+
+At 22:11 UTC, the current production status reported CoinGecko and Solana RPC `ok`, 40 monitored pools, six of six recently collected direct-event pools and one due job. Anonymous `GET /api/v1/admin/jobs` and `POST /api/internal/tick` both returned 401. Eight sampled anonymous HTML/JSON responses returned HTTP 200 and contained no occurrence of the configured CoinGecko credential. The observed response headers included CSP, HSTS, X-Content-Type-Options, Permissions-Policy and Referrer-Policy. This is a sampled release check, not a guarantee about every response or future availability. A redacted scan of the complete 99-commit Git history found no leaks. The latest code deployment, `dpl_GJw9zknRb7UvxCvTBnA6f9JskPZS`, was READY at the public alias. The owner still needs to host the finished 2:07 video on an accepted service and submit through Earn.
 
 At the 22:08 UTC release check, production readiness was `ready`. An anonymous browser completed the current judge path in five seconds of automated navigation: public landing page → screened Observatory → reviewed Report 001, then landing page → ALM investigation → RPC evidence → Solana Explorer transaction. The route check had no script errors. The four keyless public report verifiers passed again, as did `pnpm audit --prod` with no known vulnerabilities. The observed $1.15 million screened withdrawal aggregate remained separate from the explicitly selected $407.87 million raw provider aggregate; this protects the default story from a flagged provider valuation. The owner still needs to supply an accepted-host video URL and file the submission.
 
