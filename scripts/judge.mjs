@@ -204,3 +204,88 @@ if (process.argv.includes("--brief")) {
     `Verified public brief · ${result.eligible} pools, ${result.protocols} protocols, ${result.quality.length} quality flags · ${share(raw.group, raw.total)}% → ${share(withoutLargest.group, withoutLargest.total)}% largest-pool sensitivity`,
   );
 }
+
+if (process.argv.includes("--lifecycle")) {
+  const id = "110edcf6-fc28-4952-8cd4-ca72e1390e7e";
+  const { data: edition } = await get("/api/v1/market-studies/" + id);
+  const result = edition.result;
+  assert.equal(edition.kind, "lifecycle");
+  assert.ok(edition.published_at);
+  assert.equal(result.method, "token-lifecycle/1");
+  assert.equal(result.mint, "BTMoS9bQfNitPpZQkBrLW4Njd4G3GW7ESZyA7cxnETCH");
+  assert.equal(
+    createHash("sha256").update(canonical(result)).digest("hex"),
+    edition.result_digest,
+  );
+  assert.equal(
+    edition.result_digest,
+    "8c4569016644fcce7152f94af27a0a1eae1140660265c1a1b2683db101972475",
+  );
+  assert.equal(result.selected, result.poolEvidence.length);
+  assert.equal(result.selected, edition.refs.length);
+  const pools = new Set(result.poolEvidence.map((pool) => pool.pool));
+  assert.equal(pools.size, result.selected);
+  assert.deepEqual(pools, new Set(edition.refs.map((ref) => ref.pool)));
+  assert.equal(
+    new Set(result.poolEvidence.map((pool) => pool.dex)).size,
+    result.protocols,
+  );
+  assert.equal(
+    result.venues.reduce((n, venue) => n + venue.pools, 0),
+    result.selected,
+  );
+  assert.equal(result.eventCount, result.eventTimeline.length);
+  assert.equal(
+    result.additions,
+    result.eventTimeline.filter((event) => event.kind === "add").length,
+  );
+  assert.equal(
+    result.removals,
+    result.eventTimeline.filter((event) => event.kind === "remove").length,
+  );
+  assert.equal(
+    result.rpcMatched,
+    result.eventTimeline.filter((event) => event.rpcMatched).length,
+  );
+  const sources = new Set();
+  for (const pool of result.poolEvidence) {
+    assert.ok(pool.source);
+    sources.add(pool.source);
+    if (pool.snapshotSource) sources.add(pool.snapshotSource);
+    if (pool.created) assert.ok(pool.created <= edition.as_of);
+    if (pool.captured) assert.ok(pool.captured <= edition.as_of);
+  }
+  for (const event of result.eventTimeline) {
+    assert.ok(pools.has(event.pool));
+    assert.ok(event.t <= edition.as_of);
+    assert.ok(event.signature && event.source);
+    sources.add(event.source);
+  }
+  assert.equal(sources.size, result.sources);
+  const recent = result.poolEvidence.filter(
+    (pool) => pool.reserve !== null && pool.captured !== null,
+  );
+  assert.equal(recent.length, result.eligible);
+  const decimals = Math.max(
+    ...recent.map((pool) => (pool.reserve.split(".")[1] || "").length),
+    (result.recentReserve.split(".")[1] || "").length,
+  );
+  const units = (value) => {
+    const [whole, fraction = ""] = value.split(".");
+    return BigInt(whole + fraction.padEnd(decimals, "0"));
+  };
+  const values = recent.map((pool) => units(pool.reserve));
+  const total = values.reduce((sum, value) => sum + value, 0n);
+  assert.equal(total, units(result.recentReserve));
+  const hhi =
+    Number(values.reduce((sum, value) => sum + value * value, 0n)) /
+    Number(total * total);
+  assert.ok(Math.abs(hhi - Number(result.reserveHhi)) < 1e-12);
+  assert.equal(result.selected, 10);
+  assert.equal(result.protocols, 4);
+  assert.equal(result.eventCount, 37);
+  assert.equal(result.rpcMatched, 0);
+  console.log(
+    `Verified public lifecycle · ${result.selected} pools, ${result.protocols} venue identifiers, ${result.eventCount} provider events, ${result.eligible} recent reserves · SHA-256 ${edition.result_digest}`,
+  );
+}
