@@ -268,6 +268,34 @@ test("new readers can follow the guide and reach real support routes", async ({
   ).toBe(true);
 });
 
+test("public updates filter real investigations and reviewed research", async ({
+  page,
+}) => {
+  await page.goto("/updates");
+  await expect(
+    page.getByRole("heading", { name: "Research updates" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Recent investigations" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Reviewed publications" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Publications", exact: true }).click();
+  await expect(page).toHaveURL(/view=research/);
+  await expect(
+    page.getByRole("heading", { name: "Recent investigations" }),
+  ).toHaveCount(0);
+  await page
+    .getByLabel("Update type")
+    .getByRole("link", { name: "Investigations", exact: true })
+    .click();
+  await expect(page).toHaveURL(/view=events/);
+  await expect(
+    page.getByRole("heading", { name: "Reviewed publications" }),
+  ).toHaveCount(0);
+});
+
 test("public introduction reflows and leads to the dashboard and research", async ({
   page,
 }) => {

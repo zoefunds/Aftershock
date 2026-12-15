@@ -13,6 +13,7 @@ import {
   NotebookPen,
   ArrowUpRight,
   BookOpen,
+  Bell,
   CircleHelp,
   Map,
   ChevronRight,
@@ -41,6 +42,7 @@ const navigation = [
 ];
 const resources = [
   { name: "Start here", href: "/guide", icon: Map },
+  { name: "Research updates", href: "/updates", icon: Bell },
   { name: "Data Integrity", href: "/integrity", icon: ScanLine },
   { name: "Methodology", href: "/methodology", icon: BookOpen },
   { name: "System status", href: "/status", icon: SquareActivity },
