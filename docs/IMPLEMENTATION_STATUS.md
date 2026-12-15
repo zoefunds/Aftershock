@@ -3,7 +3,7 @@
 
 ## Final evidence and presentation pass · 15 December
 
-A browser-local Reader Workspace now stores saved investigation and report links, supports removal and cross-tab updates, validates stored paths and caps the list at 50. Report and investigation readers expose Save/Remove controls. The privacy page now accurately describes the local storage and absence of a public account. This is a personal reading list rather than hosted authentication or synchronized profile data.
+A browser-local Reader Workspace now stores saved investigation and report links, supports removal and cross-tab updates, validates stored paths and caps the list at 50. Report and investigation readers expose Save/Remove controls. Reader settings add an optional local display label and reduced-motion preference. The privacy page describes the local storage and absence of a public account. This is a personal reading list rather than hosted authentication or synchronized profile data. The settings flow passed a mobile Playwright persistence check, lint, typecheck and production build.
 
 Research Updates now reads recent qualifying investigations and reviewed market and report publications from the database. Public URL filters select investigations or publications, and each item links to its actual evidence or immutable reader. The page discloses the current collection freshness and that it is a public feed rather than a personal alert service. A browser regression checks both filter paths.
 

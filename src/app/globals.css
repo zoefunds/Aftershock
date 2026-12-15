@@ -1238,6 +1238,13 @@ label {
     transition: none !important;
   }
 }
+html[data-reader-motion="reduced"] *,
+html[data-reader-motion="reduced"] *::before,
+html[data-reader-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
 @media print {
   html,
   body,

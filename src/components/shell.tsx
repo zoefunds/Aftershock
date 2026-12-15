@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Attribution } from "./ui";
+import { applyReaderSettings } from "./reader-settings";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import {
   BookOpen,
   Bell,
   Bookmark,
+  Settings2,
   CircleHelp,
   Map,
   ChevronRight,
@@ -45,6 +47,7 @@ const resources = [
   { name: "Start here", href: "/guide", icon: Map },
   { name: "Research updates", href: "/updates", icon: Bell },
   { name: "Reader workspace", href: "/workspace", icon: Bookmark },
+  { name: "Reader settings", href: "/settings", icon: Settings2 },
   { name: "Data Integrity", href: "/integrity", icon: ScanLine },
   { name: "Methodology", href: "/methodology", icon: BookOpen },
   { name: "System status", href: "/status", icon: SquareActivity },
@@ -56,6 +59,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
     [time, setTime] = useState("UTC");
   const search = useRef<HTMLDialogElement>(null),
     menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    applyReaderSettings();
+    window.addEventListener("aftershock-reader-settings", applyReaderSettings);
+    window.addEventListener("storage", applyReaderSettings);
+    return () => {
+      window.removeEventListener(
+        "aftershock-reader-settings",
+        applyReaderSettings,
+      );
+      window.removeEventListener("storage", applyReaderSettings);
+    };
+  }, []);
   useEffect(() => {
     if (path === "/") return;
     const update = () =>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Panel, SourceFoot } from "@/components/ui";
 import { ReadingList } from "@/components/reading-list";
+import { ProfileSummary } from "@/components/reader-settings";
 export const metadata = { title: "Reader workspace" };
 export default function Workspace() {
   return (
@@ -9,6 +10,9 @@ export default function Workspace() {
         Keep investigations and publications together on this device. No public
         account, wallet or server-side personal record is created.
       </Header>
+      <div className="content">
+        <ProfileSummary />
+      </div>
       <Panel
         title="Saved research"
         action={

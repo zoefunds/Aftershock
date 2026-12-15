@@ -322,6 +322,38 @@ test("reader can save and remove a real investigation on this device", async ({
   ).toBeVisible();
 });
 
+test("reader settings persist locally and reduce interface motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/settings");
+  await expect(
+    page.getByRole("heading", { name: "Reader settings" }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Reader label" })
+    .fill("Research desk");
+  await page.getByRole("combobox", { name: "Motion" }).selectOption("reduced");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved in this browser.");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-reader-motion",
+    "reduced",
+  );
+  await page.goto("/workspace");
+  await expect(page.getByText("Reader: Research desk.")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-reader-motion",
+    "reduced",
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
 test("public introduction reflows and leads to the dashboard and research", async ({
   page,
 }) => {
