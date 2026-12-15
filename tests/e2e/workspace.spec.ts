@@ -239,6 +239,35 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
   expect(await page.evaluate(withinViewport)).toBe(true);
 });
 
+test("new readers can follow the guide and reach real support routes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/guide");
+  await expect(
+    page.getByRole("heading", { name: "Start investigating" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open the ALM case" }),
+  ).toHaveAttribute("href", /\/investigations\//);
+  await page.getByRole("link", { name: "Get help with coverage" }).click();
+  await expect(page).toHaveURL(/\/help$/);
+  await expect(
+    page.getByRole("link", { name: "Check live collection status" }),
+  ).toHaveAttribute("href", "/status");
+  await expect(
+    page.getByRole("link", { name: "Open a public GitHub issue" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/zoefunds/Aftershock/issues/new",
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
 test("public introduction reflows and leads to the dashboard and research", async ({
   page,
 }) => {

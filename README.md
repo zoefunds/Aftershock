@@ -8,6 +8,8 @@
 
 Start at the [public landing page](https://after--shock.vercel.app). Choose **Open dashboard** to enter the Observatory or **Replay a real event** to inspect the featured case. Both routes are public.
 
+First-time readers can follow the [four-step investigation guide](https://after--shock.vercel.app/guide). The [help page](https://after--shock.vercel.app/help) connects common coverage and valuation questions to live status, methodology and evidence, and links to the public issue tracker. Public research needs no account or wallet; the protected operator sign-in is for collection and editorial actions.
+
 [Watch the narrated walkthrough with captions](https://after--shock.vercel.app/demo) · [Read the evidence behind it](docs/DEMO_SCRIPT.md)
 
 The 2:07 recording documents the original ALM/PumpSwap case and its frozen first report. The demo page links onward to the current multi-DEX Observatory, protocol comparison and TENEO cross-protocol edition; the [three-minute live route](docs/DEMO_SCRIPT.md#current-three-minute-live-route) covers that wider scope.

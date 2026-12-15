@@ -13,6 +13,8 @@ import {
   NotebookPen,
   ArrowUpRight,
   BookOpen,
+  CircleHelp,
+  Map,
   ChevronRight,
   FileText,
   FlaskConical,
@@ -38,9 +40,11 @@ const navigation = [
   { name: "Published Reports", href: "/reports", icon: FileText },
 ];
 const resources = [
+  { name: "Start here", href: "/guide", icon: Map },
   { name: "Data Integrity", href: "/integrity", icon: ScanLine },
   { name: "Methodology", href: "/methodology", icon: BookOpen },
   { name: "System status", href: "/status", icon: SquareActivity },
+  { name: "Help and support", href: "/help", icon: CircleHelp },
 ];
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
