@@ -7,6 +7,7 @@ import {
   ecosystemSummary,
   marketList,
   poolCapabilities,
+  poolOnchainInstructions,
   tokenMarkets,
 } from "../../src/server/ecosystem";
 import {
@@ -144,6 +145,32 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
     "insert into rpc_transactions(signature,status,accounts,programs) values('lifecycle-signature','found_success',$1,array[]::text[])",
     [[addresses[0]]],
   );
+  const program = key(250);
+  await rows(
+    "insert into pool_programs(pool,program,slot,decoder_version) values($1,$2,123,'account-owner/1')",
+    [addresses[0], program],
+  );
+  const vaults = JSON.stringify([
+    { vault: key(251), mint, delta: "100", decimals: 6 },
+    { vault: key(252), mint: quote, delta: "200", decimals: 6 },
+  ]);
+  await rows(
+    "insert into decoded_liquidity(signature,pool,ordinal,program,instruction,kind,version,vaults,direction_matched) values('lifecycle-signature',$1,0,$2,'deposit','add','lp-instruction/1',$3,true),('lifecycle-signature',$1,1,$4,'deposit','add','lp-instruction/1',$3,true)",
+    [addresses[0], program, vaults, key(253)],
+  );
+  expect(await poolOnchainInstructions(addresses[0])).toMatchObject([
+    {
+      instruction: "deposit",
+      program,
+      direction_matched: true,
+      vaults: [{ delta: "100" }, { delta: "200" }],
+    },
+  ]);
+  expect(await poolOnchainInstructions(addresses[1])).toEqual([]);
+  expect((await poolCapabilities(addresses[0]))?.capabilities).toContainEqual([
+    "Decoded onchain liquidity instruction",
+    "Available",
+  ]);
   const id = await freezeMarkets("lifecycle", mint);
   const draft = await marketReport(id, true);
   expect(draft.result).toMatchObject({

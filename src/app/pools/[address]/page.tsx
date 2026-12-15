@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { poolCapabilities } from "@/server/ecosystem";
+import { poolCapabilities, poolOnchainInstructions } from "@/server/ecosystem";
 import { PoolPrice } from "@/components/pool-price";
 import { poolPriceHistory } from "@/server/pool-history";
 import { poolDetail } from "@/server/read";
@@ -8,7 +8,7 @@ import { address } from "@/domain/schemas";
 import { Header, Stat, Panel, SourceFoot } from "@/components/ui";
 import { Feed } from "@/components/feed";
 import { CopyAction } from "@/components/actions";
-import { money, stamp } from "@/domain/display";
+import { money, short, stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
@@ -21,8 +21,11 @@ export default async function Page({
   if (!d) notFound();
   const p = d.pool,
     s = d.snapshot;
-  const history = await poolPriceHistory(addr, p.mint);
-  const capability = await poolCapabilities(addr);
+  const [history, capability, instructions] = await Promise.all([
+    poolPriceHistory(addr, p.mint),
+    poolCapabilities(addr),
+    poolOnchainInstructions(addr),
+  ]);
   const direct = capability?.capabilities.find(
     ([label]) => label === "Direct liquidity events",
   )?.[1];
@@ -70,6 +73,73 @@ export default async function Page({
         />
       </div>
       <PoolPrice history={history} />
+      {instructions.length > 0 && (
+        <Panel
+          title="Decoded onchain liquidity instructions"
+          kicker="Finalized Solana evidence"
+        >
+          <div className="table-scroll" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>UTC</th>
+                  <th>Instruction</th>
+                  <th>Vault balance changes</th>
+                  <th>Decoder</th>
+                  <th>Transaction</th>
+                </tr>
+              </thead>
+              <tbody>
+                {instructions.map((x) => (
+                  <tr key={x.signature + ":" + x.ordinal}>
+                    <td>{stamp(x.block_time)}</td>
+                    <td>
+                      {x.instruction}
+                      <small className="subline">
+                        {capability?.implementation || short(x.program)}
+                      </small>
+                      <small className="subline">
+                        {x.direction_matched
+                          ? "Vault direction matched"
+                          : "Vault direction unconfirmed"}
+                      </small>
+                    </td>
+                    <td>
+                      {x.vaults.map((v) => (
+                        <div key={v.vault}>
+                          {v.mint ? (
+                            <Link href={"/tokens/" + v.mint}>
+                              {short(v.mint)}
+                            </Link>
+                          ) : (
+                            "Mint unavailable"
+                          )}{" "}
+                          · {v.delta ?? "Unknown"} raw units · decimals{" "}
+                          {v.decimals ?? "unknown"}
+                        </div>
+                      ))}
+                    </td>
+                    <td>
+                      {x.version}
+                      <small className="subline">Slot {x.slot ?? "—"}</small>
+                    </td>
+                    <td>
+                      <a href={"https://explorer.solana.com/tx/" + x.signature}>
+                        Inspect receipt ↗
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <SourceFoot>
+            Stored finalized Solana instruction samples supplement CoinGecko
+            market data. Vault changes are exact raw token units. This sample
+            does not establish USD valuation or complete liquidity history.
+          </SourceFoot>
+        </Panel>
+      )}
       <Panel title="Related investigations">
         {d.events.length ? (
           <Feed items={d.events} />

@@ -8,6 +8,34 @@ export const venues = () =>
   rows<{ id: string; name: string }>(
     "select id,name from protocols order by name,id",
   );
+export type PoolOnchainInstruction = {
+  signature: string;
+  ordinal: number;
+  block_time: string | null;
+  slot: string | null;
+  program: string;
+  instruction: string;
+  kind: "add" | "remove";
+  version: string;
+  direction_matched: boolean;
+  vaults: {
+    vault: string;
+    mint: string | null;
+    delta: string | null;
+    decimals: number | null;
+  }[];
+};
+export function poolOnchainInstructions(pool: string) {
+  address.parse(pool);
+  return rows<PoolOnchainInstruction>(
+    `select d.signature,d.ordinal,r.block_time,r.slot,d.program,d.instruction,d.kind,d.version,d.direction_matched,d.vaults
+     from decoded_liquidity d join rpc_transactions r on r.signature=d.signature
+     join pool_programs p on p.pool=d.pool and p.program=d.program
+     where d.pool=$1 and r.status='found_success' and d.pool=any(r.accounts)
+     order by r.block_time desc nulls last,d.checked_at desc,d.signature limit 20`,
+    [pool],
+  );
+}
 export function ecosystemSummary(dex = "") {
   return first(
     `with anchor as(select max(captured_at) at from market_latest where active and ($1='' or dex=$1)),
@@ -116,6 +144,8 @@ export async function poolCapabilities(pool: string) {
       (select status from coverage_windows where scope=m.address and kind='trades' order by hi desc,created_at desc limit 1) trades,
       (select status from coverage_windows where scope=m.address and kind='liquidity' order by hi desc,created_at desc limit 1) liquidity,
       exists(select 1 from liquidity_events l join rpc_transactions x on x.signature=l.signature where l.pool=m.address and x.status='found_success' and m.address=any(x.accounts)) rpc,
+      exists(select 1 from decoded_liquidity x join rpc_transactions tx on tx.signature=x.signature where x.pool=m.address and x.program=r.program and tx.status='found_success' and m.address=any(tx.accounts)) decoded,
+      exists(select 1 from decoded_liquidity x join rpc_transactions tx on tx.signature=x.signature where x.pool=m.address and x.program=r.program and x.direction_matched and tx.status='found_success' and m.address=any(tx.accounts)) decoded_direction,
       (select o.holders from holder_observations o where o.mint=m.mint order by observed_at desc limit 1) holders,
       exists(select 1 from holder_observations o where o.mint=m.mint) holder_checked,
       (select count(*)::int from (select 1 from pool_snapshots s where s.pool=m.address and s.reserve is not null limit 2) s) reserves,
@@ -198,6 +228,15 @@ export async function poolCapabilities(pool: string) {
       "RPC transaction association",
       r.rpc ? "Available" : "No linked transaction",
       "A successful finalized liquidity-event transaction must list this pool account. Account ownership is checked separately.",
+    ],
+    [
+      "Decoded onchain liquidity instruction",
+      r.decoded_direction
+        ? "Available"
+        : r.decoded
+          ? "Partial coverage"
+          : "Currently unavailable",
+      "Stored finalized instruction samples must list this pool, match its verified program owner and include token-vault balance evidence. This is not a complete transaction history.",
     ],
     [
       "Holder count",
