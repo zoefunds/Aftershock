@@ -9,8 +9,8 @@ export default async function Page() {
   return (
     <>
       <Header eyebrow="Solana ecosystem" title="DEX Intelligence">
-        Compare the distribution of recorded liquidity and trading activity
-        across monitored markets.
+        Compare reported USD reserves and trading activity in a dated sample of
+        monitored Solana markets.
       </Header>
       <ProtocolTable />
       <Panel title="Change in marked reserves" kicker="One-hour comparison">

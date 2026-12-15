@@ -175,6 +175,15 @@ export async function ProtocolTable({
         ) : undefined
       }
     >
+      {!compact && (
+        <div className="content">
+          <p className="sub">
+            One large provider mark can dominate a protocol share. Review the{" "}
+            <Link href="/integrity">data integrity screens</Link> before
+            interpreting the comparison.
+          </p>
+        </div>
+      )}
       <div className="table-scroll" tabIndex={0}>
         <table>
           <thead>
@@ -182,8 +191,8 @@ export async function ProtocolTable({
               {[
                 "Protocol",
                 "Active pools",
-                "Observed reserve",
-                "Share of sample",
+                "Reported reserve",
+                "Share of reported sample",
                 "Volume · 24h",
                 ...(compact
                   ? []
