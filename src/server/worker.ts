@@ -18,6 +18,7 @@ import { tokenContext, sampleTrades } from "./market-history";
 import { nextHistoryBatch, collectPoolHistory } from "./pool-history";
 import { scheduleRelatedHistory } from "./cross-replay";
 import { verifyPoolPrograms } from "./programs";
+import { ensureStorageHeadroom, STORAGE_HARD_LIMIT } from "./storage";
 export function minutePause(now: number, end: number) {
   const pause = (Math.floor(now / 60000) + 1) * 60000 + 1000 - now;
   return now + pause + 5000 < end ? pause : null;
@@ -233,10 +234,8 @@ export async function scheduledBatch(maxSeconds = 170) {
   const end = Date.now() + maxSeconds * 1000;
   let processed = 0;
   try {
-    const size = await first(
-      "select pg_database_size(current_database()) bytes",
-    );
-    if (Number(size.bytes) > 800_000_000) {
+    const storage = await ensureStorageHeadroom();
+    if (storage.bytes > STORAGE_HARD_LIMIT) {
       await rows(
         "update scheduler_runs set status='storage_budget',finished_at=now() where id=$1",
         [run.id],

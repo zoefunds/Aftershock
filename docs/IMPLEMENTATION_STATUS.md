@@ -1,5 +1,11 @@
 # Implementation status
-13 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
+15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
+
+## Production storage recovery · 15 December
+
+At 13:45 UTC, the production database occupied 803,659,776 bytes, above the worker's 800 MB hard stop. Every 15-minute schedule since 09:15 UTC had returned `storage_budget` without collecting markets. The latest pool snapshot and complete liquidity cutoff were at about 09:00 UTC. The expiring raw-response archive occupied 431,431,680 physical bytes; 3,491 entries were expired. A routine deletion of only expired archives followed by `VACUUM (ANALYZE)` reduced total database size to 436,690,944 bytes. Source records and unexpired archives were preserved.
+
+The worker's previous hard-stop check ran before its daily cleanup job, creating a storage deadlock. The revised worker performs bounded expired-archive maintenance at a 650 MB soft threshold, then rechecks the 800 MB hard stop. A disposable PostgreSQL regression verifies expired-only deletion, retained unexpired responses and retained provenance. Live scheduler recovery and deployed build validation are required before this item can be marked verified.
 
 ## Latest production verification · 13 December
 

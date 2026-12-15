@@ -12,6 +12,7 @@ import {
 } from "../../src/server/db";
 import { enqueue, lease, finish } from "../../src/server/queue";
 import { queueHealth } from "../../src/server/workload";
+import { ensureStorageHeadroom } from "../../src/server/storage";
 import { cg } from "../../src/server/provider";
 import {
   publish,
@@ -42,6 +43,37 @@ afterAll(async () => {
   await isolated?.dispose();
 });
 describe("isolated PostgreSQL and synthetic upstream", () => {
+  it("reclaims only expired raw archives before enforcing storage headroom", async () => {
+    const oldSource = await first(
+      "insert into source_records(provider,endpoint,digest) values('coingecko','test:expired','expired') returning id",
+    );
+    const liveSource = await first(
+      "insert into source_records(provider,endpoint,digest) values('coingecko','test:live','live') returning id",
+    );
+    await rows(
+      `insert into market_response_archive(source,compressed,expires_at)
+       values($1,$3,now()-interval '1 hour'),($2,$3,now()+interval '1 hour')`,
+      [oldSource.id, liveSource.id, Buffer.from("original response")],
+    );
+    const result = await ensureStorageHeadroom(0);
+    expect(result.expired).toBeGreaterThanOrEqual(1);
+    expect(result.bytes).toBeGreaterThan(0);
+    expect(
+      await first(
+        "select source from market_response_archive where source=$1",
+        [oldSource.id],
+      ),
+    ).toBeUndefined();
+    expect(
+      await first(
+        "select source from market_response_archive where source=$1",
+        [liveSource.id],
+      ),
+    ).toBeDefined();
+    expect(
+      await first("select id from source_records where id=$1", [oldSource.id]),
+    ).toBeDefined();
+  });
   it("skips stale discovery cutoffs and obsolete reversed liquidity jobs", async () => {
     await rows(
       "insert into coverage_windows(scope,kind,lo,hi,status,source_ids) values($1,'liquidity',$2,$3,'complete','{}')",

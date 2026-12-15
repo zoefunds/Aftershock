@@ -27,3 +27,7 @@ The decoder recognizes selected outer instructions and compares their vaults aga
 Neither a successful RPC transaction nor a decoded withdrawal authenticates a USD price. The integrity projection compares provider legs against recent stored observations and preserves exact source references. A separately documented USD review is necessary for the validated aggregation mode. [Rules](../DATA_INTEGRITY.md)
 
 The 13 December CLMM spot check used one authenticated multi-pool call and two finalized Solana `getMultipleAccounts` calls for five pool accounts and their vault/mint accounts. Exact program-layout and mint-pair verification succeeded in all five cases. This check verifies balances and identities. Independent event-time USD valuation and complete Raydium liquidity-event history remain outside its coverage. [Findings and reproduction](../DATA_INTEGRITY.md)
+
+## Release-day live recheck · 13 December 2026
+
+The bounded `pnpm test:live` command authenticated successfully, reported 500 requests/minute, returned a real PumpSwap liquidity record, ten closed price buckets, 300 trades in a selected range, twelve SOL benchmark points and a successful finalized RPC receipt with the pool association matched. A separate one-call authenticated Meteora DAMM v2 liquidity check on pool `HLDk1bj5TbpM2Ce4XW67CKuswkKmiEdcHEZfpsMDfeao` returned three records with both `add` and `remove` kinds and no continuation cursor. These are positive endpoint/schema checks on the named pools, not proof of full historical coverage across either protocol.

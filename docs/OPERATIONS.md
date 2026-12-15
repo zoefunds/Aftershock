@@ -7,6 +7,8 @@ Hosted application guards are 100 CoinGecko requests/minute, 12,000/day as of 13
 
 The scheduled worker reserves current market turns, then alternates maturation and historical evidence. When it reaches the configured minute ceiling, the rate limiter defers the attempted job. The worker waits for the next minute only if its invocation deadline has enough headroom; the daily or monthly credit limit still ends the batch. A successful schedule invocation is not proof that the due queue is draining. Compare due jobs, completed attempts, credit use and freshness on successive cycles.
 
+At 650 MB of physical database size, the worker deletes only expired, time-limited provider response archives and vacuums that table before measuring storage again. At 800 MB after cleanup, it stops ingestion to preserve room below the Neon Free limit. Source records, unexpired archives, normalized observations and frozen research are retained. If `storage_budget` persists, inspect relation sizes and archive expiry before changing limits. The 15 December recovery record is in the [release audit](../AUDIT_REPORT.md).
+
 [Vercel Schedules limits](https://vercel.com/docs/schedules/limits) · [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Neon Free](https://neon.com/pricing)
 
 ## Release

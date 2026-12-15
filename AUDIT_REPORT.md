@@ -1,5 +1,11 @@
 # AFTERSHOCK release audit
 
+## Production incident · 15 December 2026
+
+The production database reached 803,659,776 bytes by 13:45 UTC. Scheduled runs from 09:15 through 13:30 UTC all ended as `storage_budget` with zero processed jobs; pool snapshots and complete liquidity coverage last advanced around 09:00 UTC. The archive of time-limited provider responses occupied 431,431,680 physical bytes, with 3,491 expired records. The existing worker checked the 800 MB hard stop before scheduling cleanup, so its own cleanup job could not run. Deleting only expired archives and vacuuming that table reduced total database size to 436,690,944 bytes. The active source registry, unexpired responses, normalized records and frozen research were untouched.
+
+The worker now attempts expired-archive cleanup and a non-full vacuum when physical storage exceeds 650 MB, then reevaluates the 800 MB hard stop. If no expired responses can be reclaimed, ingestion still stops. The isolated PostgreSQL integration suite passes 17 cases, including a retained-provenance/expired-only regression. Production redeployment and scheduler freshness checks remain pending.
+
 ## Baseline
 
 Audit opened on 13 December 2026. Branch `main` matched `origin/main` at `a4cbd713bb15993712d9a435a8da054cdebc0cc4` with a clean tracked tree. The public origin was serving the new landing page and Observatory. Vercel deployment `Djuea9A7dct8cLBXPZA9THcUA7As` was aliased to the production origin. PostgreSQL reported 13 applied migrations, 275,431,424 database bytes and healthy CoinGecko and Solana provider records. [Production](https://after--shock.vercel.app) · [baseline commit](https://github.com/zoefunds/Aftershock/commit/a4cbd713bb15993712d9a435a8da054cdebc0cc4)
@@ -150,6 +156,8 @@ The following expands the grouped architecture matrix. **V** means implemented a
 At 07:06 UTC the worker’s preceding hour recorded 228 arrivals, 268 completed attempts, 19 shared completions, two deferrals and zero expired attempts. Mean attempt duration was 0.27 seconds and the 95th percentile was 0.69 seconds. The 95th percentile from job creation to completion was 5,368 seconds. Recorded UTC-day usage was 4,296 requests. Four observed scheduled cycles between 06:15 and 07:00 UTC completed successfully. These measurements support progress on the backlog, while a single hour cannot establish sustained capacity.
 
 At 13:00 UTC, after increasing the configured daily application ceiling from 6,500 to 12,000 within the complimentary Analyst entitlement, a scheduled run completed 48 attempts and spent exactly 100 provider requests before a minute-limit deferral stopped the batch. It completed five enrichment jobs, leaving about 530 due maturation jobs. This exposed a separate throughput cap despite daily credit headroom. A worker pacing change assigns additional turns to enrichment and waits for a new minute inside the existing 170-second batch window. The 25-unit/16-integration local suites, TypeScript, lint and formatting passed. Production evidence for the revised pacing remains pending.
+
+Commit `e96c2fd490a27d3b21641b6cb024982feb2065b1` deployed as `dpl_CMf88y6MYQoSnXCdx2P4kFZ4tjHC`. Vercel reported READY, the expected Git SHA and the production alias; readiness returned HTTP 200. The final local build and all six browser workflows passed. The post-release authenticated probe passed PumpSwap REST, trade, OHLCV, SOL benchmark and Solana receipt checks; a separate Meteora DAMM v2 pool returned both `add` and `remove` event types. The next scheduled production cycle will determine whether pacing improves throughput.
 
 ### Verified follow-up deployment
 
