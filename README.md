@@ -168,7 +168,9 @@ The repository began from an empty workspace on **12 December 2026**, during the
 
 ### Collection health and event resilience
 
-On [System status](https://after--shock.vercel.app/status), compare the oldest due task in each category with the latest scheduler invocation, recent completions, recent failures and cumulative terminal history. Historical tasks may wait for provider credits while the scheduler refreshes current pool observations.
+On [System status](https://after--shock.vercel.app/status), compare the oldest due task in each category with the latest scheduler invocation, recent completions, recent failures and cumulative terminal history. The page flags historical snapshots when collection falls behind. Historical tasks may wait for provider credits; a successful scheduler invocation and advancing coverage timestamps are the evidence that current observations resumed.
+
+On 15 December, the production database exceeded the application's 800 MB collection guard because expired response archives could not be reclaimed while the worker was stopped. Only expired archives were removed, lowering physical size from 803.7 MB to 436.7 MB. The worker now reclaims expired archives at 650 MB before applying the hard stop. This maintenance is tested in isolated PostgreSQL. The next scheduled run processed 138 jobs, advanced snapshots and liquidity coverage, and left zero due jobs at its 14:02 UTC checkpoint. The [live status page](https://after--shock.vercel.app/status) shows current freshness. [Incident and verification record](AUDIT_REPORT.md)
 
 Research Studio can freeze a 30-minute withdrawal resilience edition using the operator form or `pnpm market:study draft resilience`. Review the recorded events, missing outcomes, price paths and cross-DEX matching criteria. The report displays paired contrasts only after five eligible pairs. Verify the edition with `pnpm market:study verify <id>`. [Research Studio](https://after--shock.vercel.app/studio)
 
