@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+The Markets directory no longer silently ends after the first 100 matching pools. A bounded, stable server-side page returns 100 rows plus a next-page check; the UI preserves every filter across next and previous navigation and resets to page one when filters are reapplied. A PostgreSQL regression inserted 105 additional discovered pools, checked the 100/5 page split and verified no duplicate addresses across pages. Unit, targeted integration, all 11 browser workflows, lint, typecheck and production build passed locally. Production deployment and anonymous route check follow.
+
 At 22:11 UTC, production status reported CoinGecko and Solana RPC `ok`, 40 monitored pools, six of six recently collected direct-event pools and one due job. Sampled anonymous responses on eight public HTML/JSON routes returned HTTP 200 without the configured provider credential. Protected operator jobs and cron tick endpoints returned 401 to anonymous requests. CSP, HSTS, X-Content-Type-Options, Permissions-Policy and Referrer-Policy headers were present. A redacted scan of all 99 commits found no leaks. These are point-in-time checks, not a future uptime guarantee.
 
 The final judge-path rehearsal opened the public landing page, screened Observatory, reviewed Report 001, ALM investigation, RPC evidence tab and linked Solana Explorer transaction without credentials or browser errors. Four keyless public publication verifiers passed again; the production dependency audit found no known vulnerabilities. The externally hosted video URL and official Earn submission remain owner actions.

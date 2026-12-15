@@ -68,14 +68,20 @@ export function protocolTable() {
       max(captured_at) filter(where active) as_of from scoped where dex=d.id)m on true order by m.reserve desc nulls last,d.name`);
 }
 export async function marketList(q: Record<string, string> = {}) {
+  return (await marketPage(q)).items;
+}
+export async function marketPage(q: Record<string, string> = {}) {
   const numeric = (key: string) =>
     /^\d{1,16}(\.\d{1,8})?$/.test(q[key] || "") ? q[key] : null;
-  return rows(
+  const page = /^\d{1,4}$/.test(q.page || "")
+    ? Math.max(1, Math.min(1000, Number(q.page)))
+    : 1;
+  const result = await rows(
     `select m.*,r.program,d.name venue from market_latest m left join protocols d on d.id=m.dex left join pool_programs r on r.pool=m.address
     where ($1='' or m.dex=$1) and ($2='' or m.mint=$2 or m.quote=$2 or m.address=$2 or strpos(lower(normalize(m.name,NFKC)),lower(normalize($2,NFKC)))>0)
     and ($3::numeric is null or reserve>=$3) and ($4::numeric is null or market_cap>=$4) and ($5::numeric is null or m.created_at>=now()-$5*interval '1 day')
     and ($6=false or m.active) and ($7=false or abs(change_h24)>=20)
-    order by m.active desc,m.reserve desc nulls last,m.address limit 100`,
+    order by m.active desc,m.reserve desc nulls last,m.address limit 101 offset $8`,
     [
       (q.dex || "").slice(0, 100),
       (q.q || "").slice(0, 100),
@@ -84,8 +90,10 @@ export async function marketList(q: Record<string, string> = {}) {
       numeric("days"),
       q.active === "yes",
       q.anomaly === "yes",
+      (page - 1) * 100,
     ],
   );
+  return { items: result.slice(0, 100), page, hasNext: result.length > 100 };
 }
 export async function tokenMarkets(mint: string) {
   address.parse(mint);

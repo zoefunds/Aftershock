@@ -1,7 +1,7 @@
 import { marketFlags, mintIdentity } from "@/domain/identity";
 import Link from "next/link";
 import { money, fmt, signed, stamp, short } from "@/domain/display";
-import { venues, marketList, protocolTable } from "@/server/ecosystem";
+import { venues, marketPage, protocolTable } from "@/server/ecosystem";
 import { programs } from "@/server/programs";
 import { Panel, Empty, SourceFoot } from "./ui";
 export async function MarketFilters({
@@ -74,7 +74,12 @@ export async function MarketFilters({
   );
 }
 export async function MarketsTable({ q }: { q: Record<string, string> }) {
-  const list = await marketList(q);
+  const { items: list, page, hasNext } = await marketPage(q);
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams(q);
+    params.set("page", String(target));
+    return "/markets?" + params;
+  };
   return (
     <Panel
       title="Pool markets"
@@ -146,9 +151,24 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
           </table>
         </div>
       )}
+      {(page > 1 || hasNext) && (
+        <nav className="pagination" aria-label="Market pages">
+          {page > 1 && (
+            <Link className="button" href={pageHref(page - 1)}>
+              ← Previous page
+            </Link>
+          )}
+          <span className="muted">Page {page}</span>
+          {hasNext && (
+            <Link className="button" href={pageHref(page + 1)}>
+              Next page →
+            </Link>
+          )}
+        </nav>
+      )}
       <SourceFoot>
-        Latest captured pool record · up to 100 results · pool age measured from
-        provider creation time
+        Latest captured pool record · 100 results per page · pool age measured
+        from provider creation time
       </SourceFoot>
     </Panel>
   );

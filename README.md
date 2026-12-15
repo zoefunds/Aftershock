@@ -16,6 +16,8 @@ Investigation headlines with a flagged CoinGecko USD valuation say that the valu
 
 The Observatory defaults to screened USD aggregates and flow bars, excluding observations flagged by the documented valuation rules. Its selector can show all provider-reported values or only independently validated values. The recent-event ledger remains visible with explicit flagged-value labels so readers can investigate excluded observations.
 
+The [Markets directory](https://after--shock.vercel.app/markets) filters discovered pools by protocol, mint or address, reserve, market cap, age, monitoring and large price movement. Results are ordered consistently and paginated at 100 pools per page; next and previous links preserve the selected filters. A missing valuation is excluded from a minimum-value filter rather than treated as zero.
+
 Liquidity Flows shows the twelve most recent direct events first, with a working control to reveal more of the bounded 75-record ledger. At phone widths it presents each event as a readable card; wider screens retain the keyboard-scrollable table. Flagged USD values are labeled in both views and link onward to the Data Integrity sample.
 
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.

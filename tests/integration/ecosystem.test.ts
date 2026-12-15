@@ -6,6 +6,7 @@ import { key, fixtureTime, syntheticFetch } from "../fixtures";
 import {
   ecosystemSummary,
   marketList,
+  marketPage,
   poolCapabilities,
   poolOnchainInstructions,
   tokenMarkets,
@@ -105,6 +106,33 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   expect((await marketReport(briefId)).published_at).toBeTruthy();
 });
 
+it("paginates the market directory without losing filters or repeating pools", async () => {
+  const source = await first<{
+    mint: string;
+    quote: string;
+    source_id: string;
+    dex: string;
+  }>("select mint,quote,source_id,dex from pools limit 1");
+  expect(source).toBeDefined();
+  const addresses = Array.from({ length: 105 }, (_, index) => key(index + 100));
+  await rows(
+    `insert into pools(address,dex,mint,quote,name,active,source_id)
+     select address,$2,$3,$4,'Pagination test / SOL',false,$5
+     from unnest($1::text[]) address on conflict(address) do nothing`,
+    [addresses, source!.dex, source!.mint, source!.quote, source!.source_id],
+  );
+  const filter = { q: "Pagination test", dex: source!.dex };
+  const firstPage = await marketPage(filter);
+  const secondPage = await marketPage({ ...filter, page: "2" });
+  expect(firstPage.items).toHaveLength(100);
+  expect(firstPage.hasNext).toBe(true);
+  expect(secondPage.items).toHaveLength(5);
+  expect(secondPage.hasNext).toBe(false);
+  expect(
+    new Set([...firstPage.items, ...secondPage.items].map((p) => p.address))
+      .size,
+  ).toBe(105);
+});
 it("freezes, reproduces and publishes a complete multi-venue token lifecycle", async () => {
   const mint = key(240),
     quote = key(241),
