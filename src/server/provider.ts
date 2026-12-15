@@ -440,7 +440,7 @@ export async function rpcEvidence(sig: string, pool: string) {
           {
             commitment: "finalized",
             encoding: "jsonParsed",
-            maxSupportedTransactionVersion: 0,
+            maxSupportedTransactionVersion: 1,
           },
         ],
       }),

@@ -13,7 +13,7 @@ import {
 import { enqueue, lease, finish } from "../../src/server/queue";
 import { queueHealth } from "../../src/server/workload";
 import { ensureStorageHeadroom } from "../../src/server/storage";
-import { cg } from "../../src/server/provider";
+import { cg, rpcEvidence } from "../../src/server/provider";
 import {
   publish,
   editDraft,
@@ -43,6 +43,53 @@ afterAll(async () => {
   await isolated?.dispose();
 });
 describe("isolated PostgreSQL and synthetic upstream", () => {
+  it("requests and stores a finalized version-1 transaction with a loaded pool address", async () => {
+    const pool = key(1);
+    const signature = key(201, 64);
+    const fetchMock = vi.fn(async (_input: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      expect(body.method).toBe("getTransaction");
+      expect(body.params[1]).toMatchObject({
+        commitment: "finalized",
+        maxSupportedTransactionVersion: 1,
+      });
+      return Response.json({
+        result: {
+          version: 1,
+          slot: 123,
+          blockTime: fixtureTime,
+          transaction: {
+            signatures: [signature],
+            message: {
+              accountKeys: [{ pubkey: key(99) }],
+              instructions: [],
+            },
+          },
+          meta: {
+            err: null,
+            loadedAddresses: { readonly: [pool], writable: [] },
+          },
+        },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const result = await rpcEvidence(signature, pool);
+      expect(result).toMatchObject({
+        status: "found_success",
+        association: "matched",
+        slot: 123,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(
+        await first("select status from rpc_transactions where signature=$1", [
+          signature,
+        ]),
+      ).toMatchObject({ status: "found_success" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("reclaims only expired raw archives before enforcing storage headroom", async () => {
     const oldSource = await first(
       "insert into source_records(provider,endpoint,digest) values('coingecko','test:expired','expired') returning id",

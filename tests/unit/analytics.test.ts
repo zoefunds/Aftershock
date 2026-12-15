@@ -217,5 +217,23 @@ describe("provider evidence boundaries", () => {
       ).status,
     ).toBe("found_failed");
     expect(classifyTx(tx, sig, key(5)).association).toBe("not_established");
+    expect(
+      classifyTx(
+        {
+          ...tx,
+          version: 1,
+          transaction: {
+            ...tx.transaction,
+            message: { accountKeys: [{ pubkey: key(5) }], instructions: [] },
+          },
+          meta: {
+            err: null,
+            loadedAddresses: { readonly: [pool], writable: [] },
+          },
+        },
+        sig,
+        pool,
+      ),
+    ).toMatchObject({ status: "found_success", association: "matched" });
   });
 });
