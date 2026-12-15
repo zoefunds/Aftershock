@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
-// Bounded public reads for the immutable first publication. No account or API key.
+// Bounded public reads for immutable publications. No account or API key.
 const origin =
   process.argv.slice(2).find((arg) => !arg.startsWith("--")) ||
   "https://after--shock.vercel.app";
@@ -114,5 +114,93 @@ if (process.argv.includes("--sensitivity")) {
   assert.equal(withoutLargest.n, raw.n - 1);
   console.log(
     `Verified reserve sensitivity · ${raw.n} pools · ${percent(units(group), units(total))}% → ${reduced}% after removing ${largest.name}`,
+  );
+}
+
+if (process.argv.includes("--brief")) {
+  const id = "9ad6a85b-a4bf-4fc1-8e56-128834d9ab57";
+  const { data: edition } = await get("/api/v1/market-studies/" + id);
+  assert.equal(edition.kind, "brief");
+  assert.ok(edition.published_at);
+  const result = edition.result;
+  assert.equal(result.method, "market-brief/2");
+  assert.equal(
+    createHash("sha256").update(canonical(result)).digest("hex"),
+    edition.result_digest,
+  );
+  assert.equal(
+    edition.result_digest,
+    "79bcd70afde2c6869d2255c639abbd5c7ff6fab383189aea8de31241f7954709",
+  );
+  assert.equal(result.selected, 40);
+  assert.equal(result.eligible, 40);
+  assert.equal(result.protocols, 12);
+  assert.equal(result.groups.length, result.protocols);
+  assert.equal(
+    result.groups.reduce((n, group) => n + group.pools, 0),
+    result.eligible,
+  );
+  assert.equal(edition.refs.length, result.selected);
+  assert.equal(new Set(edition.refs.map((r) => r.pool)).size, result.selected);
+  assert.ok(
+    edition.refs.every(
+      (r) => r.source && r.captured && r.captured <= edition.as_of,
+    ),
+  );
+
+  const { raw, largest, withoutLargest } = result.sensitivity;
+  assert.equal(raw.n, result.eligible);
+  assert.equal(withoutLargest.n, raw.n - 1);
+  assert.equal(raw.total, result.totalReserve);
+  assert.equal(
+    raw.group,
+    result.groups.find((g) => g.group === largest.dex).reserve,
+  );
+  const decimals = [raw.total, raw.group, largest.reserve]
+    .map((s) => (s.split(".")[1] || "").length)
+    .reduce((a, b) => Math.max(a, b), 0);
+  const units = (s) => {
+    const [whole, fraction = ""] = s.split(".");
+    return BigInt(whole + fraction.padEnd(decimals, "0"));
+  };
+  assert.equal(
+    units(raw.total) - units(largest.reserve),
+    units(withoutLargest.total),
+  );
+  assert.equal(
+    units(raw.group) - units(largest.reserve),
+    units(withoutLargest.group),
+  );
+  const share = (group, total) =>
+    Number((units(group) * 100000000n + units(total) / 2n) / units(total)) /
+    1000000;
+  assert.equal(
+    share(raw.group, raw.total),
+    Number(Number(raw.share).toFixed(6)),
+  );
+  assert.equal(
+    share(withoutLargest.group, withoutLargest.total),
+    Number(Number(withoutLargest.share).toFixed(6)),
+  );
+
+  assert.equal(result.quality.length, 9);
+  assert.equal(new Set(result.quality.map((p) => p.pool)).size, 9);
+  const sourcePools = new Set(edition.refs.map((r) => r.pool));
+  for (const p of result.quality) {
+    assert.ok(sourcePools.has(p.pool));
+    assert.ok(p.source);
+    assert.ok(p.flags.length);
+    for (const flag of p.flags) {
+      if (flag === "Reported reserve ≥ $100M")
+        assert.ok(units(p.reserve) >= units("100000000"));
+      else if (flag === "24h volume exceeds 100× reserves")
+        assert.ok(
+          units(p.reserve) > 0n && units(p.volume) > units(p.reserve) * 100n,
+        );
+      else assert.fail("Unknown quality flag: " + flag);
+    }
+  }
+  console.log(
+    `Verified public brief · ${result.eligible} pools, ${result.protocols} protocols, ${result.quality.length} quality flags · ${share(raw.group, raw.total)}% → ${share(withoutLargest.group, withoutLargest.total)}% largest-pool sensitivity`,
   );
 }
