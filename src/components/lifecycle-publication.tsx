@@ -7,6 +7,48 @@ import { fmt, money, short, stamp } from "@/domain/display";
 
 type Study = NonNullable<Awaited<ReturnType<typeof marketReport>>>;
 type Result = ReturnType<typeof summarizeLifecycle>;
+const monthNames = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+function formationBuckets(pools: Result["poolTimeline"]) {
+  if (!pools.length)
+    return {
+      unit: "month",
+      buckets: [] as { key: string; label: string; pools: number }[],
+    };
+  const span = Date.parse(pools.at(-1)!.t) - Date.parse(pools[0].t);
+  const unit =
+    span <= 48 * 3600000 ? "hour" : span <= 90 * 86400000 ? "day" : "month";
+  const counts = new Map<string, number>();
+  for (const pool of pools) {
+    const key = pool.t.slice(0, unit === "hour" ? 13 : unit === "day" ? 10 : 7);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return {
+    unit,
+    buckets: [...counts.entries()].map(([key, count]) => {
+      const [year, month, day] = key.split("-");
+      const label =
+        unit === "month"
+          ? `${monthNames[Number(month) - 1]} ${year}`
+          : unit === "day"
+            ? `${day} ${monthNames[Number(month) - 1]} ${year}`
+            : `${day} ${monthNames[Number(month) - 1]} ${key.slice(11, 13)}:00`;
+      return { key, label, pools: count };
+    }),
+  };
+}
 
 export function LifecyclePublication({
   study,
@@ -15,7 +57,8 @@ export function LifecyclePublication({
   study: Study;
   result: Result;
 }) {
-  const peak = Math.max(1, ...d.months.map((m) => m.pools));
+  const formation = formationBuckets(d.poolTimeline);
+  const peak = Math.max(1, ...formation.buckets.map((m) => m.pools));
   return (
     <>
       <Header
@@ -75,16 +118,12 @@ export function LifecyclePublication({
         </p>
       </article>
       <Panel title="Pool formation" kicker="Provider creation timestamps">
-        {d.months.length > 0 ? (
-          <div
-            className="lifecycle-bars"
-            role="img"
-            aria-label="Number of newly recorded pools by month"
-          >
-            {d.months.map((m) => (
-              <div className="lifecycle-bar-row" key={m.month}>
-                <span>{m.month}</span>
-                <span className="lifecycle-bar-track">
+        {formation.buckets.length > 0 ? (
+          <div className="lifecycle-bars">
+            {formation.buckets.map((m) => (
+              <div className="lifecycle-bar-row" key={m.key}>
+                <span>{m.label}</span>
+                <span className="lifecycle-bar-track" aria-hidden="true">
                   <i
                     style={{ width: Math.max(3, (100 * m.pools) / peak) + "%" }}
                   />
@@ -99,9 +138,9 @@ export function LifecyclePublication({
           </p>
         )}
         <SourceFoot>
-          The table below is the accessible numeric alternative. Dates are
-          provider observations, not independently decoded pool creation
-          transactions.
+          New pools by UTC {formation.unit}; each bar prints its exact count.
+          Dates are provider observations, not independently decoded pool
+          creation transactions.
         </SourceFoot>
       </Panel>
       <Panel title="Protocol coverage" kicker="One mint · multiple markets">
@@ -183,44 +222,51 @@ export function LifecyclePublication({
           </p>
         </div>
         {d.eventCount > 0 && (
-          <div className="table-scroll" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Event time</th>
-                  <th>Pool</th>
-                  <th>Venue</th>
-                  <th>Provider action</th>
-                  <th>Reported USD</th>
-                  <th>RPC pool association</th>
-                  <th>Source</th>
-                  <th>Transaction</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.eventTimeline.map((e) => (
-                  <tr key={e.pool + e.providerId}>
-                    <td>{stamp(e.t)}</td>
-                    <td>
-                      <Link href={"/pools/" + e.pool}>{e.name}</Link>
-                    </td>
-                    <td>{e.dex}</td>
-                    <td>{e.kind}</td>
-                    <td>{money(e.usd, true)}</td>
-                    <td>
-                      {e.rpcMatched ? "Matched receipt" : "Not established"}
-                    </td>
-                    <td>{e.source}</td>
-                    <td>
-                      <a href={"https://explorer.solana.com/tx/" + e.signature}>
-                        Solana Explorer ↗
-                      </a>
-                    </td>
+          <details className="lifecycle-event-ledger">
+            <summary>
+              Inspect all {d.eventCount} event records and signatures
+            </summary>
+            <div className="table-scroll" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event time</th>
+                    <th>Pool</th>
+                    <th>Venue</th>
+                    <th>Provider action</th>
+                    <th>Reported USD</th>
+                    <th>RPC pool association</th>
+                    <th>Source</th>
+                    <th>Transaction</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {d.eventTimeline.map((e) => (
+                    <tr key={e.pool + e.providerId}>
+                      <td>{stamp(e.t)}</td>
+                      <td>
+                        <Link href={"/pools/" + e.pool}>{e.name}</Link>
+                      </td>
+                      <td>{e.dex}</td>
+                      <td>{e.kind}</td>
+                      <td>{money(e.usd, true)}</td>
+                      <td>
+                        {e.rpcMatched ? "Matched receipt" : "Not established"}
+                      </td>
+                      <td>{e.source}</td>
+                      <td>
+                        <a
+                          href={"https://explorer.solana.com/tx/" + e.signature}
+                        >
+                          Solana Explorer ↗
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         )}
         <SourceFoot>
           CoinGecko classifies the event action. RPC association checks only a
