@@ -1,5 +1,11 @@
 # AFTERSHOCK release audit
 
+## Reviewed long-tail brief · 15 December 2026
+
+Migration 016 expands the study-kind constraint without changing prior records. A restricted pre-migration production backup was created and its archive catalog inspected. Applying the migration twice succeeded. The existing 40-pool activity edition reproduced digest `bba828a678e077ceb815dc5b08cc6ee8c3ed58f9b4d668eaa5b5af68a82a2d2f` before and after migration. The original `market-brief/1` draft also reproduced its frozen digest after the method advanced to version 2.
+
+The reviewed [long-tail intelligence brief](https://after--shock.vercel.app/reports/market/9ad6a85b-a4bf-4fc1-8e56-128834d9ab57) froze 40 distinct monitored pools across 12 protocol identifiers at 14:16 UTC. Every input had a matching source record, and no capture occurred after the cutoff. The source-based calculation identified nine pools crossing descriptive data-quality thresholds. The largest pool represented 41.49% of eligible sampled reported reserves; removing it changed Raydium CLMM's share from 85.81% to 75.74%. The report keeps flagged pools in both denominators and explicitly limits the finding to the monitored, volume-ranked cohort. Its result digest `79bcd70afde2c6869d2255c639abbd5c7ff6fab383189aea8de31241f7954709` reproduced before editorial publication. The public desktop and 390px renders returned HTTP 200, displayed all main findings and flags, and reported no document overflow or page errors. The final spacing and tiny-USD display refinement awaits deployment and a second visual check.
+
 ## Production incident · 15 December 2026
 
 The production database reached 803,659,776 bytes by 13:45 UTC. Scheduled runs from 09:15 through 13:30 UTC all ended as `storage_budget` with zero processed jobs; pool snapshots and complete liquidity coverage last advanced around 09:00 UTC. The archive of time-limited provider responses occupied 431,431,680 physical bytes, with 3,491 expired records. The existing worker checked the 800 MB hard stop before scheduling cleanup, so its own cleanup job could not run. Deleting only expired archives and vacuuming that table reduced total database size to 436,690,944 bytes. The active source registry, unexpired responses, normalized records and frozen research were untouched.

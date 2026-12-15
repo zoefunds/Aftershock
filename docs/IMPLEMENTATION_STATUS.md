@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Long-tail research brief · 15 December
+
+Migration 016 safely expands the immutable market-study kind constraint. Research Studio can freeze a `market-brief/2` edition from the monitored multi-DEX cohort, compute the largest-pool exclusion and display every observation crossing the existing reserve or turnover screens. The 14:16 UTC production edition froze 40 distinct pools across 12 protocols, with 40 source-record matches and no future captures. Nine pools triggered descriptive flags. Its result digest reproduced before review; the reviewed edition is [public](https://after--shock.vercel.app/reports/market/9ad6a85b-a4bf-4fc1-8e56-128834d9ab57). The original `market-brief/1` draft and the prior published activity edition still reproduce with their original digests. The private pre-migration backup completed, and migration 016 ran twice successfully. Unit, PostgreSQL integration, type, lint and production build gates passed. Anonymous desktop and 390px browser checks returned HTTP 200, displayed the findings and flags, reported no page errors and had no document overflow. The spacing and tiny-USD display refinements still await their final deployed visual check.
+
 ## Production storage recovery · 15 December
 
 At 13:45 UTC, the production database occupied 803,659,776 bytes, above the worker's 800 MB hard stop. Every 15-minute schedule since 09:15 UTC had returned `storage_budget` without collecting markets. The latest pool snapshot and complete liquidity cutoff were at about 09:00 UTC. The expiring raw-response archive occupied 431,431,680 physical bytes; 3,491 entries were expired. A routine deletion of only expired archives followed by `VACUUM (ANALYZE)` reduced total database size to 436,690,944 bytes. Source records and unexpired archives were preserved.
@@ -39,7 +43,7 @@ Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs
 | P0 | Market Event Replay | Verified on recorded events, synchronized multi-pool series and transaction links. |
 | P0 | Solana transaction evidence | Verified finalized receipts and supported instruction/vault comparisons; USD valuation is separate. |
 | P0 | Cross-DEX market comparisons | Verified 40-pool activity edition; the resilience edition has zero eligible matched cross-DEX pairs. |
-| P0 | Evidence-backed Research Studio | Partial: operator-reviewed immutable publication works; arbitrary public method configuration is restricted. |
+| P0 | Evidence-backed Research Studio | Partial: operator-reviewed immutable shock, activity, fragmentation, resilience and long-tail brief publication works; arbitrary public method configuration and evidence-dependent migration/lifecycle/propagation templates remain restricted. |
 | P0 | Genuine published research | Verified original shock, activity and resilience editions with reproducible inputs and limits. |
 | P0 | Functional production deployment | Verified Vercel alias, PostgreSQL migrations, scheduler and public readiness. |
 | P1 | Liquidity flow visualization and migration intelligence | Partial: observed flow and candidates exist; verified transfer trails are missing. |

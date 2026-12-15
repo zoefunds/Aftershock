@@ -32,6 +32,8 @@ Expected result for revision 1: **37 tokens · 24 matched five-minute outcomes �
 
 ## Published evidence · frozen December 2026 samples
 
+The [15 December long-tail market intelligence brief](https://after--shock.vercel.app/reports/market/9ad6a85b-a4bf-4fc1-8e56-128834d9ab57) freezes 40 monitored pools across 12 protocols. Nine pools cross documented data-quality screens; none are silently removed from reported-value totals. One Raydium CLMM pool accounts for 41.49% of sampled reported reserve. Removing that single pool changes Raydium CLMM’s share from 85.81% to 75.74%. This is a sensitivity result for the monitored sample, not a valuation audit or a Solana-wide liquidity estimate. The report exposes pool-level flags, source records, capture times, both denominators and SHA-256 digests. Recompute it against the research database with `pnpm market:study verify 9ad6a85b-a4bf-4fc1-8e56-128834d9ab57`. [Method](docs/METHODOLOGY.md)
+
 The [published market activity study](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226) compares 40 pools across 11 protocols at a frozen cutoff. Raydium CLMM accounted for 98.18% of the sample’s reported USD reserves and 9.96% of its trailing volume. A single large provider reserve mark drives the difference. The report includes the pool-level inputs, inclusion criteria, independent verification digest and limits on interpretation.
 
 Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigations/3b7dc52d-15a5-4342-885f-267f828212b6) and toggle its aligned pools to inspect the timing on Meteora and Orca. The [SOL / USDC pool record](https://after--shock.vercel.app/pools/3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv) shows seven days of available hourly USD closes and the basis for each coverage label. A queued label corresponds to a collection job. A migration needs linked event legs and a matched study needs a qualifying withdrawal with usable comparison pools.
@@ -108,10 +110,12 @@ A frozen revision includes the method version, study input digest, data as-of, s
 
 ### Comparative market editions
 
-In Research Studio, an authenticated operator can freeze a cross-DEX activity or base-mint fragmentation study, inspect its paired sample and publish its exact edition. Public readers can inspect the reserve and trading-volume denominators and follow pool and source references. The equivalent local commands are:
+In Research Studio, an authenticated operator can freeze a cross-DEX activity, base-mint fragmentation or long-tail intelligence brief, inspect its paired sample and publish its exact edition. The brief adds a one-pool reserve sensitivity and descriptive data-quality screens. Public readers can inspect the denominators and follow pool and source references. The equivalent local commands are:
 
 ```sh
 pnpm market:study draft activity
+# Use "brief" for the long-tail intelligence brief.
+pnpm market:study draft brief
 pnpm market:study verify <edition-uuid>
 # After reviewing /studio?preview=<edition-uuid> as an operator
 pnpm market:study publish <edition-uuid> <reviewed-result-digest> --reviewed
@@ -195,7 +199,7 @@ It verifies Report 001 and the sensitivity supplement, including the pinned chec
 | Solana evidence | Finalized receipts, pool association and supported instruction/vault checks. Five Raydium CLMM pools also passed account and mint checks through the read-only CLI. |
 | Valuation | Original values remain traceable. UOF withdrawal quantities match its transaction, while the $442.23M USD mark remains unresolved. |
 | Token identity | Canonical mint addresses, issuer reference checks and source-scoped market cap/FDV. Quote-token fields are withheld from base-token summaries. |
-| Research | Three frozen publications and a separately versioned sensitivity supplement. The resilience sample has zero eligible cross-DEX pairs. |
+| Research | Four frozen publications and a separately versioned sensitivity supplement. The latest brief includes one-pool sensitivity and nine flagged observations. The resilience sample has zero eligible cross-DEX pairs. |
 | Public accessibility | Keyboard search, replay and table alternatives. Automated checks cover selected routes and viewports. The audit records remaining manual checks. |
 | Hosted verification | Local release gates run with pinned tooling. GitHub Actions remains blocked by the account billing restriction. |
 

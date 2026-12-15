@@ -17,6 +17,7 @@ import {
 import { address, signature, candle, decimal } from "../../src/domain/schemas";
 import { classifyTx } from "../../src/server/provider";
 import { hash } from "../../src/server/db";
+import { money } from "../../src/domain/display";
 import bs58 from "bs58";
 const key = (n: number, length = 32) =>
   bs58.encode(new Uint8Array(length).fill(n));
@@ -169,6 +170,13 @@ describe("research method 1.0.0", () => {
     expect(quantile([], 0.5)).toBeNull();
     expect(hash({ b: "2", a: ["1"] })).toBe(hash({ a: ["1"], b: "2" }));
   });
+});
+
+it("keeps tiny observed USD values distinct from zero and missing data", () => {
+  expect(money("0.001684248865", true)).toBe("$0.00168425");
+  expect(money("0.0000000001", true)).toBe("<$0.00000001");
+  expect(money("0", true)).toBe("$0.00");
+  expect(money(null, true)).toBe("—");
 });
 describe("provider evidence boundaries", () => {
   it("validates byte lengths, impossible prices and exact large amounts", () => {

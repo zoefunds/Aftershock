@@ -451,6 +451,10 @@ h3 {
 .panel + .panel {
   margin-top: 18px;
 }
+.article-card + .panel,
+.panel + .article-card {
+  margin-top: 18px;
+}
 .panel-head {
   padding: 19px 20px 14px;
 }

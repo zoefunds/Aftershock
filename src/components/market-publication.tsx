@@ -4,6 +4,10 @@ import type { marketReport } from "@/server/market-study";
 import { fmt, money, signed, stamp, short } from "@/domain/display";
 import { ResiliencePublication } from "./resilience-publication";
 import { CopyAction } from "./actions";
+const shareLabel = (value: string | null) =>
+  value !== null && Number(value) > 0 && Number(value) < 0.01
+    ? "<0.01"
+    : fmt(value, 2);
 export function MarketPublication({
   study: s,
 }: {
@@ -216,7 +220,7 @@ export function MarketPublication({
                       ) : (
                         <span className="share-meter">
                           <i style={{ width: Math.max(1, Number(v)) + "%" }} />
-                          {fmt(v, 2)}%
+                          {shareLabel(v)}%
                         </span>
                       )}
                     </td>

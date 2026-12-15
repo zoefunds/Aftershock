@@ -1,15 +1,18 @@
 export const money = (
   value: string | number | null | undefined,
   compact = false,
-) =>
-  value == null
-    ? "—"
-    : new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        notation: compact ? "compact" : "standard",
-        maximumFractionDigits: compact ? 2 : Number(value) > 1 ? 2 : 8,
-      }).format(Number(value));
+) => {
+  if (value == null) return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  if (n > 0 && n < 0.00000001) return "<$0.00000001";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: compact && Math.abs(n) >= 1 ? "compact" : "standard",
+    maximumFractionDigits: compact && Math.abs(n) >= 1 ? 2 : n > 1 ? 2 : 8,
+  }).format(n);
+};
 export const fmt = (v: string | number | null | undefined, precision = 2) =>
   v == null
     ? "—"

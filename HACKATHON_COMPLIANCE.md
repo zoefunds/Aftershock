@@ -1,6 +1,6 @@
 # AFTERSHOCK · Long Tail compliance audit
 
-**Track:** Analytics, Data & Media with CoinGecko Data. **Audit updated:** 13 December 2026. **Internal build target:** before 14 December, Africa/Lagos. The published build window is 1–15 December. The Builder Kit specifies **15 December 2026 at 23:59 UTC** for submission.
+**Track:** Analytics, Data & Media with CoinGecko Data. **Audit updated:** 15 December 2026. The published build window is 1–15 December. The Builder Kit specifies **15 December 2026 at 23:59 UTC** for submission. The [official track page](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) was rechecked on 15 December.
 
 The track rewards an original insight that people can inspect and share. AFTERSHOCK's primary demonstration is one qualifying withdrawal, its independently inspectable transaction, its matched five-minute response and a frozen cohort publication. The statuses below describe observed evidence. Judges determine merit and organizers determine eligibility.
 
@@ -50,6 +50,7 @@ The sponsor encourages public progress updates. The public repository records de
 | Criterion | Implementation and check | Status |
 | --- | --- | --- |
 | Original, shareable comparative analysis | A second immutable edition compares the distribution of reserve and volume across 40 pools and 11 protocol IDs. Source records, sample composition, outlier and scope are disclosed. See `src/server/market-study.ts`, `GET /api/v1/market-studies/{id}` and the [published edition](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226). | Verified against stored original responses and an independent aggregate |
+| Long-tail intelligence with explicit uncertainty | A fourth [public brief](https://after--shock.vercel.app/reports/market/9ad6a85b-a4bf-4fc1-8e56-128834d9ab57) freezes 40 pools across 12 protocols, displays one-pool reserve sensitivity and lists nine source-linked observations needing review. `market-brief/2` preserves its method, inputs, source IDs and digest. | Reviewed publication, 40 source matches, no future captures, reproduced digest and anonymous desktop/mobile checks |
 | Meaningful Solana evidence | `src/domain/decoder.ts` and `src/server/protocols.ts` associate successful finalized outer instructions with the pool and compare token vault balance directions. | Live PumpSwap withdrawal and Meteora DAMM v2 removal confirmed |
 | Comparative research with transparent limits | The [third publication](https://after--shock.vercel.app/reports/market/c6d89626-b9d0-4d79-874b-d6dfbce7dc77) compares withdrawal cohorts on PumpSwap and Meteora DAMM v2. The reproducible matching rules yielded zero comparable pairs from 58 retained mints. The publication shows eligible sample sizes per outcome. See [matching code](src/domain/resilience.ts), [source inputs](src/server/resilience.ts) and `GET /api/v1/market-studies/{id}`. | Production edition verified in a separate anonymous browser after authenticated editorial review |
 
