@@ -1,5 +1,6 @@
 import { rows, first } from "./db";
 import { address } from "../domain/schemas";
+import type { TokenPoolReserve } from "../domain/token-distribution";
 import { documentsEvents } from "./protocols";
 import { programs } from "./programs";
 
@@ -39,9 +40,19 @@ export async function marketList(q: Record<string, string> = {}) {
 }
 export async function tokenMarkets(mint: string) {
   address.parse(mint);
-  const [token, pools, history, events, holder] = await Promise.all([
+  type TokenMarketPool = TokenPoolReserve & {
+    name: string;
+    dex: string;
+    mint: string;
+    quote: string;
+  };
+  const [token, counts, pools, history, events, holder] = await Promise.all([
     first("select * from tokens where mint=$1", [mint]),
-    rows(
+    first<{ total: number; protocols: number }>(
+      "select count(*)::int total,count(distinct dex)::int protocols from pools where mint=$1 or quote=$1",
+      [mint],
+    ),
+    rows<TokenMarketPool>(
       "select m.*,r.program from market_latest m left join pool_programs r on r.pool=m.address where m.mint=$1 or m.quote=$1 order by reserve desc nulls last,address limit 250",
       [mint],
     ),
@@ -58,7 +69,7 @@ export async function tokenMarkets(mint: string) {
       [mint],
     ),
   ]);
-  return { token, pools, history, events, holder };
+  return { token, counts, pools, history, events, holder };
 }
 export function flowLedger(dex = "", hours = 24, kind = "") {
   return rows(

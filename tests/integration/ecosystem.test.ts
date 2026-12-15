@@ -66,7 +66,10 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   expect(summary.pools).toBe(6);
   expect(Number(summary.reserve)).toBe(240000);
   expect(summary.tokens).toBe(6);
-  expect((await tokenMarkets(key(11))).pools).toHaveLength(2);
+  expect(await tokenMarkets(key(11))).toMatchObject({
+    counts: { total: 2, protocols: 2 },
+    pools: [{ address: expect.any(String) }, { address: expect.any(String) }],
+  });
   expect(await marketList({ dex: "new-venue" })).toHaveLength(1);
   expect((await poolCapabilities(key(92)))?.capabilities).toContainEqual([
     "Direct liquidity events",

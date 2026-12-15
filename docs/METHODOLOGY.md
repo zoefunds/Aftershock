@@ -30,6 +30,8 @@ Re-running acquisition later can change provider coverage and source IDs. Verify
 ## Ecosystem monitoring and reproducibility
 Current monitoring samples multiple DEXes, with a round-robin selection across volume-ranked provider lists. Additional directory entries rotate hourly. Each pool is counted once by address. A token is identified by its case-sensitive mint and can participate on either side of several pools. Figures describe the captured sample. One-hour reserve changes compare the same pools with paired snapshots. USD valuation changes alone cannot establish liquidity flow. A 20% absolute provider-reported 24h price move is an exploratory screen, independent of the withdrawal detector.
 
+The token page's observed pool reserve HHI uses only distinct listed pools with non-null reserve observations within 60 minutes of the latest listed capture. HHI is the sum of squared pool shares of that comparable-window reserve total. Zero total reserve leaves HHI and shares missing, rather than assigning a zero concentration. Older, undated and missing observations remain in the table with explicit coverage states. The token's all-time discovered-pool and protocol counts are separate from the at-most-250-pool distribution display. Pool reserve includes both assets and does not measure token-owned liquidity or prove deposits, withdrawals or migration.
+
 The immutable first study can be reproduced from normalized frozen evidence with `pnpm reproduce --id d2f7a3c0-0024-42b7-87e1-a9789e6c80ad` in its research database. Reproduction recalculates 185 horizon records across 37 observations and verifies the original summary and evidence digests.
 
 ## Cross-DEX resilience editions

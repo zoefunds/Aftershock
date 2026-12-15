@@ -1,10 +1,11 @@
 import { CopyAction } from "@/components/actions";
 import { mintIdentity } from "@/domain/identity";
+import { tokenReserveDistribution } from "@/domain/token-distribution";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { address } from "@/domain/schemas";
 import { tokenMarkets } from "@/server/ecosystem";
-import { Header, Panel, Stat, SourceFoot, Empty } from "@/components/ui";
+import { Header, Panel, Stat, SourceFoot, Empty, Badge } from "@/components/ui";
 import { short, fmt, money, stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export default async function Page({
@@ -17,12 +18,7 @@ export default async function Page({
   const d = await tokenMarkets(mint);
   if (!d.token) notFound();
   const identity = mintIdentity(mint, d.token.symbol || "");
-  const total = d.pools.reduce((n, p) => n + Number(p.reserve || 0), 0),
-    priced = d.pools.filter((p) => p.reserve != null);
-  const hhi =
-    total > 0
-      ? priced.reduce((n, p) => n + (Number(p.reserve) / total) ** 2, 0)
-      : null;
+  const distribution = tokenReserveDistribution(d.pools);
   return (
     <>
       <Header eyebrow="Token lifecycle" title={d.token.symbol || short(mint)}>
@@ -44,18 +40,23 @@ export default async function Page({
       <div className="stats">
         <Stat
           label="Discovered pools"
-          value={String(d.pools.length)}
-          hint="Up to 250 displayed"
+          value={String(d.counts.total)}
+          hint={distribution.listed + " listed · up to 250 displayed"}
         />
         <Stat
           label="Protocols"
-          value={String(new Set(d.pools.map((x) => x.dex)).size)}
+          value={String(d.counts.protocols)}
           hint="Base or quote membership"
         />
         <Stat
-          label="Reserve concentration"
-          value={fmt(hhi, 3)}
-          hint={"HHI across " + priced.length + " priced pools"}
+          label="Observed pool reserve HHI"
+          value={fmt(distribution.hhi, 3)}
+          hint={
+            distribution.comparable +
+            " comparable · " +
+            distribution.outsideWindow +
+            " older"
+          }
         />
         <Stat
           label="Holders"
@@ -65,42 +66,85 @@ export default async function Page({
           }
         />
       </div>
-      <Panel title="Liquidity distribution">
-        <div className="table-scroll" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th>Pool</th>
-                <th>Protocol</th>
-                <th>Mint role</th>
-                <th>Pool reserve</th>
-                <th>Share</th>
-                <th>Observation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.pools.map((p) => (
-                <tr key={p.address}>
-                  <td>
-                    <Link href={"/pools/" + p.address}>{p.name}</Link>
-                  </td>
-                  <td>{p.dex}</td>
-                  <td>{p.mint === mint ? "Base" : "Quote"}</td>
-                  <td>{money(p.reserve, true)}</td>
-                  <td>
-                    {p.reserve != null && total > 0
-                      ? fmt((100 * Number(p.reserve)) / total) + "%"
-                      : "—"}
-                  </td>
-                  <td>{stamp(p.captured_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <Panel
+        title="Observed pool reserve distribution"
+        action={<Badge>{distribution.freshness}</Badge>}
+      >
+        <div className="content">
+          <p>
+            Latest recorded pool observation: {stamp(distribution.asOf)}.
+            Observed pool reserves total {money(distribution.total, true)}{" "}
+            across {distribution.comparable} pools captured within the same
+            60-minute window. {distribution.outsideWindow} older or undated
+            reserve observations and {distribution.missing} missing reserves are
+            shown without a share.
+          </p>
+          {distribution.comparable === 0 && (
+            <p className="notice">
+              No comparable reserve window is available for this token. Any
+              older pool values below are historical observations only.
+            </p>
+          )}
         </div>
+        {d.pools.length === 0 ? (
+          <Empty title="No discovered pools">
+            CoinGecko has not returned a pool associated with this mint in the
+            monitored directory.
+          </Empty>
+        ) : (
+          <div className="table-scroll" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Pool</th>
+                  <th>Protocol</th>
+                  <th>Mint role</th>
+                  <th>Pool reserve</th>
+                  <th>Share</th>
+                  <th>Observation</th>
+                  <th>Coverage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.pools.map((p) => {
+                  const share = distribution.shares.get(p.address);
+                  return (
+                    <tr key={p.address}>
+                      <td>
+                        <Link href={"/pools/" + p.address}>{p.name}</Link>
+                      </td>
+                      <td>{p.dex}</td>
+                      <td>{p.mint === mint ? "Base" : "Quote"}</td>
+                      <td>{money(p.reserve, true)}</td>
+                      <td>
+                        {share == null
+                          ? "—"
+                          : Number(share) > 0 && Number(share) < 0.01
+                            ? "<0.01%"
+                            : fmt(share) + "%"}
+                      </td>
+                      <td>{stamp(p.captured_at)}</td>
+                      <td>
+                        {p.reserve == null
+                          ? "No reported reserve"
+                          : distribution.shares.has(p.address)
+                            ? "Comparable window"
+                            : p.captured_at
+                              ? "Outside window"
+                              : "No dated snapshot"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
         <SourceFoot>
-          Shares use both assets in each pool’s latest recorded USD reserve.
-          Snapshot times can differ. This measures pool fragmentation.
+          Pool reserve includes both assets; it is not the token’s own reserve.
+          Each address enters once. The comparison uses a 60-minute observation
+          window among up to 250 listed pools, so it is not an ecosystem census
+          or a historical liquidity-flow measurement.
         </SourceFoot>
       </Panel>
       <Panel title="Observable lifecycle">

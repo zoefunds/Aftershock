@@ -38,6 +38,8 @@ The [published market activity study](https://after--shock.vercel.app/reports/ma
 
 Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigations/3b7dc52d-15a5-4342-885f-267f828212b6) and toggle its aligned pools to inspect the timing on Meteora and Orca. The [SOL / USDC pool record](https://after--shock.vercel.app/pools/3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv) shows seven days of available hourly USD closes and the basis for each coverage label. A queued label corresponds to a collection job. A migration needs linked event legs and a matched study needs a qualifying withdrawal with usable comparison pools.
 
+Token Intelligence uses the case-sensitive mint address as identity. Its pool reserve concentration compares only distinct pools with reserve snapshots captured within 60 minutes of the latest listed observation; older, undated and missing values remain visible without a share. The page shows whether that observation is recent or historical. Pool reserve includes both assets and is not the token's own liquidity. The display is capped at 250 pools while the discovered-pool and protocol counts cover all registered relationships.
+
 ## First publication
 
 The first frozen study published on 12 December 2026 contains **120 discovered PumpSwap pools, 40 monitored mints and 61 qualifying withdrawals**. Keeping the earliest event per mint left 37 observations. At five minutes, 24 had at least three valid matched-control returns. The median peer-adjusted difference was **−0.66 percentage points**. At 30 minutes only six retained events had sufficient peer outcomes. Each horizon carries its own denominator.
