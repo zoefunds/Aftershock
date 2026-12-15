@@ -20,6 +20,18 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   const scale = page.getByRole("combobox", { name: "Scale", exact: true });
   await scale.selectOption("log");
   await expect(scale).toHaveValue("log");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page
+      .locator(".chart-legend")
+      .first()
+      .evaluate((legend) => {
+        const edge = legend.closest(".panel")!.getBoundingClientRect().right;
+        return [...legend.children].every(
+          (child) => child.getBoundingClientRect().right <= edge - 8,
+        );
+      }),
+  ).toBe(true);
   await page.getByRole("link", { name: "View all" }).click();
   await page.getByLabel("Pool or mint").fill("no-matching-symbol");
   await page.getByRole("button", { name: "Apply" }).click();

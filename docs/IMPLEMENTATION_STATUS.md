@@ -3,6 +3,8 @@
 
 ## Final evidence and presentation pass · 15 December
 
+The screened-default production Observatory showed $1.15 million screened withdrawals versus $407.87 million in the explicitly selected raw provider view at both 390px and 1440px. No script errors, document overflow or automated WCAG A/AA violations appeared. A phone screenshot also exposed a clipped USD/bin legend label inside the liquidity chart; the legend now wraps and places the unit on its own line at narrow widths. A phone browser regression checks every legend child remains within its panel. This chart layout correction awaits deployment.
+
 The Observatory now defaults to screened event USD, so a provider-reported $406.7 million G20/SOL observation flagged by both price divergence and reserve context does not dominate the first metric or flow chart. Readers can explicitly switch to all reported or independently validated values. The event ledger still exposes flagged observations with labels and investigation links. A browser regression checks the default selector state. Production verification is pending deployment.
 
 Commit `aa4e635` is READY on deployment `dpl_Fjo8x5bdZD41eypgrBWjZijkUZYG`. Production Liquidity Flows returned HTTP 200 at 390px and 1440px. Both views expanded from twelve to twenty-four real records with the control; the phone view could reveal all 75 bounded records and showed one independently flagged USD observation as “Flagged USD.” Both tested widths had no document overflow, script errors or automated WCAG A/AA violations. Public readiness returned `ready`, and the redacted 94-commit history scan found no leaks.
