@@ -1752,17 +1752,58 @@ details summary {
 }
 .studio-editions {
   margin-top: 16px;
-  gap: 10px;
+  display: grid;
+  gap: 9px;
 }
-.studio-editions p {
+.studio-edition {
   min-width: 0;
-  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #101c29;
 }
-.studio-editions .text-action {
+.studio-edition-kind,
+.studio-edition-meta,
+.studio-edition-mint {
   display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.studio-edition-kind {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.studio-edition-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 5px 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
   min-height: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
+}
+.studio-edition-title:hover {
+  color: var(--accent);
+}
+.studio-edition-action {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 680px) {
+  .studio-edition-title {
+    display: block;
+  }
+  .studio-edition-action {
+    display: block;
+    margin-top: 5px;
+  }
 }
 .flow-ledger-cards {
   display: none;

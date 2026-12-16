@@ -22,7 +22,7 @@ import { StudioControls } from "@/components/studio-controls";
 import Link from "next/link";
 import { reports } from "@/server/read";
 import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
-import { stamp } from "@/domain/display";
+import { short, stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Research Studio" };
 export default async function Page({
@@ -158,21 +158,49 @@ export default async function Page({
             Every edition retains its sample, time bounds, calculation method
             and source references.
           </p>
-          <div className="studio-editions stack">
+          <div className="studio-editions">
             {editions.map((e) => (
-              <p key={e.id}>
+              <div className="studio-edition" key={e.id}>
+                <span className="studio-edition-kind">
+                  {e.kind === "lifecycle"
+                    ? "Token lifecycle"
+                    : e.kind === "resilience"
+                      ? "Market resilience"
+                      : e.kind === "fragmentation"
+                        ? "Liquidity fragmentation"
+                        : e.kind === "brief"
+                          ? "Market intelligence brief"
+                          : "DEX market activity"}
+                </span>
                 <Link
-                  className="text-action"
+                  className="studio-edition-title"
                   href={
                     e.published_at
                       ? "/reports/market/" + e.id
                       : "/studio?preview=" + e.id
                   }
+                  aria-label={
+                    e.title +
+                    " · " +
+                    (e.published_at ? "Read edition" : "Review draft")
+                  }
                 >
-                  {e.title} · {stamp(e.as_of)} ·{" "}
-                  {e.published_at ? "Read edition" : "Review draft"} →
+                  {e.kind === "lifecycle"
+                    ? "Observable market lifecycle"
+                    : e.title}
+                  <span className="studio-edition-action">
+                    {e.published_at ? "Read edition" : "Review draft"} →
+                  </span>
                 </Link>
-              </p>
+                {e.mint && (
+                  <span className="studio-edition-mint" title={e.mint}>
+                    Mint {short(e.mint)} · full address in edition
+                  </span>
+                )}
+                <span className="studio-edition-meta">
+                  {stamp(e.as_of)} · {e.published_at ? "Published" : "Draft"}
+                </span>
+              </div>
             ))}
           </div>
         </div>

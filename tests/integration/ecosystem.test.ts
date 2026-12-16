@@ -19,6 +19,7 @@ import {
   publicResiliencePreview,
   publicLifecyclePreview,
   marketReport,
+  marketReports,
   publishMarkets,
   verifyMarketStudy,
 } from "../../src/server/market-study";
@@ -328,6 +329,12 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
   expect((await verifyMarketStudy(id)).digest).toBe(draft.result_digest);
   await publishMarkets(id, draft.result_digest, true);
   expect((await marketReport(id)).published_at).toBeTruthy();
+  expect(
+    (await marketReports()).find((edition) => edition.id === id),
+  ).toMatchObject({
+    kind: "lifecycle",
+    mint,
+  });
 });
 
 it("labels real coverage and queued work independently of event eligibility", async () => {

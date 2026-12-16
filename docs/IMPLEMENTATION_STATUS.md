@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Research Studio edition hierarchy · 16 December
+
+A hosted 390px screenshot showed the Research Studio publication list rendered as dense continuous links, including long lifecycle mint addresses inside titles. The list now separates research type, readable title, action, exact edition time and publication state into consistent rows. Lifecycle rows show a short canonical mint with an explicit path to the full address in the edition; the link's accessible label retains the full title. The list query reads the canonical mint from the frozen result, and an isolated PostgreSQL regression verifies that field on a published lifecycle edition. The 20-check integration file, production build and targeted phone browser test passed. Hosted visual verification is pending deployment.
+
 ## Mobile investigation evidence layout · 16 December
 
 A rendered 390px Observatory screenshot showed the shared investigation feed's withdrawal and evidence columns hidden beyond the viewport in a horizontal table. The feed now uses compact event cards at widths through 680px, exposing the pool, UTC time, withdrawal, 30-minute return, RPC receipt state and investigation action without horizontal scrolling. Wider screens retain the sortable-style evidence table. A new mobile browser regression checks the visible values and action; the existing end-to-end replay workflow was updated to follow that visible card. The complete 21-test browser suite, type check, lint and optimized build passed. A hosted visual check is still required after deployment.
