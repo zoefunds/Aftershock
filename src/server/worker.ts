@@ -87,11 +87,12 @@ export async function schedule() {
 /** Verify a bounded set of direct CoinGecko observations beyond selected investigations. */
 export async function scheduleEventEvidence(max = 4) {
   const events = await rows<{ pool: string; signature: string }>(
-    `select distinct on (e.signature,e.pool) e.pool,e.signature
+    `select e.pool,e.signature
      from liquidity_events e left join rpc_transactions r on r.signature=e.signature
      where e.signature is not null and (r.signature is null or
        (r.status not in ('found_success','found_failed','mismatch') and r.retrieved_at<now()-interval '1 day'))
-     order by e.signature,e.pool,e.t desc limit $1`,
+     group by e.pool,e.signature
+     order by max(e.t) desc,e.pool,e.signature limit $1`,
     [max],
   );
   for (const e of events)
