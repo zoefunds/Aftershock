@@ -29,6 +29,28 @@ test("public reader builds a source-linked working study without signing in", as
   ).toBeVisible();
 });
 
+test("public Studio discloses insufficient resilience and lifecycle coverage", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await page.getByLabel("Research question").selectOption("resilience");
+  await page.getByRole("button", { name: "Analyze stored evidence" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Post-withdrawal resilience" }),
+  ).toBeVisible();
+  await expect(page.getByText(/No protocol ranking is inferred/)).toBeVisible();
+  await page.getByLabel("Research question").selectOption("lifecycle");
+  await page.getByLabel("Canonical Solana mint").fill(key(11));
+  await page.getByRole("button", { name: "Analyze stored evidence" }).click();
+  await expect(page).toHaveURL(/question=lifecycle/);
+  await expect(
+    page.getByRole("heading", { name: "Analysis coverage unavailable" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open the token profile" }),
+  ).toHaveAttribute("href", "/tokens/" + key(11));
+});
+
 test("desktop navigation keeps every destination visible without scrolling", async ({
   page,
 }) => {

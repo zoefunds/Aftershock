@@ -6,10 +6,18 @@ import {
   marketReports,
   marketReport,
   publicMarketPreview,
+  publicResiliencePreview,
+  publicLifecyclePreview,
 } from "@/server/market-study";
-import type { MarketStudyKind } from "@/domain/market-study";
+import { address } from "@/domain/schemas";
 import { MarketPublication } from "@/components/market-publication";
 import { PublicStudioPreview } from "@/components/public-studio-preview";
+import { PublicResiliencePreview } from "@/components/public-resilience-preview";
+import { PublicLifecyclePreview } from "@/components/public-lifecycle-preview";
+import {
+  PublicStudioControls,
+  type PublicQuestion,
+} from "@/components/public-studio-controls";
 import { StudioControls } from "@/components/studio-controls";
 import Link from "next/link";
 import { reports } from "@/server/read";
@@ -20,12 +28,12 @@ export const metadata = { title: "Research Studio" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string; question?: string }>;
+  searchParams: Promise<{ preview?: string; question?: string; mint?: string }>;
 }) {
   const signedIn = await session(
     (await cookies()).get("aftershock_session")?.value,
   );
-  const { preview, question } = await searchParams;
+  const { preview, question, mint: requestedMint = "" } = await searchParams;
   if (preview) {
     if (!signedIn || !idSchema.safeParse(preview).success) notFound();
     const r = await marketReport(preview, true);
@@ -39,17 +47,68 @@ export default async function Page({
       </>
     );
   }
-  const kind: MarketStudyKind | null =
+  const kind: PublicQuestion | null =
     question === "activity" ||
     question === "fragmentation" ||
-    question === "brief"
+    question === "brief" ||
+    question === "resilience" ||
+    question === "lifecycle"
       ? question
       : null;
-  const [list, editions, workingAnalysis] = await Promise.all([
+  const [list, editions] = await Promise.all([
     reports(),
     marketReports("", signedIn),
-    kind ? publicMarketPreview(kind) : Promise.resolve(null),
   ]);
+  let workingAnalysis: Awaited<ReturnType<typeof publicMarketPreview>> = null;
+  let resilience: Awaited<ReturnType<typeof publicResiliencePreview>> | null =
+    null;
+  let lifecycle: Awaited<ReturnType<typeof publicLifecyclePreview>> | null =
+    null;
+  let previewError: string | null = null;
+  const mint = requestedMint.slice(0, 44);
+  if (kind === "activity" || kind === "fragmentation" || kind === "brief")
+    workingAnalysis = await publicMarketPreview(kind);
+  if (kind === "resilience") {
+    try {
+      resilience = await publicResiliencePreview();
+    } catch (error) {
+      if (error instanceof Error && error.message === "RESILIENCE_SAMPLE_LIMIT")
+        previewError =
+          "The retained event sample exceeds the bounded public analysis limit.";
+      else throw error;
+    }
+  }
+  if (kind === "lifecycle") {
+    if (!address.safeParse(mint).success)
+      previewError =
+        "Enter a valid full Solana mint address to inspect its observed lifecycle.";
+    else {
+      try {
+        lifecycle = await publicLifecyclePreview(mint);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "LIFECYCLE_COVERAGE_REQUIRED"
+        )
+          previewError =
+            "Fewer than three stored pools or two venues support this multi-DEX lifecycle question. The token profile may still have individual pool observations.";
+        else if (
+          error instanceof Error &&
+          error.message === "LIFECYCLE_MINT_MISMATCH"
+        )
+          previewError = "No stored pool relationship was found for this mint.";
+        else if (
+          error instanceof Error &&
+          ["LIFECYCLE_POOL_LIMIT", "LIFECYCLE_EVENT_LIMIT"].includes(
+            error.message,
+          )
+        )
+          previewError =
+            "This mint exceeds the bounded public analysis limits of 100 pools or 150 direct events. Inspect its token profile instead.";
+        else throw error;
+      }
+    }
+  }
   return (
     <>
       <Header eyebrow="Evidence-backed publication" title="Research Studio">
@@ -63,17 +122,7 @@ export default async function Page({
             cohort. The result shows its observation window, missingness and
             source records. It does not create or publish a report.
           </p>
-          <form className="filters" action="/studio">
-            <label>
-              Research question
-              <select name="question" defaultValue={kind ?? "activity"}>
-                <option value="activity">DEX reserve and volume</option>
-                <option value="fragmentation">Token pool fragmentation</option>
-                <option value="brief">Largest-pool sensitivity</option>
-              </select>
-            </label>
-            <button className="primary">Analyze stored evidence</button>
-          </form>
+          <PublicStudioControls question={kind} mint={mint} />
         </div>
         <SourceFoot>
           CoinGecko supplies pool observations. This working view reads stored
@@ -84,10 +133,20 @@ export default async function Page({
       {kind &&
         (workingAnalysis ? (
           <PublicStudioPreview data={workingAnalysis} />
+        ) : resilience ? (
+          <PublicResiliencePreview data={resilience} />
+        ) : lifecycle ? (
+          <PublicLifecyclePreview data={lifecycle} />
         ) : (
-          <Empty title="No multi-DEX cohort collected">
-            A working analysis needs a stored monitored cohort. Check System
-            Status for collection progress.
+          <Empty title="Analysis coverage unavailable">
+            {previewError ??
+              "A working analysis needs a stored monitored cohort. Check System Status for collection progress."}
+            {kind === "lifecycle" && address.safeParse(mint).success && (
+              <>
+                {" "}
+                <Link href={"/tokens/" + mint}>Open the token profile →</Link>
+              </>
+            )}
           </Empty>
         ))}
       <Panel title="Market research editions">

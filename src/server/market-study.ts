@@ -15,13 +15,22 @@ import {
 } from "../domain/lifecycle-study";
 import { address } from "../domain/schemas";
 export type EditionKind = MarketStudyKind | "resilience" | "lifecycle";
-async function captureResilience(asOf: string) {
+async function captureResilience(asOf: string, requireCoverage = true) {
   const inputs = await resilienceInputs(asOf);
   if (inputs.length > 500) throw new Error("RESILIENCE_SAMPLE_LIMIT");
   const result = summarizeResilience(inputs);
-  if (result.eligible < 5 || result.protocols < 2)
+  if (requireCoverage && (result.eligible < 5 || result.protocols < 2))
     throw new Error("RESILIENCE_COVERAGE_REQUIRED");
   return { inputs, result };
+}
+export async function publicResiliencePreview() {
+  const asOf = new Date().toISOString();
+  return { ...(await captureResilience(asOf, false)), asOf };
+}
+export async function publicLifecyclePreview(mint: string) {
+  address.parse(mint);
+  const asOf = new Date().toISOString();
+  return { ...(await captureLifecycle(mint, asOf)), asOf };
 }
 export async function freezeMarkets(kind: EditionKind, mint?: string) {
   return transaction(async () => {

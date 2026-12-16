@@ -15,6 +15,8 @@ import {
 import {
   freezeMarkets,
   publicMarketPreview,
+  publicResiliencePreview,
+  publicLifecyclePreview,
   marketReport,
   publishMarkets,
   verifyMarketStudy,
@@ -75,6 +77,10 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   );
   const publicPreview = await publicMarketPreview("activity");
   expect(publicPreview?.result).toMatchObject({ eligible: 6, protocols: 2 });
+  expect((await publicResiliencePreview()).result).toMatchObject({
+    kind: "resilience",
+    retained: 0,
+  });
   expect(
     (await first<{ n: number }>("select count(*)::int n from market_studies"))
       ?.n,
@@ -217,6 +223,19 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
     "Direct-event transaction association",
     "Unsupported",
   ]);
+  const beforePublicLifecycle = await first<{ n: number }>(
+    "select count(*)::int n from market_studies",
+  );
+  expect((await publicLifecyclePreview(mint)).result).toMatchObject({
+    kind: "lifecycle",
+    selected: 3,
+    eventCount: 1,
+    rpcMatched: 1,
+  });
+  expect(
+    (await first<{ n: number }>("select count(*)::int n from market_studies"))
+      ?.n,
+  ).toBe(beforePublicLifecycle?.n);
   const id = await freezeMarkets("lifecycle", mint);
   const draft = await marketReport(id, true);
   expect(draft.result).toMatchObject({
