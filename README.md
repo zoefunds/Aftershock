@@ -4,7 +4,7 @@
 
 **The investigative intelligence layer for Solana.** AFTERSHOCK connects CoinGecko market observations to Solana transactions and reproducible research. Its market directory spans multiple protocols. Deep liquidity forensics follows protocols for which the direct event endpoint has been verified.
 
-The desktop workspace keeps the ten core research routes visible and places eight supporting pages in an expandable Reference group. The sidebar can collapse to an icon rail; the choice persists locally. Its links scroll independently on shorter desktop screens so the collapse control stays visible. Tablet and phone widths use an accessible menu. Shared pagination separates page position from controls, including on narrow screens. The Solana scope badge is an interface symbol rather than a claim of official branding.
+The desktop workspace groups its ten core research routes under a collapsible Workspace heading and eight supporting pages under a collapsible Reference heading. The full sidebar also collapses to an icon rail; that choice persists locally. Its links scroll independently on shorter desktop screens so the collapse control stays visible. Tablet and phone widths use an accessible menu with the same working groups. Shared pagination keeps page position separate from the previous and next controls, including on narrow screens. The interface uses a locally bundled Inter variable font, consistent type scale and tabular numbers for data. The Solana scope badge is an interface symbol rather than a claim of official branding.
 
 ## Judge walkthrough · start here
 

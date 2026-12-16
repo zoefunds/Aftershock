@@ -57,6 +57,7 @@ const resources = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
     [collapsed, setCollapsed] = useState(false),
+    [workspaceOpen, setWorkspaceOpen] = useState(true),
     [referenceOpen, setReferenceOpen] = useState(() =>
       resources.some((item) => path.startsWith(item.href)),
     ),
@@ -156,8 +157,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <nav className="sidebar-nav" aria-label="Workspace">
-        <div className="nav-label">Workspace</div>
-        {links(navigation)}
+        <button
+          className="nav-label nav-section-toggle"
+          type="button"
+          aria-expanded={workspaceOpen}
+          aria-controls="workspace-links"
+          onClick={() => setWorkspaceOpen((open) => !open)}
+        >
+          <span>Workspace</span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+        <div
+          id="workspace-links"
+          className="nav-section-links"
+          hidden={!workspaceOpen && !collapsed}
+        >
+          {links(navigation)}
+        </div>
         <button
           className="nav-label nav-section-toggle second"
           type="button"

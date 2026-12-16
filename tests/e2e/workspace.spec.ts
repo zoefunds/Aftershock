@@ -26,7 +26,7 @@ test("application routes keep readable layouts across desktop and phone", async 
     "/status",
     "/help",
   ];
-  for (const width of [1440, 390]) {
+  for (const width of [320, 390, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
       const response = await page.goto(route);
@@ -40,6 +40,44 @@ test("application routes keep readable layouts across desktop and phone", async 
       ).toBe(true);
     }
   }
+});
+
+test("sidebar sections and icon rail remain usable without crowding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/markets");
+  const sidebar = page.locator(".shell > aside");
+  await expect(sidebar.getByRole("link", { name: "Markets" })).toBeVisible();
+  await sidebar.getByRole("button", { name: "Reference" }).click();
+  await expect(
+    sidebar.getByRole("link", { name: "Methodology" }),
+  ).toBeVisible();
+  await sidebar.getByRole("button", { name: "Workspace" }).click();
+  await expect(sidebar.getByRole("link", { name: "Markets" })).toBeHidden();
+  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(sidebar.getByRole("link", { name: "Markets" })).toBeVisible();
+  await expect(
+    sidebar.getByRole("link", { name: "Methodology" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 2,
+    ),
+  ).toBe(true);
+  await sidebar.getByRole("button", { name: "Expand sidebar" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Markets" }),
+  ).toBeHidden();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Workspace" })
+    .click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Markets" }),
+  ).toBeVisible();
 });
 
 test("Observatory summary keeps separate readable metrics at desktop and phone widths", async ({
