@@ -61,9 +61,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
     menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     applyReaderSettings();
+    const restoreNavigation = window.setTimeout(() =>
+      setCollapsed(
+        window.localStorage.getItem("aftershock-nav-collapsed") === "true",
+      ),
+    );
     window.addEventListener("aftershock-reader-settings", applyReaderSettings);
     window.addEventListener("storage", applyReaderSettings);
     return () => {
+      window.clearTimeout(restoreNavigation);
       window.removeEventListener(
         "aftershock-reader-settings",
         applyReaderSettings,
@@ -71,6 +77,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       window.removeEventListener("storage", applyReaderSettings);
     };
   }, []);
+  const toggleNavigation = () => {
+    setCollapsed((value) => {
+      window.localStorage.setItem("aftershock-nav-collapsed", String(!value));
+      return !value;
+    });
+  };
   useEffect(() => {
     if (path === "/") return;
     const update = () =>
@@ -170,13 +182,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <aside>{nav}</aside>
+      <aside>
+        {nav}
+        <button
+          className="sidebar-collapse"
+          onClick={toggleNavigation}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={17} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={17} aria-hidden="true" />
+          )}
+          <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
+        </button>
+      </aside>
       <div className="workspace">
         <header className="topbar">
           <button
             className="icon-button collapse"
             aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={toggleNavigation}
           >
             {collapsed ? (
               <PanelLeftOpen size={18} />

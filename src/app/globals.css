@@ -76,7 +76,7 @@ svg {
 }
 .shell {
   display: grid;
-  grid-template-columns: 354px minmax(0, 1fr);
+  grid-template-columns: 258px minmax(0, 1fr);
   min-height: 100vh;
 }
 .workspace {
@@ -112,7 +112,7 @@ svg {
   font-weight: 800;
 }
 .scope {
-  margin: 18px 1px 20px;
+  margin: 12px 1px 14px;
   padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -156,17 +156,17 @@ svg {
   margin: 0 10px 8px;
 }
 .nav-label.second {
-  margin-top: 20px;
+  margin-top: 13px;
 }
 .nav-link {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 30px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 520;
   border-radius: 6px;
   position: relative;
@@ -202,6 +202,24 @@ svg {
   color: var(--text);
   font-size: 13px;
   margin-top: 4px;
+}
+.sidebar-collapse {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 9px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 12px;
+}
+.sidebar-collapse:hover {
+  background: #162432;
+  color: var(--text);
 }
 .topbar {
   height: 61px;
@@ -761,20 +779,25 @@ footer {
   margin-top: 25px;
 }
 .shell > aside nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 .shell > aside .nav-label {
   grid-column: 1 / -1;
 }
 .shell.collapsed > aside nav {
-  display: block;
+  display: flex;
 }
 .collapsed aside .nav-link,
 .collapsed aside .brand {
   justify-content: center;
+}
+.collapsed aside .sidebar-collapse {
+  justify-content: center;
+}
+.collapsed aside .sidebar-collapse span {
+  display: none;
 }
 .menu-dialog,
 .search-dialog {

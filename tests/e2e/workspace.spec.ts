@@ -2,6 +2,46 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { key } from "../fixtures";
 
+test("application routes keep readable layouts across desktop and phone", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const routes = [
+    "/observatory",
+    "/markets",
+    "/dex",
+    "/investigations",
+    "/event-replay",
+    "/flows",
+    "/tokens",
+    "/research",
+    "/studio",
+    "/reports",
+    "/guide",
+    "/updates",
+    "/workspace",
+    "/settings",
+    "/integrity",
+    "/methodology",
+    "/status",
+    "/help",
+  ];
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response?.status(), route).toBe(200);
+      await expect(page.locator("main h1").first()).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 2,
+        ),
+        `${route} at ${width}px`,
+      ).toBe(true);
+    }
+  }
+});
+
 test("public reader builds a source-linked working study without signing in", async ({
   page,
 }) => {
@@ -51,7 +91,7 @@ test("public Studio discloses insufficient resilience and lifecycle coverage", a
   ).toHaveAttribute("href", "/tokens/" + key(11));
 });
 
-test("desktop navigation keeps every destination visible without scrolling", async ({
+test("desktop navigation fits a tall viewport and keeps compact views accessible", async ({
   page,
 }) => {
   await page.goto("/markets?page=2");
@@ -59,16 +99,26 @@ test("desktop navigation keeps every destination visible without scrolling", asy
     await page.setViewportSize({ width: 1440, height });
     const fit = await page.locator(".shell > aside").evaluate((aside) => {
       const last = aside.querySelector('.nav-link[href="/help"]')!;
-      return (
-        aside.scrollHeight <= aside.clientHeight &&
-        last.getBoundingClientRect().bottom <= window.innerHeight &&
-        [...aside.querySelectorAll(".nav-link span")].every(
+      return {
+        fits:
+          aside.querySelector("nav")!.scrollHeight <=
+          aside.querySelector("nav")!.clientHeight,
+        labels: [...aside.querySelectorAll(".nav-link span")].every(
           (label) => label.getBoundingClientRect().height < 22,
-        )
-      );
+        ),
+        last: last.getBoundingClientRect().bottom,
+      };
     });
-    expect(fit).toBe(true);
+    expect(fit.labels).toBe(true);
+    if (height === 900) expect(fit.fits).toBe(true);
+    else await expect(page.locator('aside a[href="/help"]')).toBeAttached();
   }
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.locator(".shell")).toHaveClass(/collapsed/);
+  await page.reload();
+  await expect(page.locator(".shell")).toHaveClass(/collapsed/);
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect(page.locator(".shell")).not.toHaveClass(/collapsed/);
   const position = page.locator(".pagination > .muted");
   const previous = page.getByRole("link", { name: "← Previous page" });
   expect(
