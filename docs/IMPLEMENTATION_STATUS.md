@@ -1,5 +1,12 @@
 # Implementation status
+
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
+
+## Current completion estimate · 16 December, 10:15 UTC
+
+Approximately **80% of the full requested scope** is implemented and verified. This is an engineering estimate, not a weighted count of checklist rows. All twelve P0 entries below have a working, evidence-backed implementation within their stated coverage boundaries. The remaining work is concentrated in data-dependent P1 forensics, sampled transaction verification, sustained operational checks and P2 research features. A feature with insufficient evidence is not counted as complete.
+
+A read-only production check found 40/40 active pools with snapshots captured in the preceding hour and 40/40 with closed price candles in the last seven days (15,340 stored bars). All 40 active pool history checks were `available`. Stored trade-window records included 1,104 complete and six partial windows; these are windows, not distinct pools. Holder observations existed for 29 of 31 distinct active base mints. Exact token-account deltas had been inspected for 63 of 768 successful finalized RPC receipts. Eleven enrichment jobs were queued at the read. The public status endpoint reported CoinGecko and Solana RPC healthy, six of six eligible direct-event pools with recent completed coverage and no due jobs at its 10:00 UTC cutoff. These are dated monitored-sample measurements and will change as collection runs; they do not imply complete Solana coverage.
 
 ## Cross-DEX mobile intelligence · 16 December
 
@@ -143,8 +150,6 @@ The public read-only form now also exposes 30-minute withdrawal resilience and c
 
 The Studio formerly made its primary research action look operator-only because draft creation and permanent publication write frozen records. A new public, read-only form now calculates three working questions from the latest stored CoinGecko cohort using the same deterministic domain engine as reviewed editions. It reports selected and comparable denominators, group shares, missingness, source IDs, capture times, pool links and, for the long-tail brief, largest-pool sensitivity. It labels the result changeable and does not insert a study or expose the publication action. An isolated PostgreSQL check confirms the preview leaves the market-studies count unchanged. A browser workflow runs two questions without sign-in and inspects the source table. Operator freeze and publication remain protected. Commit `dd80991` is READY. Anonymous production activity, fragmentation and brief views returned HTTP 200 with zero script errors or document overflow. The working activity view had 40 selected pools, 37 comparable marks and 12 protocols at the observed cutoff; these numbers can change with collection and are not frozen research claims. Public readiness returned `ready`. An anonymous administrative study POST was rejected with HTTP 403; a redacted full-history scan found no leaks across 112 commits.
 
-
-
 ## Token lifecycle evidence · 16 December
 
 The token profile formerly listed only source-dated pool creations and qualifying withdrawals. It now includes the latest 60 collected CoinGecko direct additions and removals across the mint's base and quote pools, linking each to its investigation when eligible or exact Solana transaction otherwise. A successful receipt label requires that the stored finalized transaction lists the relevant pool account. The timeline explicitly states its 150-creation and 60-event bounds and distinguishes the first provider-dated pool in the sample from mint creation or complete history. A PostgreSQL test checks a stored addition, source ID and matched receipt; a browser workflow checks addition/removal presentation and transaction links. Commit `33828a0` deployed READY as `dpl_GRAqxqXshW4mD4D7gsSZqf25wYdG`. An anonymous production ORDYNALS token profile rendered 47 lifecycle rows, including 23 direct additions and 14 removals, with 37 exact transaction links. That point-in-time check does not establish a complete lifetime history.
@@ -278,54 +283,59 @@ At 13:00 UTC, the first run under the raised ceiling processed 48 jobs in 34 sec
 ### Stale discovery cutoff remediation · 13 December
 
 Read-only production inspection found seven terminal `JOB_FAILED` liquidity jobs with `lo > hi`. Each came from a delayed discovery cutoff after a newer complete liquidity poll had advanced the pool's coverage. All seven pools had complete coverage through or beyond the failed job's cutoff. The scheduler now skips reversed windows, and the worker completes any previously queued reversed window without requesting CoinGecko or writing false coverage. Public status classifies the retained historical rows as obsolete cutoffs. An isolated PostgreSQL regression exercises the scheduler guard, worker guard and status classification. The failure records are preserved for audit. Commit `007c7118fcd13932b0f8bfc08ecec994cfdb44e5` is READY on `dpl_ATeUqdDxyMs2DA6N5YkuEFjGeF1j`; the public status page returned HTTP 200 with the corrected label and readiness returned HTTP 200.
+
 ## Release gates
 
 ### Current scope checklist
 
 `Verified` means the named, limited capability is implemented, connected to real data and checked. `Partial` means the wider requested scope still lacks evidence. The requirement-level evidence is in [the release audit](../AUDIT_REPORT.md).
 
-| Priority | Requirement | Status and boundary |
-| --- | --- | --- |
-| P0 | Solana-wide multi-DEX discovery | Verified for the rotating CoinGecko directory sample; not an ecosystem census. |
-| P0 | Unified normalization and provenance | Verified in source records, pool/mint identities and additive migrations. |
-| P0 | Dynamic protocol capability registry | Verified for observed pool and protocol coverage. |
-| P0 | Multi-DEX Observatory | Verified for monitored markets with freshness and denominator labels. |
-| P0 | Token-to-pool relationships | Verified by canonical mint with source and RPC account checks. |
-| P0 | Deep forensics for supported CoinGecko protocols | Verified for PumpSwap and Meteora DAMM v2; missing historical windows remain explicit. |
-| P0 | Market Event Replay | Verified on recorded events, synchronized multi-pool series and transaction links. |
-| P0 | Solana transaction evidence | Verified finalized receipts and supported instruction/vault comparisons; USD valuation is separate. |
-| P0 | Cross-DEX market comparisons | Verified 40-pool activity edition; the resilience edition has zero eligible matched cross-DEX pairs. |
-| P0 | Evidence-backed Research Studio | Verified for operator-reviewed immutable shock, activity, fragmentation, resilience, long-tail brief and token lifecycle editions. Arbitrary public method configuration and evidence-dependent migration/propagation templates remain restricted. |
-| P0 | Genuine published research | Verified original shock, activity, resilience, brief and lifecycle editions with reproducible inputs and limits. |
-| P0 | Functional production deployment | Verified Vercel alias, PostgreSQL migrations, scheduler and public readiness. |
-| P1 | Liquidity flow visualization and migration intelligence | Partial: observed flow and candidates exist; verified transfer trails are missing. |
-| P1 | Multi-pool replay | Verified for stored synchronized series and URL-persistent selectors. |
-| P1 | Token lifecycle | Verified for a published, source-dated observed multi-venue pool/event timeline; complete launchpad and first-ever activity remain unverified. |
-| P1 | DEX resilience | Partial: method and edition work; current data have no comparable cross-DEX matched pairs. |
-| P1 | Additional verified adapters | Partial: broader market adapters exist; live Raydium CLMM and Orca Whirlpool withdrawals plus one historical Raydium CPMM withdrawal decoded with pool/program/vault checks, but full protocol event coverage is unverified. |
-| P2 | Propagation, extended graphs, automated publication and onchain registration | Deferred until evidence and release capacity permit. |
+| Priority | Requirement                                                                  | Status and boundary                                                                                                                                                                                                                                |
+| -------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Solana-wide multi-DEX discovery                                              | Verified for the rotating CoinGecko directory sample; not an ecosystem census.                                                                                                                                                                     |
+| P0       | Unified normalization and provenance                                         | Verified in source records, pool/mint identities and additive migrations.                                                                                                                                                                          |
+| P0       | Dynamic protocol capability registry                                         | Verified for observed pool and protocol coverage.                                                                                                                                                                                                  |
+| P0       | Multi-DEX Observatory                                                        | Verified for monitored markets with freshness and denominator labels.                                                                                                                                                                              |
+| P0       | Token-to-pool relationships                                                  | Verified by canonical mint with source and RPC account checks.                                                                                                                                                                                     |
+| P0       | Deep forensics for supported CoinGecko protocols                             | Verified for PumpSwap and Meteora DAMM v2; missing historical windows remain explicit.                                                                                                                                                             |
+| P0       | Market Event Replay                                                          | Verified on recorded events, synchronized multi-pool series and transaction links.                                                                                                                                                                 |
+| P0       | Solana transaction evidence                                                  | Verified finalized receipts and supported instruction/vault comparisons; USD valuation is separate.                                                                                                                                                |
+| P0       | Cross-DEX market comparisons                                                 | Verified 40-pool activity edition; the resilience edition has zero eligible matched cross-DEX pairs.                                                                                                                                               |
+| P0       | Evidence-backed Research Studio                                              | Verified for operator-reviewed immutable shock, activity, fragmentation, resilience, long-tail brief and token lifecycle editions. Arbitrary public method configuration and evidence-dependent migration/propagation templates remain restricted. |
+| P0       | Genuine published research                                                   | Verified original shock, activity, resilience, brief and lifecycle editions with reproducible inputs and limits.                                                                                                                                   |
+| P0       | Functional production deployment                                             | Verified Vercel alias, PostgreSQL migrations, scheduler and public readiness.                                                                                                                                                                      |
+| P1       | Liquidity flow visualization and migration intelligence                      | Partial: observed flow and candidates exist; verified transfer trails are missing.                                                                                                                                                                 |
+| P1       | Multi-pool replay                                                            | Verified for stored synchronized series and URL-persistent selectors.                                                                                                                                                                              |
+| P1       | Token lifecycle                                                              | Verified for a published, source-dated observed multi-venue pool/event timeline; complete launchpad and first-ever activity remain unverified.                                                                                                     |
+| P1       | DEX resilience                                                               | Partial: method and edition work; current data have no comparable cross-DEX matched pairs.                                                                                                                                                         |
+| P1       | Additional verified adapters                                                 | Partial: broader market adapters exist; live Raydium CLMM and Orca Whirlpool withdrawals plus one historical Raydium CPMM withdrawal decoded with pool/program/vault checks, but full protocol event coverage is unverified.                       |
+| P2       | Propagation, extended graphs, automated publication and onchain registration | Deferred until evidence and release capacity permit.                                                                                                                                                                                               |
 
 ### Release verification
 
-| Gate | Current evidence |
-| --- | --- |
-| Install and run | Anonymous clean clone, pinned Node/pnpm, PostgreSQL 16, migrations, authenticated probe, bootstrap, worker, publication and reproduction verified. See the public-clone record below. |
-| Market coverage | Dynamic CoinGecko directory, dedicated direct events on two protocols, seven-day hourly candles and mint-aware stored evidence. The production scheduler runs every 15 minutes; current freshness and backlog are shown on the live status page. |
-| Market investigation and publication | Public Report 001 preserves a real shock study. The second immutable edition covers 40 pools across 11 protocols. Replay, RPC evidence, peer comparisons, corrections and digest verification have executable checks. |
-| Submission materials | Live application, public Git, original research, four product screenshots and a narrated walkthrough are accessible. All external filing and video upload belong to the entrant. |
-| Hosted CI | GitHub reported an account billing lock. Local unit, PostgreSQL integration, browser, type, lint and build checks run independently. |
-| Optional coverage | Program-specific event decoding has live positive checks for PumpSwap, DAMM v2, one sampled Raydium CLMM withdrawal, one historical Raydium CPMM withdrawal and two sampled Orca Whirlpool withdrawals. A candidate migration requires both event legs. Full launchpad histories, verified transfer-path migrations, advanced propagation and onchain report registration have no release claim. |
+| Gate                                 | Current evidence                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Install and run                      | Anonymous clean clone, pinned Node/pnpm, PostgreSQL 16, migrations, authenticated probe, bootstrap, worker, publication and reproduction verified. See the public-clone record below.                                                                                                                                                                                                            |
+| Market coverage                      | Dynamic CoinGecko directory, dedicated direct events on two protocols, seven-day hourly candles and mint-aware stored evidence. The production scheduler runs every 15 minutes; current freshness and backlog are shown on the live status page.                                                                                                                                                 |
+| Market investigation and publication | Public Report 001 preserves a real shock study. The second immutable edition covers 40 pools across 11 protocols. Replay, RPC evidence, peer comparisons, corrections and digest verification have executable checks.                                                                                                                                                                            |
+| Submission materials                 | Live application, public Git, original research, four product screenshots and a narrated walkthrough are accessible. All external filing and video upload belong to the entrant.                                                                                                                                                                                                                 |
+| Hosted CI                            | GitHub reported an account billing lock. Local unit, PostgreSQL integration, browser, type, lint and build checks run independently.                                                                                                                                                                                                                                                             |
+| Optional coverage                    | Program-specific event decoding has live positive checks for PumpSwap, DAMM v2, one sampled Raydium CLMM withdrawal, one historical Raydium CPMM withdrawal and two sampled Orca Whirlpool withdrawals. A candidate migration requires both event legs. Full launchpad histories, verified transfer-path migrations, advanced propagation and onchain report registration have no release claim. |
 
 The entries below preserve dated development checkpoints.
 
 ## Foundation and first collection
+
 Migrations applied twice to a private PostgreSQL 16 database. The first attempt caught a reserved SQL identifier before any migration was applied. Corrected and reran successfully. TypeScript check passed. The live Analyst probe and private bootstrap succeeded. The first cohort persisted 120 discovered pools, 40 monitored distinct base mints, 90 liquidity observations and 61 qualifying removals across 37 pools. All 40 initial liquidity jobs completed. Counts describe this snapshot only. Enrichment and publication gates are still open.
 
 ## Analytical pipeline
+
 All 61 initial events now have five persisted horizon records. A separate live smoke run passed: 8 liquidity observations, 300 range trades, 10 OHLCV bars, 12 benchmark points and a successful finalized transaction with the pool address present. At 30 minutes, 14 of the initial 61 events have a usable matched return before selecting the primary event per token. Missing historical reserve and control outcomes remain visible. The first report requires frozen study generation and review.
 
 ## Publication and first deployment
+
 Reviewed three actual provider records against the stored provider ID, kind, signature, timestamp and amount. All three had a successful finalized RPC transaction and matched pool account. Independently recomputing the ALM / SOL five-minute return from the stored closes yielded +0.715116%. The frozen cohort retained 37 tokens from 61 events, with 24 valid five-minute peer comparisons. An independent ordered-median calculation returned −0.657808 pp. The draft input and stored digest matched. Operator sign-in, exact preview, source inspection and explicit reviewed publication produced revision 1.
+
 - Public origin: https://after--shock.vercel.app (two hyphens).
 - Published revision: https://after--shock.vercel.app/reports/anatomy-of-a-liquidity-shock-cbd279457a/1
 - Hosted PostgreSQL: Neon Free through Vercel Marketplace. Vercel team verified Hobby. First transactional restore to the empty database preserved 120 pools, 61 investigations and 1 report revision.
@@ -333,6 +343,7 @@ Reviewed three actual provider records against the stored provider ID, kind, sig
 - 11 deterministic analytics/schema/RPC tests and 7 PostgreSQL/provider integration scenarios passed on the first complete test run. Browser and regression tests are ongoing.
 
 ## Browser and security gate
+
 The browser suite found an SVG title hydration mismatch and horizontal overflow in the ledger and zoomed top bar. Fixed title serialization, scoped the accessible table label and added container-aware layout. A rebuilt production app passed all three browser scenarios, covering search, filter, replay, clipboard, operator correction, CSRF denial, invalid requests, 360/768/1440px viewports, 200% zoom and WCAG A/AA automated checks. PostgreSQL and synthetic upstream regression tests passed independently. Production dependency audit reported zero known vulnerabilities. Gitleaks scanned the then-current Git history with redaction and reported zero findings.
 
 ## Multi-DEX amendment audit and release tracker
@@ -345,9 +356,11 @@ The original event, pool, trade, RPC and frozen research records can be retained
 - P2 pending · propagation, advanced decoders and registration. Never infer migration from reserve USD changes alone.
 
 ### Ecosystem foundation release
+
 Live local and hosted discovery both persisted 217 pools and selected 40 across 12 DEXes. The hosted validation retrieved actual direct-event records and matched RPC evidence for both documented protocols. Additive migrations retain historical cohorts and Report 001. New read models power protocol reserve shares, token profiles, observed liquidity flows, candidate migration pairs, pool coverage states, and the market filters. The first post-migration test run passed 13 unit and 7 PostgreSQL integration tests. Hosted browser and scheduler checks are still in progress.
 
 ## Public-clone and research checks · 12 December
+
 A brand-new unauthenticated clone used Node 24.15.0, the pinned pnpm, a separate native PostgreSQL 16 cluster and the README commands. Live probe initially found zero trades in a quiet current window. The corrected verifier inspected a closed interval with real OHLCV volume within a hard call cap; it found three trades and matched a finalized transaction. Bootstrap collected 192 pools, selected 50, and discovery sampled 13 DEXes. The worker enriched 26 actual qualifying withdrawals. Ten retained observations were frozen, reproduced and published in the independent test installation. Local readiness and revision requests returned 200. Docker Compose syntax is provided; the Docker daemon was unavailable here.
 
 Current comparison release passed 14 unit tests, 8 PostgreSQL integration tests, type checking, lint, a production build and three Playwright scenarios. The new PostgreSQL scenario exercises partial DEX failure, shared-mint pool deduplication, eligible denominators, unsupported direct events and frozen market editions. Hosted scheduler history showed successful automatic runs at 15:15, 15:30 and 15:45 UTC. GitHub Actions did not start its runner because GitHub returned an account billing lock. Local tests remain available without buying a service.
