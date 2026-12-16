@@ -983,6 +983,20 @@ label {
 .article-card .text-action {
   margin-top: 8px;
 }
+.article-card.edition-card h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: normal;
+}
+.edition-card .edition-mint {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.edition-card .edition-attribution {
+  margin-top: 14px;
+}
 .meta-list {
   margin: 0;
   display: grid;

@@ -3,6 +3,7 @@ import { marketReports } from "@/server/market-study";
 import { studies } from "@/server/read";
 import { title } from "@/server/study";
 import { Badge, Header, Empty, Attribution } from "@/components/ui";
+import { EditionCard } from "@/components/edition-card";
 import { stamp } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Research Lab" };
@@ -16,19 +17,7 @@ export default async function Page() {
       </Header>
       <div className="sections">
         {editions.map((e) => (
-          <article className="article-card" key={e.id}>
-            <Badge tone="green">Published study</Badge>
-            <h2>{e.title}</h2>
-            <p>
-              {stamp(e.as_of)} · {e.kind}
-            </p>
-            <Link className="text-action" href={"/reports/market/" + e.id}>
-              Inspect the edition →
-            </Link>
-            <div>
-              <Attribution />
-            </div>
-          </article>
+          <EditionCard edition={e} action="Inspect the edition" key={e.id} />
         ))}
         {list.map((s) => (
           <article className="article-card" key={s.id}>

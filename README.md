@@ -241,6 +241,8 @@ Anyone can use [Research Studio](https://after--shock.vercel.app/studio) without
 
 The Studio edition list distinguishes published research from operator drafts and shows each edition's research type and exact UTC cutoff. Lifecycle entries use a short mint in the list for readability; the linked immutable edition displays the full canonical mint and its source-backed pool relationships.
 
+The public [Research Lab](https://after--shock.vercel.app/research) and [Published Reports](https://after--shock.vercel.app/reports) use the same frozen-edition card structure, including publication time, research type, mint identity where applicable, CoinGecko attribution and a direct report link.
+
 ## Investigate data quality
 
 Open [Data Integrity](https://after--shock.vercel.app/integrity) to compare reported event values, values remaining after anomaly screens, and independently reviewed USD. Inspect the [UOF / SOL withdrawal](https://after--shock.vercel.app/investigations/1795de50-fb98-48f2-86db-64f5c6d0341c#valuation) to see why precise onchain quantities can coexist with an unresolved USD valuation. The [frozen sensitivity supplement](https://after--shock.vercel.app/reports/market/3d080f69-0c54-49bd-8f26-6f4d90a79226/sensitivity/1) measures the impact of a single reported reserve on a 40-pool edition. [Validation rules](DATA_INTEGRITY.md) · [Reproduction](RESEARCH_REPRODUCIBILITY.md) · [Audit](AUDIT_REPORT.md)
