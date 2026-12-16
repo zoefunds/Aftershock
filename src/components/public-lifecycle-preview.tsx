@@ -24,9 +24,9 @@ export function PublicLifecyclePreview({ data }: { data: Preview }) {
           <p className="sub">
             The earliest provider-dated pool in this sample appeared at{" "}
             {stamp(r.earliestPool?.t)}. Direct events are CoinGecko
-            observations; {r.rpcMatched} of {r.eventCount}
-            signatures have a stored successful finalized receipt containing the
-            pool account. That association does not verify USD valuation.
+            observations; {r.rpcMatched} of {r.eventCount} signatures have a
+            stored successful finalized receipt containing the pool account.
+            That association does not verify USD valuation.
           </p>
         </div>
         <div className="stats content">
