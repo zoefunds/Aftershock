@@ -153,6 +153,39 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       );
     }
   });
+  it("moves to older receipt evidence when today's newest job is already scheduled", async () => {
+    const pool = key(1);
+    const newest = key(233, 64);
+    const older = key(234, 64);
+    const source = await first<{ id: string }>(
+      "select id from source_records limit 1",
+    );
+    await rows(
+      `insert into liquidity_events(pool,provider_id,signature,t,kind,usd,source_id)
+       values($1,'receipt-newest-test',$2,now(),'add',10,$4),
+             ($1,'receipt-older-test',$3,now()-interval '1 second','add',10,$4)`,
+      [pool, newest, older, source!.id],
+    );
+    try {
+      expect(await scheduleEventEvidence(1)).toBe(1);
+      expect(await scheduleEventEvidence(1)).toBe(1);
+      const scheduled = await rows<{ signature: string }>(
+        "select payload->>'signature' signature from jobs where kind='verify_event' and payload->>'signature'=any($1::text[]) order by signature",
+        [[newest, older]],
+      );
+      expect(scheduled.map((job) => job.signature)).toEqual(
+        [newest, older].sort(),
+      );
+    } finally {
+      await rows(
+        "delete from jobs where kind='verify_event' and payload->>'signature'=any($1::text[])",
+        [[newest, older]],
+      );
+      await rows(
+        "delete from liquidity_events where provider_id in ('receipt-newest-test','receipt-older-test')",
+      );
+    }
+  });
   it("reclaims only expired raw archives before enforcing storage headroom", async () => {
     const oldSource = await first(
       "insert into source_records(provider,endpoint,digest) values('coingecko','test:expired','expired') returning id",
