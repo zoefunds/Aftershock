@@ -30,6 +30,8 @@ Token Intelligence also compares source-scoped CoinGecko USD price marks for the
 
 The token profile initially renders 25 of its up to 250 listed pool rows and reveals further real rows in 25-row steps. The reserve distribution, concentration and price comparison always use the full eligible sample, and the visible-row count states this distinction. This keeps large cross-DEX token profiles navigable on phones without changing their calculations.
 
+The lifecycle timeline likewise shows the first source-dated milestone and the latest 20 records, then reveals older records in 20-row steps. Its status reports the total source-dated milestones and the hidden count. This presentation does not remove older events from research capture or change the claim that the first observed pool is not the mint's creation time.
+
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
 The settings page can clear the local profile, saved links and update read state after a confirmation. It does not alter published research or server records.

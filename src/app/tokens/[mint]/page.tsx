@@ -1,5 +1,6 @@
 import { CopyAction } from "@/components/actions";
 import { TokenPoolLedger } from "@/components/token-pool-ledger";
+import { TokenLifecycleTimeline } from "@/components/token-lifecycle-timeline";
 import { mintIdentity } from "@/domain/identity";
 import { tokenReserveDistribution } from "@/domain/token-distribution";
 import {
@@ -191,48 +192,37 @@ export default async function Page({
             60 collected direct liquidity events. Earlier or unindexed activity
             may be absent; this is not the mint creation time.
           </p>
-          {[
-            ...d.history.map((p) => ({
-              t: p.t,
-              label: "Pool creation",
-              name: p.name,
-              href: "/pools/" + p.address,
-              dex: p.dex,
-            })),
-            ...d.events.map((e) => ({
-              t: e.t,
-              label:
-                e.kind === "add"
-                  ? "Observed liquidity addition"
-                  : "Observed liquidity removal",
-              name: e.name,
-              href: e.id
-                ? "/investigations/" + e.id
-                : "https://explorer.solana.com/tx/" + e.signature,
-              dex: e.dex,
-              evidence:
-                "CoinGecko " +
-                e.source_id.slice(0, 8) +
-                " · " +
-                (e.receipt === "found_success"
-                  ? "successful receipt associated"
-                  : "receipt " +
-                    (e.receipt?.replaceAll("_", " ") || "not checked")),
-            })),
-          ]
-            .sort((a, b) => a.t.localeCompare(b.t))
-            .map((x, i) => (
-              <div className="lifecycle-row" key={i}>
-                <time>{stamp(x.t)}</time>
-                <span>
-                  {x.label} · {x.dex}
-                  {"evidence" in x && typeof x.evidence === "string" && (
-                    <small className="subline">{x.evidence}</small>
-                  )}
-                </span>
-                <Link href={x.href}>{x.name} ↗</Link>
-              </div>
-            ))}
+          <TokenLifecycleTimeline
+            rows={[
+              ...d.history.map((p) => ({
+                t: p.t,
+                label: "Pool creation",
+                name: p.name,
+                href: "/pools/" + p.address,
+                dex: p.dex,
+              })),
+              ...d.events.map((e) => ({
+                t: e.t,
+                label:
+                  e.kind === "add"
+                    ? "Observed liquidity addition"
+                    : "Observed liquidity removal",
+                name: e.name,
+                href: e.id
+                  ? "/investigations/" + e.id
+                  : "https://explorer.solana.com/tx/" + e.signature,
+                dex: e.dex,
+                evidence:
+                  "CoinGecko " +
+                  e.source_id.slice(0, 8) +
+                  " · " +
+                  (e.receipt === "found_success"
+                    ? "successful receipt associated"
+                    : "receipt " +
+                      (e.receipt?.replaceAll("_", " ") || "not checked")),
+              })),
+            ].sort((a, b) => a.t.localeCompare(b.t))}
+          />
         </div>
         {!d.history.length && !d.events.length && (
           <Empty title="Awaiting lifecycle evidence">
