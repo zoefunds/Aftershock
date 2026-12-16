@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Token discovery continuation · 16 December
+
+The mint directory formerly stopped after its first 100 rows. It now uses stable server-side pages of 100 with next/previous navigation, preserves the symbol or mint search, and distinguishes exhausted pages from zero-match searches. The query keeps base and quote membership deduplicated by mint/pool pair. An isolated PostgreSQL regression checks 105 distinct mints across two pages with no repeated identity, plus an exhausted page. A browser workflow checks search and empty states. Lint, typecheck, production build and all 14 browser workflows passed locally. Production release verification follows.
+
 ## Event Replay discovery · 16 December
 
 The Event Replay selector previously showed only the first 50 recent cases. It now shares the real Investigations filter controls and traverses the event ledger in bounded cursor pages of 20, preserving protocol, time window, search, severity, transaction state and sort selection. Reapplying a filter clears the old cursor. The original investigation and replay reader remains intact. A browser workflow verifies a real case link, filtered empty state and reset; formatting, lint, typecheck, production build, 58 unit, 39 PostgreSQL integration and all 13 browser workflows passed locally. Commit `6c10a6a` is READY on `dpl_ATEfyPQxyuVmBUa6ARR7zsv4g8fK`. Public default, ALM-filtered, no-match and second cursor pages returned HTTP 200 with expected real case links, filters and empty state; readiness returned HTTP 200.

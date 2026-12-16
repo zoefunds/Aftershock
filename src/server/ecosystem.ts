@@ -8,6 +8,26 @@ export const venues = () =>
   rows<{ id: string; name: string; direct_events: boolean }>(
     "select id,name,direct_events from protocols order by name,id",
   );
+export async function tokenDirectory(q = "", requestedPage = "1") {
+  const page = /^\d{1,4}$/.test(requestedPage)
+    ? Math.max(1, Math.min(1000, Number(requestedPage)))
+    : 1;
+  const result = await rows<{
+    mint: string;
+    symbol: string | null;
+    pools: number;
+    venues: number;
+  }>(
+    `with members as (select mint,address,dex from pools union select quote,address,dex from pools)
+     select t.mint,t.symbol,count(*)::int pools,count(distinct m.dex)::int venues
+     from members m join tokens t on t.mint=m.mint
+     where $1='' or t.mint=$1 or strpos(lower(t.symbol),lower($1))>0
+     group by t.mint order by count(distinct m.dex) desc,count(*) desc,t.mint
+     limit 101 offset $2`,
+    [q.slice(0, 100), (page - 1) * 100],
+  );
+  return { items: result.slice(0, 100), page, hasNext: result.length > 100 };
+}
 export type PoolOnchainInstruction = {
   signature: string;
   ordinal: number;

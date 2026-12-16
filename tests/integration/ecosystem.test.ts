@@ -7,6 +7,7 @@ import {
   ecosystemSummary,
   marketList,
   marketPage,
+  tokenDirectory,
   poolCapabilities,
   poolOnchainInstructions,
   tokenMarkets,
@@ -21,11 +22,6 @@ let testDb: Awaited<ReturnType<typeof isolatedDatabase>>;
 beforeAll(async () => {
   testDb = await isolatedDatabase();
   await migrate();
-});
-afterAll(async () => {
-  vi.unstubAllGlobals();
-  await db().end();
-  await testDb.dispose();
 });
 it("discovers new protocols, isolates failure, deduplicates shared pools and freezes a comparative study", async () => {
   const base = (
@@ -553,4 +549,31 @@ it("reports separate missingness denominators and monitored freshness per protoc
   expect(await historicalReserves("coverage-test")).toMatchObject([
     { pairs: 1, before: "123", current: "0", delta: "-123" },
   ]);
+});
+
+it("paginates mint identities without repeating them", async () => {
+  const mints = Array.from({ length: 105 }, (_, index) => key(index + 100));
+  await rows(
+    `insert into tokens(mint,symbol) select mint,'Pagination mint' from unnest($1::text[]) mint
+     on conflict(mint) do update set symbol='Pagination mint'`,
+    [mints],
+  );
+  await rows(`update pools set mint=address where address=any($1::text[])`, [
+    mints,
+  ]);
+  const a = await tokenDirectory("Pagination mint");
+  const b = await tokenDirectory("Pagination mint", "2");
+  expect(a.items).toHaveLength(100);
+  expect(a.hasNext).toBe(true);
+  expect(b.items).toHaveLength(5);
+  expect(b.hasNext).toBe(false);
+  expect(new Set([...a.items, ...b.items].map((t) => t.mint)).size).toBe(105);
+  expect((await tokenDirectory("Pagination mint", "999")).items).toHaveLength(
+    0,
+  );
+});
+afterAll(async () => {
+  vi.unstubAllGlobals();
+  await db().end();
+  await testDb.dispose();
 });

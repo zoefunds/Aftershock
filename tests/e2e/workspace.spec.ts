@@ -1,6 +1,25 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("token directory searches mint identities and explains an exhausted page", async ({
+  page,
+}) => {
+  await page.goto("/tokens");
+  await expect(page.locator('a[href^="/tokens/"]').first()).toBeVisible();
+  await page.getByLabel("Mint address or symbol").fill("no-matching-symbol");
+  await page.getByRole("button", { name: "Find token" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No matching mint" }),
+  ).toBeVisible();
+  await page.goto("/tokens?page=999");
+  await expect(
+    page.getByRole("heading", { name: "No mints on this page" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Return to the previous page" }),
+  ).toHaveAttribute("href", "/tokens?page=998");
+});
+
 test("event replay selector filters real cases and clears its scope", async ({
   page,
 }) => {

@@ -67,6 +67,8 @@ Open the [CASH / USDC event replay](https://after--shock.vercel.app/investigatio
 
 Token Intelligence uses the case-sensitive mint address as identity. Its pool reserve concentration compares only distinct pools with reserve snapshots captured within 60 minutes of the latest listed observation; older, undated and missing values remain visible without a share. The page shows whether that observation is recent or historical. Pool reserve includes both assets and is not the token's own liquidity. The display is capped at 250 pools while the discovered-pool and protocol counts cover all registered relationships.
 
+The [mint directory](https://after--shock.vercel.app/tokens) searches full mint addresses or observed symbols and paginates base and quote membership at 100 mints per page. Page links keep the search query. Symbols are discovery labels; the mint address remains the canonical identity.
+
 The Observatory and DEX Intelligence aggregate a shared one-hour cohort ending at the latest active pool capture. Their reported reserve and activity denominators count only monitored pools in that window; older and undated pools remain in the active-pool count and appear as coverage gaps. Protocol shares use the same cutoff across venues. The historical reserve-change table pairs each included pool with an observation 60–90 minutes earlier. USD reserve changes can reflect price movement rather than deposits or withdrawals.
 
 DEX Intelligence lists monitored venues first. Expand **Other discovered protocols** to inspect CoinGecko directory entries outside the current monitoring cohort. The one-hour reserve-change table can be empty after a collection gap even when current reserves are available; it does not interpolate missing snapshots.

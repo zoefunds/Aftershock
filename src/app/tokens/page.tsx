@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { Header, Panel, Empty, SourceFoot } from "@/components/ui";
-import { rows } from "@/server/db";
+import { tokenDirectory } from "@/server/ecosystem";
 import { short } from "@/domain/display";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Token intelligence" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const q = ((await searchParams).q || "").slice(0, 100);
-  const tokens = await rows(
-    `with members as (select mint,address,dex from pools union select quote,address,dex from pools) select t.mint,t.symbol,count(*)::int pools,count(distinct m.dex)::int venues from members m join tokens t on t.mint=m.mint where $1='' or t.mint=$1 or strpos(lower(t.symbol),lower($1))>0 group by t.mint order by count(distinct m.dex) desc,count(*) desc,t.mint limit 100`,
-    [q],
-  );
+  const params = await searchParams;
+  const q = (params.q || "").slice(0, 100);
+  const { items: tokens, page, hasNext } = await tokenDirectory(q, params.page);
+  const pageHref = (target: number) =>
+    "/tokens?" +
+    new URLSearchParams({ ...(q ? { q } : {}), page: String(target) });
   return (
     <>
       <Header eyebrow="Mint-level evidence" title="Token intelligence">
@@ -28,40 +29,69 @@ export default async function Page({
           </label>
           <button className="primary">Find token</button>
         </form>
-        <div className="table-scroll" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th>Token</th>
-                <th>Mint</th>
-                <th>Discovered pools</th>
-                <th>DEXes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tokens.map((t) => (
-                <tr key={t.mint}>
-                  <td>
-                    <Link href={"/tokens/" + t.mint}>
-                      {t.symbol || short(t.mint)}
-                    </Link>
-                  </td>
-                  <td>{short(t.mint)}</td>
-                  <td>{t.pools}</td>
-                  <td>{t.venues}</td>
+        {!!tokens.length && (
+          <div className="table-scroll" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Mint</th>
+                  <th>Discovered pools</th>
+                  <th>DEXes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {tokens.map((t) => (
+                  <tr key={t.mint}>
+                    <td>
+                      <Link href={"/tokens/" + t.mint}>
+                        {t.symbol || short(t.mint)}
+                      </Link>
+                    </td>
+                    <td>{short(t.mint)}</td>
+                    <td>{t.pools}</td>
+                    <td>{t.venues}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {!tokens.length && (
-          <Empty title="No matching mint">
-            Try a full mint address or another symbol.
+          <Empty
+            title={page > 1 ? "No mints on this page" : "No matching mint"}
+          >
+            {page > 1 ? (
+              <>
+                The filtered mint directory ends before page {page}.{" "}
+                <Link href={pageHref(page - 1)}>
+                  Return to the previous page
+                </Link>
+                .
+              </>
+            ) : (
+              "Try a full mint address or another symbol."
+            )}
           </Empty>
+        )}
+        {(page > 1 || hasNext) && (
+          <nav className="pagination" aria-label="Token pages">
+            {page > 1 && (
+              <Link className="button" href={pageHref(page - 1)}>
+                ← Previous page
+              </Link>
+            )}
+            <span className="muted">Page {page}</span>
+            {hasNext && (
+              <Link className="button" href={pageHref(page + 1)}>
+                Next page →
+              </Link>
+            )}
+          </nav>
         )}
         <SourceFoot>
           Base and quote membership · each mint and pool pair counted once · up
-          to 100 mints
+          to 100 mints per page
         </SourceFoot>
       </Panel>
     </>
