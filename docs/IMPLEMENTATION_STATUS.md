@@ -4,7 +4,7 @@ Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md p
 
 ## Observatory information hierarchy · 16 December
 
-A hosted 1440px visual review found that the five Observatory sample links compressed into one dense line, and the reserve label joined the pool count to “pools” without a space. The summary now presents separate protocol, mint, reserve, valuation and anomaly destinations in a responsive grid. The reserve cell shows its capture cutoff on a second line. A browser regression checks that all five destinations have nonoverlapping geometry at 1440px and 390px, with the reserve cell spanning the phone width. Type check, lint, optimized build and the targeted browser workflow passed. Hosted screenshot verification remains pending deployment.
+A hosted 1440px visual review found that the five Observatory sample links compressed into one dense line, and the reserve label joined the pool count to “pools” without a space. The summary now presents separate protocol, mint, reserve, valuation and anomaly destinations in a responsive grid. The reserve cell shows its capture cutoff on a second line. A browser regression checks that all five destinations have nonoverlapping geometry at 1440px and 390px, with the reserve cell spanning the phone width. Type check, lint, optimized build and the targeted browser workflow passed. Commit `d4a0637` deployed READY as `dpl_B6rq5KLdW2dQXxA7Wd8hZKuQoocP`. Hosted 1440px and 390px screenshots showed five readable cells, the corrected “40 of 40 pools” count and capture cutoff, HTTP 200, no document overflow and no page exceptions.
 
 ## Prospective deep-evidence cohort · 16 December
 
