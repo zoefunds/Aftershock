@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Route recovery follow-up · 16 December
+
+The shared loading skeleton already covered asynchronous route transitions. The shared runtime error view now uses the installed Next.js 16 `retry()` boundary contract, shows a concise public message, and links to System Status and Help alongside the retry action. It retains the server digest as a support reference without displaying the server exception. The optimized build, typecheck, lint and 18-route five-viewport browser sweep passed. A production failure was not deliberately induced, so the recovery interaction itself is implementation-checked but not live-failure-verified.
+
 ## Post-window production release · 16 December, 12:30 UTC
 
 The latest mobile-card typography update is deployed READY as `dpl_ES8298yZJ3eagQF7vwhnscv5seNv` at the public alias. Release checks passed: optimized build, typecheck, lint, formatting, 65 unit tests, 47 isolated PostgreSQL integration tests, 29 browser workflows and five public report verifiers. A hosted 36-case sweep across 18 top-level routes at 320px and 1440px returned HTTP 200 without document overflow. Public readiness returned 200, anonymous operator and cron requests returned 401, GitHub reported the repository public, a redacted scan of 196 commits found no secrets, and `pnpm audit --prod` found no known vulnerabilities. The dated public status snapshot showed 40 monitored pools with fresh snapshots, 38 complete and two partial trade windows, 16/16 eligible direct-event pools with recent completed windows, and both providers healthy. Counts are not ecosystem totals. P0's verified software paths can be released within their stated data boundaries. P1 migration and resilience findings remain partial for lack of a defensible transfer trail or comparable input histories; P2 claims remain deferred. The owner controls video hosting and official filing, which have not been verified. Post-deadline changes are not asserted to have been included in any timely submission.

@@ -17,6 +17,7 @@ The [Research Studio](https://after--shock.vercel.app/studio) offers public work
 In [Event Replay](https://after--shock.vercel.app/event-replay), selecting an investigation opens synchronized pool, reserve and transaction evidence. The cross-pool price view includes a per-pool measured-response readout through the playhead, with CoinGecko candle source IDs, close times, raw return and SOL-adjusted percentage-point response where aligned observations exist. Missing or stale closes are labelled, and the readout makes no causal claim.
 On narrow screens, the synchronized chart scrolls within its panel at a readable width; the rest of the page remains within the viewport. Pool legend labels wrap, and large metric values use a smaller responsive size so digits remain legible.
 Mobile market, protocol and token cards keep descriptive metadata at 12px or larger, with longer identifiers wrapping within their card.
+While a route loads, a workspace skeleton preserves the page structure. Unexpected route failures show a recovery view with a retry action and direct links to live system status and help; server error details are not exposed in the public message.
 
 ## Production release · 16 December 2026
 
