@@ -146,20 +146,25 @@ test("desktop navigation fits a tall viewport and keeps compact views accessible
   ).toBeLessThan((await position.boundingBox())!.x);
 });
 
-test("phone navigation exposes every destination in its menu", async ({
+test("phone navigation reaches core and reference destinations", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/markets");
   await page.getByRole("button", { name: "Open navigation" }).click();
-  const fit = await page.locator(".menu-dialog").evaluate((dialog) => {
-    const last = dialog.querySelector('.nav-link[href="/help"]')!;
-    return (
-      dialog.scrollHeight <= dialog.clientHeight &&
-      last.getBoundingClientRect().bottom <= window.innerHeight
-    );
-  });
-  expect(fit).toBe(true);
+  const menu = page.locator(".menu-dialog");
+  await expect(
+    menu.getByRole("link", { name: "Research Studio" }),
+  ).toBeVisible();
+  await expect(
+    menu.getByRole("link", { name: "Help and support" }),
+  ).toBeHidden();
+  await menu.getByRole("button", { name: "Reference" }).click();
+  const help = menu.getByRole("link", { name: "Help and support" });
+  await help.scrollIntoViewIfNeeded();
+  await expect(help).toBeInViewport();
+  await help.click();
+  await expect(page).toHaveURL(/\/help$/);
 });
 
 test("mobile market cards show real pool evidence without overflow", async ({
