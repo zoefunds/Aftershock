@@ -4,7 +4,7 @@ Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md p
 
 ## Research Studio mobile hierarchy · 16 December
 
-An anonymous rendered check of the live Research Studio at 390px showed its explanatory paragraphs competing visually with the main action and filling most of the first viewport. The public working-analysis and edition introductions now use shorter, accurate copy and a shared 14px muted supporting style. The observation-window, missingness, source and publication distinctions remain stated. TypeScript, lint, optimized build and the two targeted Studio browser workflows passed. The rendered before-state showed no horizontal overflow; the revised production appearance awaits deployment verification.
+An anonymous rendered check of the live Research Studio at 390px showed its explanatory paragraphs competing visually with the main action and filling most of the first viewport. The public working-analysis and edition introductions now use shorter, accurate copy and a shared 14px muted supporting style. The observation-window, missingness, source and publication distinctions remain stated. TypeScript, lint, optimized build and the two targeted Studio browser workflows passed. Commit `7f14caf` deployed READY as `dpl_HaFZSwcC44CKBzLYFr3R9ZKWBihh`. The hosted 390px check confirmed 14px supporting copy, the working-analysis action within the first viewport and no horizontal overflow.
 
 ## Sidebar layout refinement · 16 December
 
