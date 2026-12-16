@@ -148,6 +148,51 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       vi.unstubAllGlobals();
     }
   });
+  it("defers an RPC-limited receipt job without recording missing transaction evidence", async () => {
+    const pool = key(1),
+      signature = key(236, 64);
+    const job = await enqueue(
+      "verify_event",
+      "rpc-limit-test",
+      { pool, signature },
+      0,
+    );
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(null, {
+          status: 429,
+          headers: { "Retry-After": "3" },
+        }),
+    );
+    try {
+      const result = await workOne(["verify_event"]);
+      expect(result).toMatchObject({
+        status: "deferred",
+        code: "RATE_LIMIT",
+        retryAfterMs: 3000,
+      });
+      expect(
+        await first(
+          "select status,error_code,retry_base from jobs where id=$1",
+          [job!.id],
+        ),
+      ).toMatchObject({
+        status: "queued",
+        error_code: "RATE_LIMIT",
+        retry_base: 1,
+      });
+      expect(
+        await first("select status from rpc_transactions where signature=$1", [
+          signature,
+        ]),
+      ).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+      await rows("delete from job_runs where job=$1", [job!.id]);
+      await rows("delete from jobs where id=$1", [job!.id]);
+    }
+  });
   it("queues and verifies direct liquidity events outside the investigation sample", async () => {
     const pool = key(1);
     const signature = key(231, 64);

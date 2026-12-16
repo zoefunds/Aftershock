@@ -25,6 +25,7 @@ export class ProviderError extends Error {
   constructor(
     public code: string,
     public retryable = false,
+    public retryAfterMs: number | null = null,
   ) {
     super(code);
   }
@@ -425,7 +426,11 @@ export function classifyTx(raw: unknown, sig: string, pool: string) {
     semantic: "not_checked",
   };
 }
-export async function rpcEvidence(sig: string, pool: string) {
+export async function rpcEvidence(
+  sig: string,
+  pool: string,
+  deferOnRateLimit = false,
+) {
   signature.parse(sig);
   address.parse(pool);
   const url = new URL(
@@ -454,6 +459,21 @@ export async function rpcEvidence(sig: string, pool: string) {
         ],
       }),
     });
+    if (response.status === 429 && deferOnRateLimit) {
+      const header = response.headers.get("retry-after");
+      const seconds = Number(header);
+      const waitMs =
+        header && Number.isFinite(seconds) && seconds >= 0
+          ? seconds * 1000
+          : header
+            ? Math.max(0, Date.parse(header) - Date.now())
+            : 60000;
+      throw new ProviderError(
+        "RATE_LIMIT",
+        true,
+        Number.isFinite(waitMs) ? waitMs : 60000,
+      );
+    }
     if (!response.ok) throw new ProviderError("RPC_HTTP_" + response.status);
     const body = z
       .object({ result: txSchema.nullable() })
@@ -466,6 +486,12 @@ export async function rpcEvidence(sig: string, pool: string) {
       "error",
       e instanceof ProviderError ? e.code : "RPC_UNAVAILABLE",
     );
+    if (
+      deferOnRateLimit &&
+      e instanceof ProviderError &&
+      e.code === "RATE_LIMIT"
+    )
+      throw e;
   }
   await transaction(async () => {
     await rows(

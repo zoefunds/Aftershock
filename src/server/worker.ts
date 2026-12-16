@@ -85,7 +85,7 @@ export async function schedule() {
   }
 }
 /** Verify a bounded set of direct CoinGecko observations beyond selected investigations. */
-export async function scheduleEventEvidence(max = 16) {
+export async function scheduleEventEvidence(max = 8) {
   const day = bucket(1440);
   const events = await rows<{ pool: string; signature: string }>(
     `select e.pool,e.signature
@@ -135,6 +135,7 @@ export async function workOne(kinds?: Kind[], cachedRelatedOnly = false) {
           const receipt = await rpcEvidence(
             j.payload.signature,
             j.payload.pool,
+            true,
           );
           counts = {
             rpcStatus: receipt.status,
@@ -241,13 +242,21 @@ export async function workOne(kinds?: Kind[], cachedRelatedOnly = false) {
         const budget = await collectionBudget();
         const window =
           budget.atLimit || code === "CREDIT_BUDGET" ? 86400000 : 60000;
-        await deferBudget(
-          j,
-          code,
-          new Date((Math.floor(Date.now() / window) + 1) * window + 1000),
-          meter.coingecko,
+        const retryAfterMs = e instanceof ProviderError ? e.retryAfterMs : null;
+        const resume = new Date(
+          Math.max(
+            (Math.floor(Date.now() / window) + 1) * window + 1000,
+            Date.now() + (retryAfterMs ?? 0),
+          ),
         );
-        return { id: j.id, kind: j.kind, status: "deferred", code };
+        await deferBudget(j, code, resume, meter.coingecko);
+        return {
+          id: j.id,
+          kind: j.kind,
+          status: "deferred",
+          code,
+          retryAfterMs,
+        };
       }
       await finish(
         j,
@@ -316,8 +325,9 @@ export async function scheduledBatch(maxSeconds = 170) {
       if (r.code === "CREDIT_BUDGET") break;
       if (r.code === "RATE_LIMIT") {
         const pause = minutePause(Date.now(), end);
-        if (pause === null) break;
-        await delay(pause);
+        const wait = Math.max(pause ?? 0, r.retryAfterMs ?? 0);
+        if (pause === null || Date.now() + wait + 5000 >= end) break;
+        await delay(wait);
         mode = await collectionBudget();
       }
     }
