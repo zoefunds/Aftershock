@@ -4,7 +4,9 @@ Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md p
 
 ## Monitored coverage reader · 16 December
 
-System Status now queries active pools and distinct base mints directly for fresh snapshots, closed seven-day candles, the latest complete or partial trade window, and holder observations with or without a reported count. It shows explicit denominators and explains that missing evidence is not zero activity. An isolated PostgreSQL case added an unobserved active pool and confirmed the pool denominator increased without inflating covered counts or the distinct-mint denominator. The targeted 26-check integration suite, type check, lint, production build and 390px browser workflow passed. Hosted verification is pending deployment.
+System Status now queries active pools and distinct base mints directly for fresh snapshots, closed seven-day candles, the latest complete or partial trade window, and holder observations with or without a reported count. It shows explicit denominators and explains that missing evidence is not zero activity. An isolated PostgreSQL case added an unobserved active pool and confirmed the pool denominator increased without inflating covered counts or the distinct-mint denominator. The targeted 26-check integration suite, type check, lint, production build and 390px browser workflow passed.
+
+Commit `677485c` deployed READY as `dpl_9yDRUKyaXgsdAkGuj4t4kAnF9xz5` on the production alias. The hosted page reported price candles for 40/40 monitored pools and a numeric holder count for 30/31 distinct base mints at the read; the earlier 29/31 check counted any holder observation before the next collection advanced. A 390px Chromium read returned HTTP 200 with both coverage rows, no document overflow and no page errors. These are live denominators, not fixed metrics.
 
 ## Current completion estimate · 16 December, 10:15 UTC
 
