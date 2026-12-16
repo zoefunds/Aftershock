@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Header, Panel, Empty, SourceFoot } from "@/components/ui";
 import { tokenDirectory } from "@/server/ecosystem";
-import { short } from "@/domain/display";
+import { TokenDirectoryResults } from "@/components/token-directory-results";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Token intelligence" };
 export default async function Page({
@@ -30,32 +30,7 @@ export default async function Page({
           <button className="primary">Find token</button>
         </form>
         {!!tokens.length && (
-          <div className="table-scroll" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Token</th>
-                  <th>Mint</th>
-                  <th>Discovered pools</th>
-                  <th>DEXes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tokens.map((t) => (
-                  <tr key={t.mint}>
-                    <td>
-                      <Link href={"/tokens/" + t.mint}>
-                        {t.symbol || short(t.mint)}
-                      </Link>
-                    </td>
-                    <td>{short(t.mint)}</td>
-                    <td>{t.pools}</td>
-                    <td>{t.venues}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TokenDirectoryResults key={q + ":" + page} items={tokens} />
         )}
         {!tokens.length && (
           <Empty

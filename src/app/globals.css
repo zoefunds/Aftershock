@@ -1138,6 +1138,9 @@ label {
 .market-result-cards {
   display: none;
 }
+.token-directory-cards {
+  display: none;
+}
 .market-result-more {
   display: flex;
   justify-content: center;
@@ -1145,6 +1148,32 @@ label {
   border-top: 1px solid var(--border);
 }
 @media (max-width: 680px) {
+  .token-directory-table {
+    display: none;
+  }
+  .token-directory-cards {
+    display: block;
+  }
+  .token-directory-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .token-directory-card a {
+    color: var(--text);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .token-directory-card span {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .token-directory-card .token-directory-mint {
+    grid-column: 1 / -1;
+  }
   .market-result-table {
     display: none;
   }

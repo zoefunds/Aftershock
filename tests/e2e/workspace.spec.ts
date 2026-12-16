@@ -209,6 +209,26 @@ test("token directory searches mint identities and explains an exhausted page", 
   ).toHaveAttribute("href", "/tokens?page=998");
 });
 
+test("mobile mint directory shows pool and DEX coverage in visible rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tokens");
+  await expect(page.locator(".token-directory-table")).toBeHidden();
+  const cards = page.locator(".token-directory-card");
+  await expect(cards.first()).toBeVisible();
+  await expect(cards.first()).toContainText(/\d+ pools? · \d+ DEX(?:es)?/);
+  await expect(cards.first().getByRole("link")).toHaveAttribute(
+    "href",
+    /^\/tokens\//,
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBe(0);
+});
+
 test("event replay selector filters real cases and clears its scope", async ({
   page,
 }) => {
