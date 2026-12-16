@@ -16,7 +16,7 @@ First-time readers can follow the [four-step investigation guide](https://after-
 
 Investigation headlines with a flagged CoinGecko USD valuation say that the valuation is flagged instead of presenting the reported amount as verified. The investigation reader still shows the original reported value, the screen result, reasons and source record for audit.
 
-The Observatory defaults to screened USD aggregates and flow bars, excluding observations flagged by the documented valuation rules. Its selector can show all provider-reported values or only independently validated values. The recent-event ledger remains visible with explicit flagged-value labels so readers can investigate excluded observations.
+The Observatory defaults to screened USD aggregates and flow bars, excluding observations flagged by the documented valuation rules. Its selector can show all provider-reported values or only independently validated values. The recent-event ledger remains visible with explicit flagged-value labels so readers can investigate excluded observations. On phones, each investigation shows its withdrawal, 30-minute response and onchain receipt state in a single card; the desktop view uses a table.
 
 The [Markets directory](https://after--shock.vercel.app/markets) filters discovered pools by protocol, mint or address, reserve, market cap, age, monitoring and large price movement. Results are ordered consistently and paginated at 100 pools per page; next and previous links preserve the selected filters. A missing valuation is excluded from a minimum-value filter rather than treated as zero.
 

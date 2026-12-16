@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Mobile investigation evidence layout · 16 December
+
+A rendered 390px Observatory screenshot showed the shared investigation feed's withdrawal and evidence columns hidden beyond the viewport in a horizontal table. The feed now uses compact event cards at widths through 680px, exposing the pool, UTC time, withdrawal, 30-minute return, RPC receipt state and investigation action without horizontal scrolling. Wider screens retain the sortable-style evidence table. A new mobile browser regression checks the visible values and action; the existing end-to-end replay workflow was updated to follow that visible card. The complete 21-test browser suite, type check, lint and optimized build passed. A hosted visual check is still required after deployment.
+
 ## Receipt job failure isolation · 16 December
 
 The production status sweep showed a healthy current worker: zero due jobs, zero failed attempts in the preceding hour, recently completed direct-event windows for eight of eight eligible monitored pools, and current CoinGecko and RPC provider success. The 102 terminal jobs on the status page are cumulative history, including 93 obsolete HTTP 400 requests to undocumented direct-event venues. Code review found a remaining scheduler issue: a daily receipt-verification job already in the queue could occupy one of the four most recent selection slots on every later run, preventing older observations from being queued if that job failed or stalled. Selection now excludes event/pool signatures with a job key already scheduled for the same UTC day. An isolated PostgreSQL regression inserts two recent events and proves the second is scheduled on the next call while the first remains queued. The full worker integration file (23 checks), type check, lint and production build passed. This improves failure isolation; it does not change the receipt verification criteria or assert a new live decoded event.

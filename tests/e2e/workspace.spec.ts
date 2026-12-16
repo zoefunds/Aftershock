@@ -256,7 +256,7 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("No matching investigations")).toBeVisible();
   await page.getByRole("link", { name: "Clear", exact: true }).click();
-  await page.locator("a.instrument").first().click();
+  await page.locator(".feed-card-head a").first().click();
   const slider = page.getByRole("slider");
   await expect(slider).toBeVisible();
   const before = await slider.inputValue();
@@ -594,6 +594,26 @@ test("public updates filter real investigations and reviewed research", async ({
   await expect(
     page.getByRole("heading", { name: "Reviewed publications" }),
   ).toHaveCount(0);
+});
+
+test("mobile Observatory keeps investigation evidence visible without a wide table", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/observatory");
+  const ledger = page.locator("section.panel").filter({
+    has: page.getByRole("heading", { name: "Recent investigations" }),
+  });
+  await expect(ledger.locator(".feed-table")).toBeHidden();
+  const card = ledger.locator(".feed-card").first();
+  await expect(card).toBeVisible();
+  await expect(card.getByText("Withdrawal")).toBeVisible();
+  await expect(card.getByText("30m return")).toBeVisible();
+  await expect(card.getByRole("link", { name: "Investigate" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - innerWidth,
+  );
+  expect(overflow).toBe(0);
 });
 
 test("reader can save and remove a real investigation on this device", async ({
