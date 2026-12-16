@@ -1193,6 +1193,9 @@ label {
 .market-result-cards {
   display: none;
 }
+.protocol-cards {
+  display: none;
+}
 .token-directory-cards {
   display: none;
 }
@@ -1203,6 +1206,52 @@ label {
   border-top: 1px solid var(--border);
 }
 @media (max-width: 680px) {
+  .protocol-table,
+  .historical-reserve-table {
+    display: none;
+  }
+  .protocol-cards {
+    display: block;
+  }
+  .protocol-card {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .protocol-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .protocol-card-head a {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .protocol-card-head span,
+  .protocol-card p,
+  .protocol-card dt {
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .protocol-card dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin: 13px 0 10px;
+  }
+  .protocol-card dd {
+    margin: 3px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .protocol-card p {
+    margin-top: 5px;
+    line-height: 1.45;
+  }
   .token-directory-table {
     display: none;
   }

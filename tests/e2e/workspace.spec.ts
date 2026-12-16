@@ -187,6 +187,25 @@ test("mobile market cards show real pool evidence without overflow", async ({
   ).toBe(0);
 });
 
+test("phone DEX cards keep protocol reserve and activity visible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dex");
+  await expect(page.locator(".protocol-table")).toBeHidden();
+  const cards = page.locator(".protocol-card");
+  expect(await cards.count()).toBeGreaterThan(0);
+  await expect(cards.first().getByText("Reported reserve")).toBeVisible();
+  await expect(cards.first().getByText("Sample share")).toBeVisible();
+  await expect(cards.first().getByText("Volume · 24h")).toBeVisible();
+  await expect(cards.first().getByText(/Reserve coverage/)).toBeVisible();
+  const protocol = cards.first().getByRole("link");
+  const href = await protocol.getAttribute("href");
+  await protocol.click();
+  await expect(page).toHaveURL(new RegExp("/markets\\?dex="));
+  expect(href).toContain("/markets?dex=");
+});
+
 test("token lifecycle distinguishes provider additions and removals with evidence", async ({
   page,
 }) => {

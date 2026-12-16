@@ -173,7 +173,7 @@ export async function ProtocolTable({
           </p>
         </div>
       )}
-      <div className="table-scroll" tabIndex={0}>
+      <div className="protocol-table table-scroll" tabIndex={0}>
         <table>
           <thead>
             <tr>
@@ -267,6 +267,61 @@ export async function ProtocolTable({
           </tbody>
         </table>
       </div>
+      {!!shown.length && (
+        <div className="protocol-cards">
+          {shown.map((d) => {
+            const share =
+              d.reserve != null && total > 0
+                ? (100 * Number(d.reserve)) / total
+                : null;
+            return (
+              <article className="protocol-card" key={d.id}>
+                <div className="protocol-card-head">
+                  <Link href={"/markets?dex=" + d.id}>{d.name}</Link>
+                  <span>{d.active} monitored pools</span>
+                </div>
+                <dl>
+                  <div>
+                    <dt>Reported reserve</dt>
+                    <dd>{money(d.reserve, true)}</dd>
+                  </div>
+                  <div>
+                    <dt>Sample share</dt>
+                    <dd>
+                      {share == null
+                        ? "—"
+                        : share > 0 && share < 0.1
+                          ? "<0.1%"
+                          : fmt(share, 1) + "%"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Volume · 24h</dt>
+                    <dd>{money(d.volume, true)}</dd>
+                  </div>
+                  <div>
+                    <dt>Buys / sells · 24h</dt>
+                    <dd>
+                      {fmt(d.buys)} / {fmt(d.sells)}
+                    </dd>
+                  </div>
+                </dl>
+                <p>
+                  Reserve coverage {d.priced} / {d.active} pools · volume
+                  coverage {d.volume_priced} / {d.active} pools
+                </p>
+                {!compact && (
+                  <p>
+                    {d.activity_priced} pools with buy/sell counts · {d.stale}{" "}
+                    outside the shared window · direct events{" "}
+                    {d.direct_events ? "authenticated" : "not verified"}.
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
       {!shown.length && (
         <Empty title="Awaiting protocol sampling">
           The directory and observed pools populate after discovery.

@@ -20,6 +20,8 @@ The Observatory defaults to screened USD aggregates and flow bars, excluding obs
 
 The [Markets directory](https://after--shock.vercel.app/markets) filters discovered pools by protocol, mint or address, reserve, market cap, age, monitoring and large price movement. Results are ordered consistently and paginated at 100 pools per server page; the page reveals 20 records at a time, shows the visible count, and keeps next and previous links tied to the selected filters. Phones use cards with the same reserve, volume, price-change, cap/FDV, coverage and capture fields as the desktop table. A missing valuation is excluded from a minimum-value filter rather than treated as zero.
 
+[DEX Intelligence](https://after--shock.vercel.app/dex) compares reserve shares, 24-hour trading activity and one-hour same-pool reserve changes across monitored CoinGecko protocols. Phone cards keep the reported reserve, sample share, activity, reporting denominators and historical comparison visible together; desktop readers retain detailed tables. USD reserve changes can reflect price moves and are never labeled deposits or withdrawals. Protocol names lead to filtered market records.
+
 The [Event Replay selector](https://after--shock.vercel.app/event-replay) searches recorded investigations by pool or mint, time window, DEX, magnitude and transaction status. It supports latest or withdrawal-size order and cursor-based navigation through 20 events per page. Opening a case leads to its synchronized replay, related pools and source-linked Solana transaction evidence. The RPC tab displays the receipt's token-balance check state and, when available, the largest 20 exact per-account raw balance changes with mint, owner, decimals, decoder version and Explorer account links. A net balance change does not identify an individual transfer or its purpose.
 
 Liquidity Flows shows the twelve most recent direct events first, with a working control to reveal more of the bounded 75-record ledger. At phone widths it presents each event as a readable card; wider screens retain the keyboard-scrollable table. Flagged USD values are labeled in both views and link onward to the Data Integrity sample.
@@ -196,6 +198,8 @@ pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
 ```
+
+`pnpm test:e2e` rebuilds the current checkout before starting the isolated browser fixture, so browser checks cannot pass against an earlier `.next` build. The fixture uses a disposable PostgreSQL schema and synthetic upstream responses; the hosted verification records are separate.
 
 Deterministic tests cover timestamp alignment, decimal arithmetic, missing outcomes, RPC semantics, lease contention, immutable revisions, API validation, browser replay, accessibility and authenticated publication. The live smoke and manual checks are recorded separately. [Implementation and gate status](docs/IMPLEMENTATION_STATUS.md)
 

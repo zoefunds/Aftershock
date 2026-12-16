@@ -16,7 +16,7 @@
     "format:check": "prettier --check src scripts tests",
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm build && playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:generate": "tsx scripts/cli.ts db:generate",
     "probe": "tsx scripts/cli.ts probe",

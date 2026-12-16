@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header, Panel, SourceFoot, Empty } from "@/components/ui";
 import { ProtocolTable } from "@/components/markets";
 import { historicalReserves } from "@/server/ecosystem";
@@ -15,36 +16,66 @@ export default async function Page() {
       <ProtocolTable />
       <Panel title="Change in marked reserves" kicker="One-hour comparison">
         {history.length ? (
-          <div className="table-scroll" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "DEX",
-                    "Paired pools",
-                    "Prior reserve",
-                    "Latest reserve",
-                    "Change USD",
-                    "Latest capture",
-                  ].map((x) => (
-                    <th key={x}>{x}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {history.map((x) => (
-                  <tr key={x.dex}>
-                    <td>{x.dex}</td>
-                    <td>{x.pairs}</td>
-                    <td>{money(x.before, true)}</td>
-                    <td>{money(x.current, true)}</td>
-                    <td>{money(x.delta, true)}</td>
-                    <td>{stamp(x.latest)}</td>
+          <>
+            <div className="historical-reserve-table table-scroll" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "DEX",
+                      "Paired pools",
+                      "Prior reserve",
+                      "Latest reserve",
+                      "Change USD",
+                      "Latest capture",
+                    ].map((x) => (
+                      <th key={x}>{x}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {history.map((x) => (
+                    <tr key={x.dex}>
+                      <td>{x.dex}</td>
+                      <td>{x.pairs}</td>
+                      <td>{money(x.before, true)}</td>
+                      <td>{money(x.current, true)}</td>
+                      <td>{money(x.delta, true)}</td>
+                      <td>{stamp(x.latest)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="protocol-cards">
+              {history.map((x) => (
+                <article className="protocol-card" key={x.dex}>
+                  <div className="protocol-card-head">
+                    <Link href={"/markets?dex=" + x.dex}>{x.dex}</Link>
+                    <span>{x.pairs} paired pools</span>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Prior marked reserve</dt>
+                      <dd>{money(x.before, true)}</dd>
+                    </div>
+                    <div>
+                      <dt>Latest marked reserve</dt>
+                      <dd>{money(x.current, true)}</dd>
+                    </div>
+                    <div>
+                      <dt>Change USD</dt>
+                      <dd>{money(x.delta, true)}</dd>
+                    </div>
+                    <div>
+                      <dt>Latest capture</dt>
+                      <dd>{stamp(x.latest)}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </>
         ) : (
           <Empty title="No comparable snapshot pairs">
             Each pool needs two priced observations 60–90 minutes apart. A
