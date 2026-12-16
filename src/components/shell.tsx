@@ -248,7 +248,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <b>{current}</b>
           <button
             className="search-trigger"
-            aria-label="Search workspace"
+            aria-label="Search workspace ⌘ K"
             onClick={() => search.current?.showModal()}
           >
             <Search size={15} />

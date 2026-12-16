@@ -547,7 +547,7 @@ test("keyboard search, responsive layouts, accessibility and API input checks", 
   page,
   request,
 }) => {
-  for (const width of [360, 768, 1440]) {
+  for (const width of [320, 360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/observatory");
     await expect(
@@ -559,7 +559,7 @@ test("keyboard search, responsive layouts, accessibility and API input checks", 
       ),
     ).toBe(true);
     const scan = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
     expect(
       scan.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
