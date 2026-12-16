@@ -319,6 +319,29 @@ test("mobile mint directory shows pool and DEX coverage in visible rows", async 
   ).toBe(0);
 });
 
+test("market filters reveal results promptly and retain advanced deep-link state", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/markets");
+  const advanced = page.locator(".market-more-filters");
+  await expect(advanced).not.toHaveAttribute("open");
+  const firstCard = page.locator(".market-result-card").first();
+  await expect(firstCard).toBeVisible();
+  expect((await firstCard.boundingBox())!.y).toBeLessThan(844);
+  await advanced.locator("summary").click();
+  await expect(advanced).toHaveAttribute("open");
+  await page.getByLabel("Minimum reserve USD").fill("1000");
+  await page.getByLabel("Coverage").selectOption("yes");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/reserve=1000/);
+  await expect(page).toHaveURL(/active=yes/);
+  await expect(advanced).toHaveAttribute("open");
+  await expect(page.getByLabel("Minimum reserve USD")).toHaveValue("1000");
+  await page.getByRole("link", { name: "Reset" }).click();
+  await expect(advanced).not.toHaveAttribute("open");
+});
+
 test("event replay selector filters real cases and clears its scope", async ({
   page,
 }) => {

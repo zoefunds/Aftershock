@@ -972,6 +972,52 @@ label {
 .filters label {
   font-size: 12px;
 }
+.market-more-filters {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.market-more-filters summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+}
+.market-more-filters summary::-webkit-details-marker {
+  display: none;
+}
+.market-more-filters summary:hover,
+.market-more-filters summary:focus-visible {
+  border-color: var(--accent);
+}
+.market-more-filters summary small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.market-more-chevron {
+  transition: transform 160ms ease;
+}
+.market-more-filters[open] .market-more-chevron {
+  transform: rotate(180deg);
+}
+.market-more-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px;
+  padding-top: 12px;
+}
+.market-more-fields :is(input, select) {
+  width: 100%;
+}
 .inline-actions {
   align-items: center;
 }
@@ -2071,10 +2117,9 @@ details summary {
 }
 .sample-strip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(
-      0,
-      1fr
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)
+    minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;

@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Market discovery filter hierarchy · 16 December
+
+A hosted 390px Markets screenshot showed seven filter fields occupying the first viewport before any market result. Protocol and token/pool search remain visible; reserve, market cap, maximum age, monitoring and price movement now live in a native expandable **More filters** section. An advanced-filter deep link opens that section with the selected values, and normal form submission retains the URL state. A mobile browser regression verifies the first real market card enters the initial viewport, expansion, two advanced filter submissions, reset, and no lost filter values. Type check, lint, optimized build and all 28 browser workflows passed. Hosted screenshot verification remains pending deployment.
+
 ## Observatory information hierarchy · 16 December
 
 A hosted 1440px visual review found that the five Observatory sample links compressed into one dense line, and the reserve label joined the pool count to “pools” without a space. The summary now presents separate protocol, mint, reserve, valuation and anomaly destinations in a responsive grid. The reserve cell shows its capture cutoff on a second line. A browser regression checks that all five destinations have nonoverlapping geometry at 1440px and 390px, with the reserve cell spanning the phone width. Type check, lint, optimized build and the targeted browser workflow passed. Commit `d4a0637` deployed READY as `dpl_B6rq5KLdW2dQXxA7Wd8hZKuQoocP`. Hosted 1440px and 390px screenshots showed five readable cells, the corrected “40 of 40 pools” count and capture cutoff, HTTP 200, no document overflow and no page exceptions.

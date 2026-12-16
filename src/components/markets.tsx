@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { money, fmt, stamp } from "@/domain/display";
 import { venues, marketPage, protocolTable } from "@/server/ecosystem";
 import { programs } from "@/server/programs";
@@ -12,6 +13,9 @@ export async function MarketFilters({
   action?: string;
 }) {
   const dexes = await venues();
+  const advancedCount = ["reserve", "cap", "days", "active", "anomaly"].filter(
+    (key) => Boolean(q[key]),
+  ).length;
   return (
     <form className="filters" action={action}>
       <label>
@@ -34,38 +38,59 @@ export async function MarketFilters({
           placeholder="Name, mint or address"
         />
       </label>
-      <label>
-        Minimum reserve USD
-        <input name="reserve" type="number" min="0" defaultValue={q.reserve} />
-      </label>
-      <label>
-        Minimum market cap USD
-        <input name="cap" type="number" min="0" defaultValue={q.cap} />
-      </label>
-      <label>
-        Pool age, maximum days
-        <input
-          name="days"
-          type="number"
-          min="0"
-          max="36500"
-          defaultValue={q.days}
-        />
-      </label>
-      <label>
-        Coverage
-        <select name="active" defaultValue={q.active || ""}>
-          <option value="">Discovered sample</option>
-          <option value="yes">Actively monitored</option>
-        </select>
-      </label>
-      <label>
-        24h price movement
-        <select name="anomaly" defaultValue={q.anomaly || ""}>
-          <option value="">Any movement</option>
-          <option value="yes">Absolute change ≥20%</option>
-        </select>
-      </label>
+      <details className="market-more-filters" open={advancedCount > 0}>
+        <summary>
+          <SlidersHorizontal aria-hidden="true" size={16} />
+          <span>More filters</span>
+          <small>
+            {advancedCount ? `${advancedCount} active` : "5 options"}
+          </small>
+          <ChevronDown
+            className="market-more-chevron"
+            aria-hidden="true"
+            size={16}
+          />
+        </summary>
+        <div className="market-more-fields">
+          <label>
+            Minimum reserve USD
+            <input
+              name="reserve"
+              type="number"
+              min="0"
+              defaultValue={q.reserve}
+            />
+          </label>
+          <label>
+            Minimum market cap USD
+            <input name="cap" type="number" min="0" defaultValue={q.cap} />
+          </label>
+          <label>
+            Pool age, maximum days
+            <input
+              name="days"
+              type="number"
+              min="0"
+              max="36500"
+              defaultValue={q.days}
+            />
+          </label>
+          <label>
+            Coverage
+            <select name="active" defaultValue={q.active || ""}>
+              <option value="">Discovered sample</option>
+              <option value="yes">Actively monitored</option>
+            </select>
+          </label>
+          <label>
+            24h price movement
+            <select name="anomaly" defaultValue={q.anomaly || ""}>
+              <option value="">Any movement</option>
+              <option value="yes">Absolute change ≥20%</option>
+            </select>
+          </label>
+        </div>
+      </details>
       <button className="primary">Apply filters</button>
       <Link className="button" href={action}>
         Reset
