@@ -174,12 +174,7 @@ export default async function Page({
               <Stat
                 label="Comparable pools"
                 value={String(priceComparison.comparable)}
-                hint={`${priceComparison.eligible} eligible · ${priceComparison.basePools} base pools listed`}
-              />
-              <Stat
-                label="Protocols"
-                value={String(priceComparison.protocols)}
-                hint="Different CoinGecko venue IDs"
+                hint={`${priceComparison.protocols} venue IDs · ${priceComparison.eligible} eligible of ${priceComparison.basePools} base pools`}
               />
             </div>
             <div className="content stack">
