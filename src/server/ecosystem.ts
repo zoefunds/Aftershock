@@ -1,6 +1,6 @@
 import { rows, first } from "./db";
 import { address } from "../domain/schemas";
-import type { TokenPoolReserve } from "../domain/token-distribution";
+import type { PricePool } from "../domain/token-price-dispersion";
 import { documentsEvents } from "./protocols";
 import { programs } from "./programs";
 
@@ -117,10 +117,8 @@ export async function marketPage(q: Record<string, string> = {}) {
 }
 export async function tokenMarkets(mint: string) {
   address.parse(mint);
-  type TokenMarketPool = TokenPoolReserve & {
+  type TokenMarketPool = PricePool & {
     name: string;
-    dex: string;
-    mint: string;
     quote: string;
   };
   const [token, counts, pools, history, events, holder] = await Promise.all([

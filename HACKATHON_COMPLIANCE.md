@@ -63,6 +63,8 @@ The sponsor encourages public progress updates. The public repository records de
 
 ## Additional evidence for judging
 
+Token Intelligence now offers a CoinGecko-first cross-DEX comparison of source-scoped USD price marks for the same base mint. The [calculation](src/domain/token-price-dispersion.ts) requires distinct pools, two venue IDs, a 15-minute capture window, positive marks and at least $10,000 reported pool reserve; the [reader](src/app/tokens/[mint]/page.tsx) exposes both pool and source records and disclaims executable quotes. Unit tests cover identity, source scope, capture and missingness. A read-only production database check found a qualifying SOL sample across six venue identifiers; the result is dynamic and not a frozen research claim.
+
 Direct CoinGecko liquidity events outside the investigation threshold now enter a bounded finalized Solana RPC verification queue. The [worker](src/server/worker.ts) stores the exact receipt and pool-account association; [Research Studio](src/server/market-study.ts) reads that evidence for token lifecycle coverage. An isolated PostgreSQL test verifies a standalone deposit without creating an investigation. The 05:00 UTC production scheduler cycle on 16 December created and completed four such jobs, all with matching finalized receipts; the public ORDYNALS lifecycle working view also showed 37 of 37 matching receipts after a separate bounded verification pass. This expands transaction evidence while keeping CoinGecko event classification primary. Hosted coverage remains partial and depends on RPC availability.
 
 | Criterion | Implementation and check | Status |

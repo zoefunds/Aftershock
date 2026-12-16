@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Cross-DEX token price marks · 16 December
+
+Token Intelligence now computes a descriptive highest-to-lowest CoinGecko USD price-mark difference across distinct base-mint pools, with source scope, positive price, at least $10,000 reported pool reserve, a 15-minute comparable window and two venue IDs required. It shows the two pool links, both original source IDs, sample denominators and freshness. Missing comparison evidence is not represented as zero, and the UI disclaims executable spreads. Unit tests cover quote-role and incorrectly scoped source exclusion, low reserve, stale capture, pool deduplication and a same-protocol missing state. A read-only production database check for SOL found 14 comparable pools across six venue identifiers and a 0.3212% observed mark difference at that point in time; this dynamic result is not a frozen research claim. Deployment and hosted UI verification follow.
+
 ## Migration candidate evidence · 16 December
 
 The cross-pool candidate screen now retrieves both finalized RPC receipt associations and both CoinGecko source IDs for each observed withdrawal/deposit pair. A strong candidate requires matched pool-account receipts for both legs in addition to the existing sender, ten-minute and 5% token-amount screens; weaker amount and timing matches remain possible candidates. The reader shows each receipt state and exact transaction link while explicitly withholding a verified migration claim without a separate transfer trail. A PostgreSQL regression inserts a cross-pool pair, verifies its strong classification with two matched receipts, removes one pool association and verifies the downgrade to possible. The live seven-day window currently has no qualifying pairs, so live candidate rendering remains unverified and the feature stays partial.

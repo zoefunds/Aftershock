@@ -1,6 +1,10 @@
 import { CopyAction } from "@/components/actions";
 import { mintIdentity } from "@/domain/identity";
 import { tokenReserveDistribution } from "@/domain/token-distribution";
+import {
+  tokenPriceDispersion,
+  PRICE_MIN_POOL_RESERVE_USD,
+} from "@/domain/token-price-dispersion";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { address } from "@/domain/schemas";
@@ -19,6 +23,7 @@ export default async function Page({
   if (!d.token) notFound();
   const identity = mintIdentity(mint, d.token.symbol || "");
   const distribution = tokenReserveDistribution(d.pools);
+  const priceComparison = tokenPriceDispersion(mint, d.pools);
   return (
     <>
       <Header eyebrow="Token lifecycle" title={d.token.symbol || short(mint)}>
@@ -145,6 +150,69 @@ export default async function Page({
           Each address enters once. The comparison uses a 60-minute observation
           window among up to 250 listed pools, so it is not an ecosystem census
           or a historical liquidity-flow measurement.
+        </SourceFoot>
+      </Panel>
+      <Panel
+        title="Cross-DEX observed price marks"
+        action={<Badge>{priceComparison.freshness}</Badge>}
+      >
+        {priceComparison.spreadPct === null ? (
+          <Empty title="Comparable cross-DEX price marks unavailable">
+            This comparison needs two base-token pool marks from different
+            protocols, each with a source-scoped USD price and at least{" "}
+            {money(PRICE_MIN_POOL_RESERVE_USD)} reported pool reserve within a
+            15-minute observation window.
+          </Empty>
+        ) : (
+          <>
+            <div className="stats content">
+              <Stat
+                label="Observed mark difference"
+                value={fmt(priceComparison.spreadPct, 2) + "%"}
+                hint="Highest ÷ lowest − 1"
+              />
+              <Stat
+                label="Comparable pools"
+                value={String(priceComparison.comparable)}
+                hint={`${priceComparison.eligible} eligible · ${priceComparison.basePools} base pools listed`}
+              />
+              <Stat
+                label="Protocols"
+                value={String(priceComparison.protocols)}
+                hint="Different CoinGecko venue IDs"
+              />
+            </div>
+            <div className="content stack">
+              <p>
+                Lowest mark:{" "}
+                <Link href={"/pools/" + priceComparison.low!.address}>
+                  {priceComparison.low!.dex} ·{" "}
+                  {short(priceComparison.low!.address)}
+                </Link>{" "}
+                at {money(priceComparison.low!.price)}. Highest mark:{" "}
+                <Link href={"/pools/" + priceComparison.high!.address}>
+                  {priceComparison.high!.dex} ·{" "}
+                  {short(priceComparison.high!.address)}
+                </Link>{" "}
+                at {money(priceComparison.high!.price)}.
+              </p>
+              <p className="sub">
+                Latest eligible capture: {stamp(priceComparison.asOf)}. Source
+                records: <code>{priceComparison.low!.snapshot_source}</code> and{" "}
+                <code>{priceComparison.high!.snapshot_source}</code>. These are
+                reported marks, not executable quotes or proof of an arbitrage
+                opportunity.
+              </p>
+            </div>
+          </>
+        )}
+        <SourceFoot>
+          CoinGecko pool snapshots. The comparison uses distinct pools where
+          this mint is the base token, source-scoped positive USD marks, at
+          least {money(PRICE_MIN_POOL_RESERVE_USD)} reported reserve and
+          captures no more than 15 minutes apart. It does not account for fees,
+          slippage, routing or stale provider marks. Up to 250 listed pools are
+          screened.
         </SourceFoot>
       </Panel>
       <Panel title="Observable lifecycle">
