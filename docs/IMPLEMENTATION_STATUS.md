@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Market directory mobile navigation · 16 December
+
+A hosted 390px Markets capture measured 19,205px of page height because the directory rendered its full 100-record server page as a wide table. The directory now preserves the 100-record server query and filter-aware pagination but initially renders 20 records, revealing subsequent groups of 20 on request. It states the visible count and resets that count when the URL scope changes. A phone card shows the same source-backed market fields, coverage warnings and capture time as the desktop table. The isolated browser fixture had only five markets, so its phone regression verifies that all five real records and their metrics are visible; the 20-to-40 progression must be checked against the larger hosted market page after deployment. The full 22-test browser suite, TypeScript check, lint and production build passed. Two existing workflow tests were updated to follow visible card links rather than hidden desktop table links.
+
 ## Shared research index presentation · 16 December
 
 The 390px Research Lab view still broke full lifecycle mint addresses across several headline lines, while Published Reports used a separate card pattern. Both indexes now render frozen market editions through one reusable card with a readable title, short mint identity, exact publication time, edition kind, source attribution and a direct link to the immutable report where the full mint remains visible. This aligns their typographic hierarchy with the updated Studio list. The optimized build, lint and two relevant browser workflows passed. Hosted visual and link checks remain pending deployment.

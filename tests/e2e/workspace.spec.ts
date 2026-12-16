@@ -147,6 +147,26 @@ test("phone navigation exposes every destination in its menu", async ({
   expect(fit).toBe(true);
 });
 
+test("mobile market cards show real pool evidence without overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/markets");
+  await expect(page.locator(".market-result-table")).toBeHidden();
+  const cards = page.locator(".market-result-card");
+  await expect(cards).toHaveCount(5);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Showing 5 of 5" }),
+  ).toBeVisible();
+  await expect(cards.first().getByText("Reserve USD")).toBeVisible();
+  await expect(cards.first().getByText("24h volume")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBe(0);
+});
+
 test("token lifecycle distinguishes provider additions and removals with evidence", async ({
   page,
 }) => {
@@ -468,7 +488,7 @@ test("pool coverage and flow controls fit the mobile viewport", async ({
     document.documentElement.scrollWidth <= innerWidth;
   expect(await page.evaluate(withinViewport)).toBe(true);
   await page.goto("/markets");
-  await page.locator('a[href^="/pools/"]').first().click();
+  await page.locator('.market-result-card a[href^="/pools/"]').first().click();
   await expect(
     page.getByRole("heading", { name: "Analytical capabilities" }),
   ).toBeVisible();

@@ -1,8 +1,8 @@
-import { marketFlags, mintIdentity } from "@/domain/identity";
 import Link from "next/link";
-import { money, fmt, signed, stamp, short } from "@/domain/display";
+import { money, fmt, stamp } from "@/domain/display";
 import { venues, marketPage, protocolTable } from "@/server/ecosystem";
 import { programs } from "@/server/programs";
+import { MarketResults } from "./market-results";
 import { Panel, Empty, SourceFoot } from "./ui";
 export async function MarketFilters({
   q,
@@ -83,7 +83,7 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
   return (
     <Panel
       title="Pool markets"
-      action={<span className="chip">{list.length} displayed</span>}
+      action={<span className="chip">{list.length} on this page</span>}
     >
       <MarketFilters q={q} />
       {!list.length ? (
@@ -101,65 +101,24 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
           )}
         </Empty>
       ) : (
-        <div className="table-scroll" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                {[
-                  "Pool / base mint",
-                  "Protocol",
-                  "Reserve USD",
-                  "Volume · 24h",
-                  "Price · 24h",
-                  "Market cap / FDV",
-                  "Captured",
-                ].map((k) => (
-                  <th key={k}>{k}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((p) => (
-                <tr key={p.address}>
-                  <td>
-                    <Link href={"/pools/" + p.address}>{p.name}</Link>
-                    <small className="subline">
-                      <Link href={"/tokens/" + p.mint}>{short(p.mint)}</Link> ·{" "}
-                      {p.active ? "Monitoring" : "Discovered"}
-                    </small>
-                    <small className="subline">
-                      {mintIdentity(p.mint, p.name.split(" / ")[0]).reference
-                        ?.name || "Issuer unverified"}{" "}
-                      · quote{" "}
-                      <Link href={"/tokens/" + p.quote}>{short(p.quote)}</Link>
-                    </small>
-                  </td>
-                  <td>{programs[p.program] || p.venue || p.dex}</td>
-                  <td>
-                    {money(p.reserve, true)}
-                    {marketFlags(p).map((flag) => (
-                      <small className="subline" key={flag}>
-                        {flag} · unverified
-                      </small>
-                    ))}
-                  </td>
-                  <td>{money(p.volume, true)}</td>
-                  <td>{signed(p.change_h24)}</td>
-                  <td>
-                    {money(p.market_cap, true)} / {money(p.fdv, true)}
-                    {p.base_fields_applicable === false && (
-                      <small className="subline">
-                        Source requested a different or unspecified mint.
-                        Base-token marks are unavailable.
-                      </small>
-                    )}
-                  </td>
-                  <td>{stamp(p.captured_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MarketResults
+          key={JSON.stringify(q)}
+          items={list.map((pool) => ({
+            address: pool.address,
+            name: pool.name,
+            mint: pool.mint,
+            quote: pool.quote,
+            implementation: programs[pool.program] || pool.venue || pool.dex,
+            active: pool.active,
+            reserve: pool.reserve,
+            volume: pool.volume,
+            change_h24: pool.change_h24,
+            market_cap: pool.market_cap,
+            fdv: pool.fdv,
+            base_fields_applicable: pool.base_fields_applicable,
+            captured_at: pool.captured_at,
+          }))}
+        />
       )}
       {(page > 1 || hasNext) && (
         <nav className="pagination" aria-label="Market pages">
