@@ -17,6 +17,8 @@ The token lifecycle reader now displays the earliest source-dated milestone and 
 
 Commit `078e85a` deployed READY as `dpl_CixnTYESbN2MYtW98SdTMi9es5Pn`. Hosted SOL checks at 1440px and 390px rendered 21 of 210 milestones initially, retained the earliest row, then showed 41 after one click and all 210 after repeated clicks; the continuation control disappeared when exhausted. Both widths returned HTTP 200 without page errors or document overflow. The initial mobile profile is now substantially shorter; the user may still expand the full evidence ledger.
 
+Commit `2a7ac56` clarified the exhausted timeline status and deployed READY as `dpl_7WEcWupnVV62Hy4eFQVmhqhM6QpG`. A hosted 390px check expanded all 210 rows and observed the complete-sequence label, HTTP 200, no page errors and no document overflow.
+
 ## Migration candidate evidence · 16 December
 
 The cross-pool candidate screen now retrieves both finalized RPC receipt associations and both CoinGecko source IDs for each observed withdrawal/deposit pair. A strong candidate requires matched pool-account receipts for both legs in addition to the existing sender, ten-minute and 5% token-amount screens; weaker amount and timing matches remain possible candidates. The reader shows each receipt state and exact transaction link while explicitly withholding a verified migration claim without a separate transfer trail. A PostgreSQL regression inserts a cross-pool pair, verifies its strong classification with two matched receipts, removes one pool association and verifies the downgrade to possible. The live seven-day window currently has no qualifying pairs, so live candidate rendering remains unverified and the feature stays partial.
