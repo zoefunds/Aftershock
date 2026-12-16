@@ -270,6 +270,6 @@ It verifies Report 001 and the sensitivity supplement, including the pinned chec
 | Public accessibility | Keyboard search, replay and table alternatives. Automated checks cover selected routes and viewports. The audit records remaining manual checks. |
 | Hosted verification | Local release gates run with pinned tooling. GitHub Actions remains blocked by the account billing restriction. |
 
-Current queue size, API use and monitoring freshness belong to the live [System status](https://after--shock.vercel.app/status) page. Historical test counts and dataset sizes in this README describe the dated runs or immutable editions identified alongside them.
+Current queue size, API use, transaction-balance backfill coverage and monitoring freshness belong to the live [System status](https://after--shock.vercel.app/status) page. The receipt worker schedules up to 16 direct-event checks per cycle, giving investigated events priority while maintaining the existing monitoring and API budgets. A successful receipt with no comparable balance metadata is marked checked with zero stored changes; an unchecked receipt is shown as awaiting collection. Historical test counts and dataset sizes in this README describe the dated runs or immutable editions identified alongside them.
 
 [Five-pool vault audit](DATA_INTEGRITY.md) · [Reproduction methods](RESEARCH_REPRODUCIBILITY.md) · [Release checklist](RELEASE_CHECKLIST.md) · [Detailed audit and remaining work](AUDIT_REPORT.md)

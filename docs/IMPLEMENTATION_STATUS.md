@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Receipt backfill visibility and priority · 16 December
+
+The hosted queue completed its latest 52-job scheduled run with zero due jobs and no failed attempts in the prior hour. The new token-account balance pass had reached 5 of 768 successful stored receipts and 18 nonzero account changes at this checkpoint. The event-evidence scheduler now selects up to 16 receipts per cycle and prioritizes recorded investigations before the newest other events. The Status page displays the live checked/successful denominator, stored nonzero changes and latest check timestamp. It explains that awaiting collection is not evidence of zero movement. An isolated PostgreSQL test proves investigation priority and continued scheduling of the next event. Deployment and hosted verification of the faster pass remain pending.
+
 ## Receipt evidence in investigation replay · 16 December
 
 The RPC tab now distinguishes an uninspected token-balance receipt from an inspected receipt with zero changed accounts, and exposes up to 20 exact signed raw token-account changes with account, mint, owner, decimals and decoder version. The stored count identifies when the list is truncated. Provider and USD claims remain attributed separately. Rechecking a successful receipt now replaces its token-account rows and count atomically, so a changed or incomplete upstream response cannot leave a misleading earlier set. A real finalized hosted receipt produced four stored account deltas; the investigation read model returned all four. Seven representative nested public pages returned HTTP 200 at 390px with no document overflow or clipped visible headings, links or buttons.

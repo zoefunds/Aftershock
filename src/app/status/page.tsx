@@ -13,6 +13,18 @@ export default async function Page() {
   const run = await first(
     "select max(finished_at) at from job_runs where status='done'",
   );
+  const evidence = await first<{
+    successful: number;
+    checked: number;
+    changes: number;
+    latest: string | null;
+  }>(
+    `select count(*) filter(where status='found_success')::int successful,
+      count(*) filter(where status='found_success' and token_balances_checked_at is not null)::int checked,
+      max(token_balances_checked_at) latest,
+      (select count(*)::int from rpc_token_deltas) changes
+    from rpc_transactions`,
+  );
   const scheduler = queue.scheduler;
   const historicalFailures = queue.failures.reduce((n, f) => n + f.count, 0);
   const labels: Record<string, string> = {
@@ -25,6 +37,7 @@ export default async function Page() {
     related_history: "Cross-pool replay histories",
     token_context: "Token and holder context",
     pool_history: "Weekly pool price histories",
+    verify_event: "Transaction evidence checks",
     programs: "Solana program ownership",
     cleanup: "Storage maintenance",
     health: "Provider checks",
@@ -87,6 +100,25 @@ export default async function Page() {
           hint="Failed attempts, including retries"
         />
       </div>
+      <Panel
+        title="Transaction evidence coverage"
+        kicker="Finalized Solana receipts"
+      >
+        <div className="content">
+          <p>
+            {evidence?.checked ?? 0} of {evidence?.successful ?? 0} successful
+            finalized receipts have been inspected for comparable token-account
+            balances. {evidence?.changes ?? 0} nonzero account changes are
+            stored. The latest check completed {stamp(evidence?.latest)}.
+          </p>
+          <p className="sub">
+            New observations and investigated events are checked first in
+            bounded worker batches. An unchecked receipt means its token-balance
+            evidence is awaiting collection; it does not mean no token movement
+            occurred. Account changes alone do not prove a liquidity migration.
+          </p>
+        </div>
+      </Panel>
       <Panel title="Collection queue" kicker="Worker activity">
         <div className="content">
           <p>

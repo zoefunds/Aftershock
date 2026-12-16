@@ -209,7 +209,7 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       );
     }
   });
-  it("moves to older receipt evidence when today's newest job is already scheduled", async () => {
+  it("prioritizes an investigated receipt and then schedules the next eligible event", async () => {
     const pool = key(1);
     const newest = key(233, 64);
     const older = key(234, 64);
@@ -222,8 +222,18 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
              ($1,'receipt-older-test',$3,now()-interval '1 second','add',10,$4)`,
       [pool, newest, older, source!.id],
     );
+    await rows(
+      "insert into investigations(event_key,pool,provider_id,t0,severity) values($1,$2,'receipt-older-test',now()-interval '1 second','small')",
+      ["receipt-priority-test", pool],
+    );
     try {
       expect(await scheduleEventEvidence(1)).toBe(1);
+      expect(
+        await first<{ signature: string }>(
+          "select payload->>'signature' signature from jobs where kind='verify_event' and payload->>'signature'=any($1::text[])",
+          [[newest, older]],
+        ),
+      ).toMatchObject({ signature: older });
       expect(await scheduleEventEvidence(1)).toBe(1);
       const scheduled = await rows<{ signature: string }>(
         "select payload->>'signature' signature from jobs where kind='verify_event' and payload->>'signature'=any($1::text[]) order by signature",
@@ -233,6 +243,9 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
         [newest, older].sort(),
       );
     } finally {
+      await rows(
+        "delete from investigations where event_key='receipt-priority-test'",
+      );
       await rows(
         "delete from jobs where kind='verify_event' and payload->>'signature'=any($1::text[])",
         [[newest, older]],
