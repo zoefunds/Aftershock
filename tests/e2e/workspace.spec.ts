@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+test("out-of-range market pages explain the missing page and offer a way back", async ({
+  page,
+}) => {
+  await page.goto("/markets?page=999");
+  await expect(
+    page.getByRole("heading", { name: "No markets on this page" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Return to the previous page" }),
+  ).toHaveAttribute("href", "/markets?page=998");
+});
 test("discover, filter, scrub historical evidence and inspect a versioned report", async ({
   page,
   context,

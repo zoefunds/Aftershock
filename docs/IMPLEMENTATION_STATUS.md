@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Market directory follow-up · 16 December
+
+Production discovery had 2,989 registered pools. Public Markets pages 1, 2 and 30 returned HTTP 200 with 100, 100 and 89 linked pools; page 30 correctly offered no next link. A manually requested page 31 exposed a misleading "No matching markets" message. The page now distinguishes an out-of-range page from zero matches and links back while preserving filters. A browser regression covers the state; the corrected production build and all 12 browser workflows passed locally. Deployment verification follows.
+
 ## Final evidence and presentation pass · 15 December
 
 The Markets directory no longer silently ends after the first 100 matching pools. A bounded, stable server-side page returns 100 rows plus a next-page check; the UI preserves every filter across next and previous navigation and resets to page one when filters are reapplied. A PostgreSQL regression inserted 105 additional discovered pools, checked the 100/5 page split and verified no duplicate addresses across pages. Unit, all 39 integration tests, all 11 browser workflows, lint, typecheck and production build passed locally. Commit `06a6980` is READY on deployment `dpl_H67AWd6FEBQmoxuBVvpnN7VFX9C6`. The public filtered Markets route and readiness endpoint returned HTTP 200; readiness reported `ready`.

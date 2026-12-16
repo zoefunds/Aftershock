@@ -87,8 +87,18 @@ export async function MarketsTable({ q }: { q: Record<string, string> }) {
     >
       <MarketFilters q={q} />
       {!list.length ? (
-        <Empty title="No matching markets">
-          Adjust the protocol, valuation or age filters.
+        <Empty
+          title={page > 1 ? "No markets on this page" : "No matching markets"}
+        >
+          {page > 1 ? (
+            <>
+              The filtered directory ends before page {page}.{" "}
+              <Link href={pageHref(page - 1)}>Return to the previous page</Link>
+              .
+            </>
+          ) : (
+            "Adjust the protocol, valuation or age filters."
+          )}
         </Empty>
       ) : (
         <div className="table-scroll" tabIndex={0}>
