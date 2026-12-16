@@ -18,12 +18,23 @@ export default async function Page() {
     checked: number;
     changes: number;
     latest: string | null;
+    eligible: number;
+    oldest: string | null;
   }>(
-    `select count(*) filter(where status='found_success')::int successful,
+    `with eligible as materialized (
+      select e.pool,e.signature,min(e.t) t
+      from liquidity_events e left join rpc_transactions r on r.signature=e.signature
+      where e.signature is not null and (r.signature is null or
+        (r.status not in ('found_success','found_failed','mismatch') and r.retrieved_at<now()-interval '1 day') or
+        (r.status='found_success' and r.token_balances_checked_at is null))
+      group by e.pool,e.signature
+    ), backlog as (select count(*)::int eligible,min(t) oldest from eligible)
+    select count(*) filter(where status='found_success')::int successful,
       count(*) filter(where status='found_success' and token_balances_checked_at is not null)::int checked,
       max(token_balances_checked_at) latest,
-      (select count(*)::int from rpc_token_deltas) changes
-    from rpc_transactions`,
+      (select count(*)::int from rpc_token_deltas) changes,
+      backlog.eligible,backlog.oldest
+    from rpc_transactions cross join backlog group by backlog.eligible,backlog.oldest`,
   );
   const scheduler = queue.scheduler;
   const historicalFailures = queue.failures.reduce((n, f) => n + f.count, 0);
@@ -120,6 +131,12 @@ export default async function Page() {
               <span>Nonzero account changes stored</span>
             </div>
             <div>
+              <strong>
+                {(evidence?.eligible ?? 0).toLocaleString("en-US")}
+              </strong>
+              <span>Event receipt pairs awaiting scheduling</span>
+            </div>
+            <div>
               <strong>{stamp(evidence?.latest)}</strong>
               <span>Most recent balance check</span>
             </div>
@@ -132,7 +149,11 @@ export default async function Page() {
           />
           <p className="sub">
             New observations and investigated events are checked first in
-            bounded batches. An unchecked receipt has unknown balance evidence.
+            bounded batches alongside older eligible events. The oldest eligible
+            event in this stored sample is dated {stamp(evidence?.oldest)}.
+            Eligible counts are distinct pool and signature pairs; they include
+            events without a stored successful receipt and are not the number of
+            queued jobs. An unchecked receipt has unknown balance evidence.
             Stored account changes do not by themselves prove a liquidity
             migration.
           </p>

@@ -84,6 +84,12 @@ test("system status explains monitored market coverage on a phone", async ({
     page.getByText("Base mints with a reported holder count"),
   ).toBeVisible();
   await expect(
+    page.getByText("Event receipt pairs awaiting scheduling"),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/they include events without a stored successful receipt/i),
+  ).toBeVisible();
+  await expect(
     page.getByText("Missing coverage is not a zero market value."),
   ).toBeVisible();
   expect(
