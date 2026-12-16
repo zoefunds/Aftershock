@@ -4,6 +4,8 @@
 
 **The investigative intelligence layer for Solana.** AFTERSHOCK connects CoinGecko market observations to Solana transactions and reproducible research. Its market directory spans multiple protocols. Deep liquidity forensics follows protocols for which the direct event endpoint has been verified.
 
+The workspace navigation keeps its primary and reference destinations visible together at common desktop and phone heights. On shorter viewports the navigation scrolls rather than hiding routes. Shared pagination separates page position from controls, including on narrow screens. Icons use a consistent stroke and alignment; the Solana scope badge is an interface symbol rather than a claim of official branding.
+
 ## Judge walkthrough · start here
 
 Start at the [public landing page](https://after--shock.vercel.app). Choose **Open dashboard** to enter the Observatory or **Replay a real event** to inspect the featured case. Both routes are public.

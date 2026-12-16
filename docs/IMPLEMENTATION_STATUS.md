@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Navigation and spacing · 16 December
+
+The sidebar, mobile menu and shared page controls were revised after user screenshots showed a crowded page number and reference links below the fold. The desktop sidebar now fits all workspace and reference destinations at 1440×900 and 1440×768 without scrolling; a 390×844 phone menu also fits every destination. Shorter viewports retain scroll access. Navigation icons use one optical size and stroke, the network scope badge uses a vector icon, and pagination separates its label from buttons with a phone-specific wrapped arrangement. Browser regressions check navigation fit and button/label separation. Visual screenshots were inspected at 1440×768 and 390×844. Production verification follows.
+
 ## Token lifecycle evidence · 16 December
 
 The token profile formerly listed only source-dated pool creations and qualifying withdrawals. It now includes the latest 60 collected CoinGecko direct additions and removals across the mint's base and quote pools, linking each to its investigation when eligible or exact Solana transaction otherwise. A successful receipt label requires that the stored finalized transaction lists the relevant pool account. The timeline explicitly states its 150-creation and 60-event bounds and distinguishes the first provider-dated pool in the sample from mint creation or complete history. A PostgreSQL test checks a stored addition, source ID and matched receipt; a browser workflow checks addition/removal presentation and transaction links. Production verification follows.

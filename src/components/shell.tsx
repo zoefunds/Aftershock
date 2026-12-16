@@ -103,7 +103,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           aria-current={active ? "page" : undefined}
           onClick={() => menu.current?.close()}
         >
-          <Icon size={18} />
+          <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
           <span>{name}</span>
           {active && <i />}
         </Link>
@@ -127,7 +127,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <>
       {logo}
       <div className="scope">
-        <span className="sol-mark">≋</span>
+        <span className="sol-mark">
+          <Waves size={21} strokeWidth={2.1} aria-hidden="true" />
+        </span>
         <div>
           <b>Solana</b>
           <small>MAINNET BETA</small>

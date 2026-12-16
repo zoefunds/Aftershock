@@ -2,6 +2,44 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { key } from "../fixtures";
 
+test("desktop navigation keeps every destination visible without scrolling", async ({
+  page,
+}) => {
+  await page.goto("/markets?page=2");
+  for (const height of [900, 768]) {
+    await page.setViewportSize({ width: 1440, height });
+    const fit = await page.locator(".shell > aside").evaluate((aside) => {
+      const last = aside.querySelector('.nav-link[href="/help"]')!;
+      return (
+        aside.scrollHeight <= aside.clientHeight &&
+        last.getBoundingClientRect().bottom <= window.innerHeight
+      );
+    });
+    expect(fit).toBe(true);
+  }
+  const position = page.locator(".pagination > .muted");
+  const previous = page.getByRole("link", { name: "← Previous page" });
+  expect(
+    (await previous.boundingBox())!.x + (await previous.boundingBox())!.width,
+  ).toBeLessThan((await position.boundingBox())!.x);
+});
+
+test("phone navigation exposes every destination in its menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/markets");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const fit = await page.locator(".menu-dialog").evaluate((dialog) => {
+    const last = dialog.querySelector('.nav-link[href="/help"]')!;
+    return (
+      dialog.scrollHeight <= dialog.clientHeight &&
+      last.getBoundingClientRect().bottom <= window.innerHeight
+    );
+  });
+  expect(fit).toBe(true);
+});
+
 test("token lifecycle distinguishes provider additions and removals with evidence", async ({
   page,
 }) => {
