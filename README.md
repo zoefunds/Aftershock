@@ -16,6 +16,7 @@ The [Research Studio](https://after--shock.vercel.app/studio) offers public work
 
 In [Event Replay](https://after--shock.vercel.app/event-replay), selecting an investigation opens synchronized pool, reserve and transaction evidence. The cross-pool price view includes a per-pool measured-response readout through the playhead, with CoinGecko candle source IDs, close times, raw return and SOL-adjusted percentage-point response where aligned observations exist. Missing or stale closes are labelled, and the readout makes no causal claim.
 On narrow screens, the synchronized chart scrolls within its panel at a readable width; the rest of the page remains within the viewport. Pool legend labels wrap, and large metric values use a smaller responsive size so digits remain legible.
+Mobile market, protocol and token cards keep descriptive metadata at 12px or larger, with longer identifiers wrapping within their card.
 
 The [System Status](https://after--shock.vercel.app/status) page reports how many finalized Solana receipts have actually been inspected for token-account balance changes. It also separates the event receipt pairs eligible for future scheduling from jobs currently ready to run; these counts have different denominators. Receipt checks use bounded batches shared between recent investigated cases and older unchecked events. Uninspected receipts have unknown balance evidence, and account changes alone do not prove a migration.
 

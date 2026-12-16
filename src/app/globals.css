@@ -1370,7 +1370,7 @@ label {
   .protocol-card p,
   .protocol-card dt {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   .protocol-card dl {
     display: grid;
@@ -1408,8 +1408,8 @@ label {
   }
   .token-directory-card span {
     color: var(--muted);
-    font-size: 11px;
-    white-space: nowrap;
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
   .token-directory-card .token-directory-mint {
     grid-column: 1 / -1;
@@ -1440,7 +1440,7 @@ label {
   .market-result-capture,
   .market-result-flag {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   .market-result-head span {
     white-space: nowrap;
@@ -1457,7 +1457,7 @@ label {
   }
   .market-result-metrics dt {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }
   .market-result-metrics dd {
     margin: 3px 0 0;
