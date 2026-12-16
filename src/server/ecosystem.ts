@@ -379,7 +379,7 @@ export async function migrations(dex = "", hours = 168) {
     withdrawal_source: string;
     deposit_source: string;
   }>(
-    `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(a.actor=b.actor) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds,
+    `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(nullif(trim(a.actor),'')=nullif(trim(b.actor),'')) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds,
     coalesce(ra.status='found_success' and a.pool=any(ra.accounts),false) withdrawal_receipt,
     coalesce(rb.status='found_success' and b.pool=any(rb.accounts),false) deposit_receipt,
     a.source_id withdrawal_source,b.source_id deposit_source

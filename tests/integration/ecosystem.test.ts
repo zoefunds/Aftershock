@@ -166,6 +166,22 @@ it("requires matching finalized pool receipts before calling a migration candida
       withdrawal_receipt: true,
       deposit_receipt: false,
     });
+    await rows("update rpc_transactions set accounts=$2 where signature=$1", [
+      deposit,
+      [into.address],
+    ]);
+    await rows(
+      "update liquidity_events set actor='' where provider_id in ('migration-out-test','migration-in-test')",
+    );
+    const unknownActor = (await migrations("", 24)).find(
+      (v) => v.ws === withdrawal,
+    );
+    expect(unknownActor).toMatchObject({
+      same_actor: null,
+      withdrawal_receipt: true,
+      deposit_receipt: true,
+      classification: "Possible migration",
+    });
   } finally {
     await rows(
       "delete from liquidity_events where provider_id in ('migration-out-test','migration-in-test')",

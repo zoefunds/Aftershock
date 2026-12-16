@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Migration actor evidence correction · 16 December
+
+The candidate query now treats empty or whitespace-only provider actor fields as unknown. Two blank actors can no longer satisfy the shared-actor condition for a strong migration candidate, even when both pool receipts are finalized and the amounts and timing match. A PostgreSQL regression exercises the complete two-leg scenario and confirms it remains only a possible candidate. The targeted integration suite, TypeScript check and lint passed. This does not establish a verified transfer path or add a new live migration claim.
+
 ## Public navigation and responsive release sweep · 16 December
 
 The live Vercel deployment returned HTTP 200 for all 19 primary public routes, including the landing page, observatory, markets, DEX intelligence, investigations, replay, flows, token intelligence, research, studio, reports, guide, updates, reader workspace and settings, integrity, methodology, status and help. A browser sweep at 390, 768 and 1440 CSS pixels found no document-level horizontal overflow on those routes. Source inspection found no placeholder `href="#"`, empty click handlers, `TODO`, `FIXME`, or “Coming soon” strings in the app/components tree. This is a route and layout smoke check, not proof that every nested record or every data-dependent interaction is complete. The remaining scope is tracked in the priority table below.
