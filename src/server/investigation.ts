@@ -34,7 +34,15 @@ import {
 import { enqueue } from "./queue";
 export async function eventById(id: string) {
   return first(
-    "select i.*,l.usd,l.signature,l.actor,l.kind,l.source_id,p.mint,p.quote,p.name,p.dex,p.created_at,coalesce(r.status,'not_checked') rpc_status,coalesce(e.association,'not_established') association,coalesce(e.semantic,'not_checked') semantic,r.slot,r.block_time,r.retrieved_at,r.programs,(select jsonb_agg(jsonb_build_object('name',d.instruction,'program',d.program,'version',d.version,'direction',d.direction_matched,'kind',d.kind,'vaults',d.vaults) order by d.ordinal) from decoded_liquidity d where d.signature=l.signature and d.pool=i.pool) decoded from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) left join investigation_evidence e on e.investigation=i.id left join rpc_transactions r on r.signature=l.signature where i.id=$1",
+    `select i.*,l.usd,l.signature,l.actor,l.kind,l.source_id,p.mint,p.quote,p.name,p.dex,p.created_at,
+      coalesce(r.status,'not_checked') rpc_status,coalesce(e.association,'not_established') association,
+      coalesce(e.semantic,'not_checked') semantic,r.slot,r.block_time,r.retrieved_at,r.programs,
+      r.token_balances_checked_at,r.token_balance_count,
+      (select jsonb_agg(jsonb_build_object('name',d.instruction,'program',d.program,'version',d.version,'direction',d.direction_matched,'kind',d.kind,'vaults',d.vaults) order by d.ordinal) from decoded_liquidity d where d.signature=l.signature and d.pool=i.pool) decoded,
+      (select jsonb_agg(jsonb_build_object('account',d.account,'mint',d.mint,'owner',d.owner,'delta',d.delta_raw::text,'decimals',d.decimals,'version',d.decoder_version) order by abs(d.delta_raw) desc)
+       from (select * from rpc_token_deltas where signature=l.signature order by abs(delta_raw) desc limit 20) d) token_deltas
+    from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id)
+    left join investigation_evidence e on e.investigation=i.id left join rpc_transactions r on r.signature=l.signature where i.id=$1`,
     [id],
   );
 }

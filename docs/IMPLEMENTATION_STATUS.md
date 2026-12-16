@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Receipt evidence in investigation replay · 16 December
+
+The RPC tab now distinguishes an uninspected token-balance receipt from an inspected receipt with zero changed accounts, and exposes up to 20 exact signed raw token-account changes with account, mint, owner, decimals and decoder version. The stored count identifies when the list is truncated. Provider and USD claims remain attributed separately. Rechecking a successful receipt now replaces its token-account rows and count atomically, so a changed or incomplete upstream response cannot leave a misleading earlier set. A real finalized hosted receipt produced four stored account deltas; the investigation read model returned all four. Seven representative nested public pages returned HTTP 200 at 390px with no document overflow or clipped visible headings, links or buttons. Hosted display verification of this new RPC tab is pending deployment.
+
 ## Transaction account evidence and navigation · 16 December
 
 Finalized Solana RPC receipts now retain exact raw token-account balance deltas when both pre- and post-balances, mint, owner and decimals agree. Migration candidates can expose a shared account with a comparable gain in the withdrawal transaction and loss in the deposit transaction. That account-state observation is supplemental evidence; the classifier still requires a separately traced transfer path for a verified migration, and no live verified migration is claimed. Migration 018 adds the private evidence table and receipt backfill checkpoints without rewriting earlier rows. The worker rechecks successful historical receipts that have not been inspected for token balances. The main sidebar keeps research routes visible, folds supporting reference routes on demand and retains the persistent icon-rail collapse control.

@@ -117,6 +117,33 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
           [signature],
         ),
       ).toMatchObject({ status: "found_success", token_balance_count: 1 });
+      vi.stubGlobal("fetch", async () =>
+        Response.json({
+          result: {
+            version: 1,
+            slot: 123,
+            blockTime: fixtureTime,
+            transaction: {
+              signatures: [signature],
+              message: { accountKeys: [{ pubkey: key(99) }], instructions: [] },
+            },
+            meta: { err: null },
+          },
+        }),
+      );
+      await rpcEvidence(signature, pool);
+      expect(
+        await first(
+          "select count(*)::int n from rpc_token_deltas where signature=$1",
+          [signature],
+        ),
+      ).toMatchObject({ n: 0 });
+      expect(
+        await first(
+          "select token_balance_count from rpc_transactions where signature=$1",
+          [signature],
+        ),
+      ).toMatchObject({ token_balance_count: 0 });
     } finally {
       vi.unstubAllGlobals();
     }

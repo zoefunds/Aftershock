@@ -343,6 +343,12 @@ export function ReplayDesk({
                     ["Slot", e.slot ?? "Unavailable"],
                     ["Block time", stamp(e.block_time)],
                     ["Fetched", stamp(e.retrieved_at)],
+                    [
+                      "Token balances",
+                      e.token_balances_checked_at
+                        ? `${e.token_balance_count} changed accounts checked · ${stamp(e.token_balances_checked_at)}`
+                        : "Awaiting receipt balance check",
+                    ],
                   ].map(([k, v]) => (
                     <div key={k}>
                       <dt>{k}</dt>
@@ -384,9 +390,50 @@ export function ReplayDesk({
                     )}
                   </details>
                 )}
+                {Array.isArray(e.token_deltas) && e.token_deltas.length > 0 && (
+                  <details>
+                    <summary>
+                      Token-account balance changes ({e.token_balance_count})
+                    </summary>
+                    <p className="sub">
+                      Exact net changes in raw token units from the finalized
+                      transaction. The largest 20 are shown. A balance change
+                      alone does not identify a transfer or its purpose.
+                    </p>
+                    {e.token_deltas.map(
+                      (
+                        d: {
+                          account: string;
+                          mint: string;
+                          owner: string;
+                          delta: string;
+                          decimals: number;
+                          version: string;
+                        },
+                        i: number,
+                      ) => (
+                        <p className="sub" key={d.account + d.mint + i}>
+                          <a
+                            href={
+                              "https://explorer.solana.com/address/" + d.account
+                            }
+                          >
+                            Account {short(d.account)} ↗
+                          </a>{" "}
+                          · Mint {short(d.mint)} · Owner {short(d.owner)}
+                          <br />
+                          {d.delta.startsWith("-") ? "" : "+"}
+                          {d.delta} raw units · {d.decimals} decimals ·{" "}
+                          {d.version}
+                        </p>
+                      ),
+                    )}
+                  </details>
+                )}
                 <p className="sub">
-                  RPC checks the signature, transaction outcome and account
-                  list. Event type and USD value come from CoinGecko.
+                  RPC checks the signature, transaction outcome, account list
+                  and available token balances. Event type and USD value come
+                  from CoinGecko.
                 </p>
                 <a
                   className="text-action"
