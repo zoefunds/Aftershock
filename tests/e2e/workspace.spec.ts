@@ -465,6 +465,16 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   await expect(page.getByText("No matching investigations")).toBeVisible();
   await page.getByRole("link", { name: "Clear", exact: true }).click();
   await page.locator(".feed-card-head a").first().click();
+  const crossChart = page.locator(".cross-chart-scroll");
+  await expect(crossChart).toBeVisible();
+  expect(
+    await crossChart.evaluate((el) => el.scrollWidth > el.clientWidth),
+  ).toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 2,
+    ),
+  ).toBe(true);
   const slider = page.getByRole("slider");
   await expect(slider).toBeVisible();
   const before = await slider.inputValue();

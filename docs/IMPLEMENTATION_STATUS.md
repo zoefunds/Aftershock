@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Narrow detail-page readability · 16 December
+
+A 320px visual review of a real CASH investigation, wrapped SOL token page, Research Studio and Markets found that a large token holder count broke across digit groups and the cross-pool chart and legend compressed too far to read. Metric values now use a responsive size on phones without breaking inside numbers, long pool legend labels wrap, and the chart scrolls within its own focusable region at a minimum readable width. TypeScript, lint, optimized build, the 18-route five-viewport overflow sweep and the replay browser interaction passed. A hosted visual recheck remains required after deployment.
+
 ## Cross-pool measured-response readout · 16 December
 
 The existing synchronized replay now exposes each selected pool's observed price response through the playhead. It calculates raw and SOL-adjusted returns from closed CoinGecko price observations within ten minutes of the event baseline and current playhead, and displays both source record IDs and close times. Stale, missing or pre-event-only observations produce explicit unavailable states. This is a descriptive comparison, not a propagation or migration finding. Focused unit tests cover alignment, arithmetic, provenance and missing data. The 65-unit suite, replay browser workflow, lint, typecheck and optimized build passed. Commit `6eb49e5` deployed READY as `dpl_FobAhLwALyCXd9o95zzAswSZAqH3`. A hosted CASH investigation read at 390px returned HTTP 200, five pool cards and no document overflow. Advancing the desktop playhead produced three measured responses out of five selected pools, with individual CoinGecko source IDs and explicit missing-baseline states for the other two. The calculation is documented in `docs/METHODOLOGY.md`.

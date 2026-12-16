@@ -158,74 +158,81 @@ export function CrossPoolReplay({
           </div>
         </details>
         {ys.length ? (
-          <svg
-            viewBox="0 0 820 189"
-            className="cross-chart"
-            role="img"
-            aria-label={
-              mode === "price"
-                ? "Synchronized returns relative to pre-event closes"
-                : "Recorded reserves across the selected pools"
-            }
+          <div
+            className="cross-chart-scroll"
+            role="region"
+            aria-label="Scrollable cross-pool price and reserve chart"
+            tabIndex={0}
           >
-            {[min, (min + max) / 2, max].map((v, i) => (
-              <g key={i}>
-                <line x1="62" x2="798" y1={y(v)} y2={y(v)} stroke="#344254" />
-                <text x="2" y={y(v)}>
-                  {mode === "reserve" ? money(v, true) : fmt(v, 2) + "%"}
-                </text>
-              </g>
-            ))}
-            {data.t0 >= from && data.t0 <= to && (
-              <g>
-                <line
-                  x1={x(data.t0)}
-                  x2={x(data.t0)}
-                  y1="12"
-                  y2="162"
-                  stroke="#94a9ba"
-                  strokeDasharray="3 4"
-                />
-                <text x={x(data.t0) + 4} y="12">
-                  Event
-                </text>
-              </g>
-            )}
-            {drawn.map((s, i) => (
-              <g key={s.key} fill={palette[i % palette.length]}>
-                {s.points.map((b, j) => (
-                  <g key={b.t}>
-                    {j > 0 &&
-                      b.t - s.points[j - 1].t <=
-                        (mode === "price" ? 600 : 1800) && (
-                        <line
-                          x1={x(s.points[j - 1].t)}
-                          x2={x(b.t)}
-                          y1={y(s.points[j - 1].y)}
-                          y2={y(b.y)}
-                          stroke={palette[i % palette.length]}
-                        />
-                      )}
-                    <circle cx={x(b.t)} cy={y(b.y)} r="2">
-                      <title>
-                        {s.name +
-                          " · " +
-                          stamp(new Date(b.t * 1000).toISOString()) +
-                          " · " +
-                          fmt(b.y)}
-                      </title>
-                    </circle>
-                  </g>
-                ))}
-              </g>
-            ))}
-            <text x="62" y="183">
-              {new Date(from * 1000).toISOString().slice(11, 16) + " UTC"}
-            </text>
-            <text x="753" y="183">
-              {new Date(to * 1000).toISOString().slice(11, 16)}
-            </text>
-          </svg>
+            <svg
+              viewBox="0 0 820 189"
+              className="cross-chart"
+              role="img"
+              aria-label={
+                mode === "price"
+                  ? "Synchronized returns relative to pre-event closes"
+                  : "Recorded reserves across the selected pools"
+              }
+            >
+              {[min, (min + max) / 2, max].map((v, i) => (
+                <g key={i}>
+                  <line x1="62" x2="798" y1={y(v)} y2={y(v)} stroke="#344254" />
+                  <text x="2" y={y(v)}>
+                    {mode === "reserve" ? money(v, true) : fmt(v, 2) + "%"}
+                  </text>
+                </g>
+              ))}
+              {data.t0 >= from && data.t0 <= to && (
+                <g>
+                  <line
+                    x1={x(data.t0)}
+                    x2={x(data.t0)}
+                    y1="12"
+                    y2="162"
+                    stroke="#94a9ba"
+                    strokeDasharray="3 4"
+                  />
+                  <text x={x(data.t0) + 4} y="12">
+                    Event
+                  </text>
+                </g>
+              )}
+              {drawn.map((s, i) => (
+                <g key={s.key} fill={palette[i % palette.length]}>
+                  {s.points.map((b, j) => (
+                    <g key={b.t}>
+                      {j > 0 &&
+                        b.t - s.points[j - 1].t <=
+                          (mode === "price" ? 600 : 1800) && (
+                          <line
+                            x1={x(s.points[j - 1].t)}
+                            x2={x(b.t)}
+                            y1={y(s.points[j - 1].y)}
+                            y2={y(b.y)}
+                            stroke={palette[i % palette.length]}
+                          />
+                        )}
+                      <circle cx={x(b.t)} cy={y(b.y)} r="2">
+                        <title>
+                          {s.name +
+                            " · " +
+                            stamp(new Date(b.t * 1000).toISOString()) +
+                            " · " +
+                            fmt(b.y)}
+                        </title>
+                      </circle>
+                    </g>
+                  ))}
+                </g>
+              ))}
+              <text x="62" y="183">
+                {new Date(from * 1000).toISOString().slice(11, 16) + " UTC"}
+              </text>
+              <text x="753" y="183">
+                {new Date(to * 1000).toISOString().slice(11, 16)}
+              </text>
+            </svg>
+          </div>
         ) : (
           <Empty title="No aligned observations">
             Select another pool or metric. Price comparison requires a closed
