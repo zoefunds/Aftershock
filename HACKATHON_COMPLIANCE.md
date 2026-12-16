@@ -4,6 +4,8 @@
 
 The track rewards an original insight that people can inspect and share. AFTERSHOCK's primary demonstration is one qualifying withdrawal, its independently inspectable transaction, its matched five-minute response and a frozen cohort publication. The statuses below describe observed evidence. Judges determine merit and organizers determine eligibility.
 
+The 16 December post-window receipt upgrade stores exact finalized Solana token-account balance changes in [migration 018](db/migrations/018_rpc_token_deltas.sql), [the RPC provider](src/server/provider.ts) and [the investigation reader](src/components/replay.tsx). A hosted investigation displayed four actual account changes and their Explorer links at phone and desktop widths. The [worker](src/server/worker.ts) backfills investigated receipts first and defers HTTP 429 checks according to the RPC response. These account-state records supplement CoinGecko direct liquidity observations; they do not establish a verified cross-pool transfer. The production rate-control outcome remains under observation in [implementation status](docs/IMPLEMENTATION_STATUS.md).
+
 [Official track, eligibility, judging and submission requirements](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) · [Hackathon dates](https://superteam.fun/earn/hackathon/long-tail) · [Builder Kit deadline and attribution](https://faint-thicket-5vqq.here.now/)
 
 ## Final submission verification · 15 December, 22:11 UTC
