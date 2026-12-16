@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Resilience comparison coverage explanation · 16 December
+
+The public Research Studio now applies the five-pair display threshold to each protocol pair rather than summing unrelated pairs. A one-protocol cohort explicitly explains why no cross-DEX estimate exists; each multi-protocol comparison displays both protocols' SOL-adjusted outcome counts and the maximum one-to-one pairs possible before matching. At the live check, the current seven-day cohort had 149 candidate withdrawals, 95 retained mints, 26 SOL-adjusted outcomes, and two represented protocols. Only two outcomes were on Meteora DAMM v2, so five matched pairs were impossible at that cutoff even without the other covariate restrictions. These are a dated live observation, not a frozen result. The local seeded browser regression covers the one-protocol state and a production build passed. The published frozen resilience edition and its digest are unchanged.
+
 ## Migration actor evidence correction · 16 December
 
 The candidate query now treats empty or whitespace-only provider actor fields as unknown. Two blank actors can no longer satisfy the shared-actor condition for a strong migration candidate, even when both pool receipts are finalized and the amounts and timing match. A PostgreSQL regression exercises the complete two-leg scenario and confirms it remains only a possible candidate. The targeted integration suite, TypeScript check and lint passed. This does not establish a verified transfer path or add a new live migration claim.

@@ -7,7 +7,10 @@ type Preview = Awaited<ReturnType<typeof publicResiliencePreview>>;
 
 export function PublicResiliencePreview({ data }: { data: Preview }) {
   const { result: r } = data;
-  const pairs = r.comparisons.reduce((n, pair) => n + pair.n, 0);
+  const comparable = r.comparisons.some((pair) => pair.n >= 5);
+  const outcomes = new Map(
+    r.groups.map((group) => [group.dex, group.metrics.sol.n]),
+  );
   return (
     <>
       <Panel
@@ -20,11 +23,17 @@ export function PublicResiliencePreview({ data }: { data: Preview }) {
             preceding seven days, with 30-minute outcome windows. This view can
             change after collection and is not a reviewed publication.
           </p>
-          {pairs < 5 && (
+          {r.comparisons.length === 0 && (
             <p className="notice" role="status">
-              {pairs} matched cross-protocol pairs meet the documented criteria.
-              At least five are required before reporting a comparative
-              estimate. No protocol ranking is inferred.
+              Only one protocol has retained events in this window. A cross-DEX
+              estimate requires two protocols and five matched events per pair;
+              no protocol ranking is inferred.
+            </p>
+          )}
+          {!comparable && r.comparisons.length > 0 && (
+            <p className="notice" role="status">
+              No protocol pair has five matched events. The threshold applies
+              separately to each pair; no protocol ranking is inferred.
             </p>
           )}
         </div>
@@ -79,17 +88,24 @@ export function PublicResiliencePreview({ data }: { data: Preview }) {
         </div>
         {r.comparisons.length > 0 && (
           <div className="content stack">
-            {r.comparisons.map((pair) => (
-              <p key={pair.first + pair.second}>
-                {pair.first} / {pair.second}: {pair.n} matched pairs
-                {pair.median === null
-                  ? " · estimate withheld"
-                  : " · median return difference " +
-                    fmt(pair.median, 3) +
-                    " pp"}
-                .
-              </p>
-            ))}
+            {r.comparisons.map((pair) => {
+              const firstOutcomes = outcomes.get(pair.first) ?? 0;
+              const secondOutcomes = outcomes.get(pair.second) ?? 0;
+              return (
+                <p key={pair.first + pair.second}>
+                  {pair.first} / {pair.second}: {pair.n} matched pairs
+                  {pair.median === null
+                    ? " · estimate withheld"
+                    : " · median return difference " +
+                      fmt(pair.median, 3) +
+                      " pp"}
+                  . The two protocols have {firstOutcomes} and {secondOutcomes}{" "}
+                  SOL-adjusted outcomes respectively, so at most{" "}
+                  {Math.min(firstOutcomes, secondOutcomes)} one-to-one pairs
+                  could be formed before applying covariate matching.
+                </p>
+              );
+            })}
           </div>
         )}
         <SourceFoot>

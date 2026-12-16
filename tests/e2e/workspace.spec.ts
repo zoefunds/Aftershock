@@ -78,7 +78,12 @@ test("public Studio discloses insufficient resilience and lifecycle coverage", a
   await expect(
     page.getByRole("heading", { name: "Post-withdrawal resilience" }),
   ).toBeVisible();
-  await expect(page.getByText(/No protocol ranking is inferred/)).toBeVisible();
+  await expect(
+    page.getByText(/no protocol ranking is inferred/i),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Only one protocol has retained events/),
+  ).toBeVisible();
   await page.getByLabel("Research question").selectOption("lifecycle");
   await page.getByLabel("Canonical Solana mint").fill(key(11));
   await page.getByRole("button", { name: "Analyze stored evidence" }).click();
