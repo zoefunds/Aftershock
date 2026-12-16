@@ -3,7 +3,7 @@
 
 ## Event Replay discovery · 16 December
 
-The Event Replay selector previously showed only the first 50 recent cases. It now shares the real Investigations filter controls and traverses the event ledger in bounded cursor pages of 20, preserving protocol, time window, search, severity, transaction state and sort selection. Reapplying a filter clears the old cursor. The original investigation and replay reader remains intact. A browser workflow verifies a real case link, filtered empty state and reset; lint, typecheck, production build and all 13 browser workflows passed locally. Production release verification follows.
+The Event Replay selector previously showed only the first 50 recent cases. It now shares the real Investigations filter controls and traverses the event ledger in bounded cursor pages of 20, preserving protocol, time window, search, severity, transaction state and sort selection. Reapplying a filter clears the old cursor. The original investigation and replay reader remains intact. A browser workflow verifies a real case link, filtered empty state and reset; formatting, lint, typecheck, production build, 58 unit, 39 PostgreSQL integration and all 13 browser workflows passed locally. Commit `6c10a6a` is READY on `dpl_ATEfyPQxyuVmBUa6ARR7zsv4g8fK`. Public default, ALM-filtered, no-match and second cursor pages returned HTTP 200 with expected real case links, filters and empty state; readiness returned HTTP 200.
 
 ## Market directory follow-up · 16 December
 
