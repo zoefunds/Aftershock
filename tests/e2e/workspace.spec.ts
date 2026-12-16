@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { key } from "../fixtures";
+
+test("token lifecycle distinguishes provider additions and removals with evidence", async ({
+  page,
+}) => {
+  await page.goto("/tokens/" + key(11));
+  await expect(page.getByText("Observed liquidity addition")).toBeVisible();
+  await expect(
+    page.getByText("Observed liquidity removal").first(),
+  ).toBeVisible();
+  await expect(page.getByText(/not the mint creation time/)).toBeVisible();
+  await expect(
+    page.locator('a[href^="https://explorer.solana.com/tx/"]').first(),
+  ).toBeVisible();
+});
 
 test("token directory searches mint identities and explains an exhausted page", async ({
   page,

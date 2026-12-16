@@ -149,6 +149,12 @@ export default async function Page({
       </Panel>
       <Panel title="Observable lifecycle">
         <div className="content">
+          <p className="sub">
+            First provider-dated pool in this sample: {stamp(d.history[0]?.t)}.
+            The timeline includes up to 150 dated pool creations and the latest
+            60 collected direct liquidity events. Earlier or unindexed activity
+            may be absent; this is not the mint creation time.
+          </p>
           {[
             ...d.history.map((p) => ({
               t: p.t,
@@ -159,10 +165,23 @@ export default async function Page({
             })),
             ...d.events.map((e) => ({
               t: e.t,
-              label: "Qualifying withdrawal",
+              label:
+                e.kind === "add"
+                  ? "Observed liquidity addition"
+                  : "Observed liquidity removal",
               name: e.name,
-              href: "/investigations/" + e.id,
+              href: e.id
+                ? "/investigations/" + e.id
+                : "https://explorer.solana.com/tx/" + e.signature,
               dex: e.dex,
+              evidence:
+                "CoinGecko " +
+                e.source_id.slice(0, 8) +
+                " · " +
+                (e.receipt === "found_success"
+                  ? "successful receipt associated"
+                  : "receipt " +
+                    (e.receipt?.replaceAll("_", " ") || "not checked")),
             })),
           ]
             .sort((a, b) => a.t.localeCompare(b.t))
@@ -171,6 +190,9 @@ export default async function Page({
                 <time>{stamp(x.t)}</time>
                 <span>
                   {x.label} · {x.dex}
+                  {"evidence" in x && typeof x.evidence === "string" && (
+                    <small className="subline">{x.evidence}</small>
+                  )}
                 </span>
                 <Link href={x.href}>{x.name} ↗</Link>
               </div>
@@ -182,8 +204,10 @@ export default async function Page({
           </Empty>
         )}
         <SourceFoot>
-          Provider creation times and recorded market events. Earliest observed
-          activity is bounded by discovery and indexer history.
+          CoinGecko pool creation times and direct liquidity events. A provider
+          event is an observation; only a matched finalized receipt establishes
+          successful onchain association. These milestones do not prove token
+          origin, graduation or cross-protocol migration.
         </SourceFoot>
       </Panel>
     </>

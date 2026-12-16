@@ -137,8 +137,22 @@ export async function tokenMarkets(mint: string) {
       `select p.address,p.name,p.dex,p.created_at t,'Pool created' kind from pools p where (p.mint=$1 or p.quote=$1) and created_at is not null order by created_at,address limit 150`,
       [mint],
     ),
-    rows(
-      `select i.id,p.name,p.dex,i.t0 t,l.kind,l.usd,l.signature from investigations i join pools p on p.address=i.pool join liquidity_events l using(pool,provider_id) where p.mint=$1 or p.quote=$1 order by i.t0 desc limit 30`,
+    rows<{
+      id: string | null;
+      name: string;
+      dex: string;
+      t: string;
+      kind: "add" | "remove";
+      signature: string;
+      source_id: string;
+      receipt: string | null;
+    }>(
+      `select i.id,p.name,p.dex,e.t,e.kind,e.signature,e.source_id,r.status receipt
+       from liquidity_events e join pools p on p.address=e.pool
+       left join investigations i on i.pool=e.pool and i.provider_id=e.provider_id
+       left join rpc_transactions r on r.signature=e.signature and p.address=any(r.accounts)
+       where p.mint=$1 or p.quote=$1
+       order by e.t desc,e.provider_id desc limit 60`,
       [mint],
     ),
     first(

@@ -169,6 +169,14 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
     "insert into rpc_transactions(signature,status,accounts,programs) values('lifecycle-signature','found_success',$1,array[]::text[])",
     [[addresses[0]]],
   );
+  expect((await tokenMarkets(mint)).events).toMatchObject([
+    {
+      kind: "add",
+      signature: "lifecycle-signature",
+      receipt: "found_success",
+      source_id: source,
+    },
+  ]);
   const program = key(250);
   await rows(
     "insert into pool_programs(pool,program,slot,decoder_version) values($1,$2,123,'account-owner/1')",

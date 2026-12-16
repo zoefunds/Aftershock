@@ -1,6 +1,10 @@
 # Implementation status
 15 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Token lifecycle evidence · 16 December
+
+The token profile formerly listed only source-dated pool creations and qualifying withdrawals. It now includes the latest 60 collected CoinGecko direct additions and removals across the mint's base and quote pools, linking each to its investigation when eligible or exact Solana transaction otherwise. A successful receipt label requires that the stored finalized transaction lists the relevant pool account. The timeline explicitly states its 150-creation and 60-event bounds and distinguishes the first provider-dated pool in the sample from mint creation or complete history. A PostgreSQL test checks a stored addition, source ID and matched receipt; a browser workflow checks addition/removal presentation and transaction links. Production verification follows.
+
 ## Token discovery continuation · 16 December
 
 The mint directory formerly stopped after its first 100 rows. It now uses stable server-side pages of 100 with next/previous navigation, preserves the symbol or mint search, and distinguishes exhausted pages from zero-match searches. The query keeps base and quote membership deduplicated by mint/pool pair. An isolated PostgreSQL regression checks 105 distinct mints across two pages with no repeated identity, plus an exhausted page. A browser workflow checks search and empty states. Formatting, lint, typecheck, production build, 58 unit, 40 PostgreSQL integration and all 14 browser workflows passed locally. Commit `06cced9` deployed READY as `dpl_CrAstGxpAM8QtMrS7b2TXRjcNzBK`. Public pages 1 and 2 each rendered 100 mint links and a next control; the exhausted and no-match URLs displayed distinct empty states. Public readiness returned HTTP 200.
