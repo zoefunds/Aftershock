@@ -3,7 +3,7 @@
 
 ## Token discovery continuation · 16 December
 
-The mint directory formerly stopped after its first 100 rows. It now uses stable server-side pages of 100 with next/previous navigation, preserves the symbol or mint search, and distinguishes exhausted pages from zero-match searches. The query keeps base and quote membership deduplicated by mint/pool pair. An isolated PostgreSQL regression checks 105 distinct mints across two pages with no repeated identity, plus an exhausted page. A browser workflow checks search and empty states. Lint, typecheck, production build and all 14 browser workflows passed locally. Production release verification follows.
+The mint directory formerly stopped after its first 100 rows. It now uses stable server-side pages of 100 with next/previous navigation, preserves the symbol or mint search, and distinguishes exhausted pages from zero-match searches. The query keeps base and quote membership deduplicated by mint/pool pair. An isolated PostgreSQL regression checks 105 distinct mints across two pages with no repeated identity, plus an exhausted page. A browser workflow checks search and empty states. Formatting, lint, typecheck, production build, 58 unit, 40 PostgreSQL integration and all 14 browser workflows passed locally. Commit `06cced9` deployed READY as `dpl_CrAstGxpAM8QtMrS7b2TXRjcNzBK`. Public pages 1 and 2 each rendered 100 mint links and a next control; the exhausted and no-match URLs displayed distinct empty states. Public readiness returned HTTP 200.
 
 ## Event Replay discovery · 16 December
 
