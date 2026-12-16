@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Monitored coverage reader · 16 December
+
+System Status now queries active pools and distinct base mints directly for fresh snapshots, closed seven-day candles, the latest complete or partial trade window, and holder observations with or without a reported count. It shows explicit denominators and explains that missing evidence is not zero activity. An isolated PostgreSQL case added an unobserved active pool and confirmed the pool denominator increased without inflating covered counts or the distinct-mint denominator. The targeted 26-check integration suite, type check, lint, production build and 390px browser workflow passed. Hosted verification is pending deployment.
+
 ## Current completion estimate · 16 December, 10:15 UTC
 
 Approximately **80% of the full requested scope** is implemented and verified. This is an engineering estimate, not a weighted count of checklist rows. All twelve P0 entries below have a working, evidence-backed implementation within their stated coverage boundaries. The remaining work is concentrated in data-dependent P1 forensics, sampled transaction verification, sustained operational checks and P2 research features. A feature with insufficient evidence is not counted as complete.

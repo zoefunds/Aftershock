@@ -156,6 +156,32 @@ export async function status() {
      where p.active and d.direct_events`,
     [cadence],
   );
+  const marketCoverage = await first<{
+    pools: number;
+    fresh_snapshots: number;
+    priced_pools: number;
+    complete_trade_pools: number;
+    partial_trade_pools: number;
+    mints: number;
+    checked_mints: number;
+    counted_mints: number;
+  }>(
+    `with active as (
+       select p.address,p.mint,
+         exists(select 1 from pool_snapshots s where s.pool=p.address and s.captured_at>=now()-interval '1 hour') fresh_snapshot,
+         exists(select 1 from candles c where c.pool=p.address and c.mint=p.mint and c.start_at>=now()-interval '7 days') priced,
+         (select w.status from coverage_windows w where w.scope=p.address and w.kind='trades' order by w.hi desc,w.created_at desc limit 1) trade_status
+       from pools p where p.active
+     ), mints as (select distinct mint from active)
+     select (select count(*)::int from active) pools,
+       (select count(*) filter(where fresh_snapshot)::int from active) fresh_snapshots,
+       (select count(*) filter(where priced)::int from active) priced_pools,
+       (select count(*) filter(where trade_status='complete')::int from active) complete_trade_pools,
+       (select count(*) filter(where trade_status='partial')::int from active) partial_trade_pools,
+       (select count(*)::int from mints) mints,
+       (select count(*)::int from mints m where exists(select 1 from holder_observations h where h.mint=m.mint)) checked_mints,
+       (select count(*)::int from mints m where exists(select 1 from holder_observations h where h.mint=m.mint and h.holders is not null)) counted_mints`,
+  );
   const counters = await first<{
     monitored: number;
     discovered: number;
@@ -172,6 +198,7 @@ export async function status() {
     providers,
     ...counters,
     liquidityCoverage,
+    marketCoverage,
     asOf,
     freshness: !process.env.COINGECKO_API_KEY
       ? "setup required"

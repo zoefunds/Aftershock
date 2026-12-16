@@ -281,6 +281,30 @@ export default async function Page() {
               ["Monitored protocols", String(counts.n)],
               ["Last pool snapshot", stamp(s.last_snapshot)],
               [
+                "Pools with a snapshot in the past hour",
+                `${s.marketCoverage.fresh_snapshots} / ${s.marketCoverage.pools}`,
+              ],
+              [
+                "Pools with seven-day price candles",
+                `${s.marketCoverage.priced_pools} / ${s.marketCoverage.pools}`,
+              ],
+              [
+                "Pools with a complete latest trade window",
+                `${s.marketCoverage.complete_trade_pools} / ${s.marketCoverage.pools}`,
+              ],
+              [
+                "Pools with a partial latest trade window",
+                `${s.marketCoverage.partial_trade_pools} / ${s.marketCoverage.pools}`,
+              ],
+              [
+                "Base mints with a holder observation",
+                `${s.marketCoverage.checked_mints} / ${s.marketCoverage.mints}`,
+              ],
+              [
+                "Base mints with a reported holder count",
+                `${s.marketCoverage.counted_mints} / ${s.marketCoverage.mints}`,
+              ],
+              [
                 "Direct-event pool coverage · recent / eligible",
                 s.liquidityCoverage.eligible
                   ? `${s.liquidityCoverage.recent} / ${s.liquidityCoverage.eligible}`
@@ -317,6 +341,13 @@ export default async function Page() {
               </div>
             ))}
           </dl>
+          <p className="sub">
+            Denominators cover active monitored pools or distinct base mint
+            addresses. A complete trade window may contain zero trades; a holder
+            observation may omit the count. Missing coverage is not a zero
+            market value. Price candles are closed observations from the
+            preceding seven days.
+          </p>
           {!s.configured && (
             <p className="notice">
               Live data not configured. The operator can configure the CoinGecko

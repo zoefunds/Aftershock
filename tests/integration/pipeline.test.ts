@@ -619,4 +619,25 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
     expect(complete.liquidityCoverage.recent).toBe(eligible.length);
     expect(complete.freshness).toBe("periodically refreshed");
   });
+  it("counts missing market evidence as missing while retaining the mint denominator", async () => {
+    const before = (await status()).marketCoverage;
+    const address = key(991);
+    await rows(
+      `insert into pools(address,dex,mint,quote,name,source_id,active)
+       select $1,dex,mint,quote,'Unobserved pool',source_id,true
+       from pools where active limit 1`,
+      [address],
+    );
+    try {
+      const after = (await status()).marketCoverage;
+      expect(after.pools).toBe(before.pools + 1);
+      expect(after.fresh_snapshots).toBe(before.fresh_snapshots);
+      expect(after.priced_pools).toBe(before.priced_pools);
+      expect(after.complete_trade_pools).toBe(before.complete_trade_pools);
+      expect(after.mints).toBe(before.mints);
+      expect(after.checked_mints).toBe(before.checked_mints);
+    } finally {
+      await rows("delete from pools where address=$1", [address]);
+    }
+  });
 });

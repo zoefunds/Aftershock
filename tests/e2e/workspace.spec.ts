@@ -42,6 +42,27 @@ test("application routes keep readable layouts across desktop and phone", async 
   }
 });
 
+test("system status explains monitored market coverage on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/status");
+  await expect(
+    page.getByText("Pools with seven-day price candles"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Base mints with a reported holder count"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Missing coverage is not a zero market value."),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 2,
+    ),
+  ).toBe(true);
+});
+
 test("public reader builds a source-linked working study without signing in", async ({
   page,
 }) => {
