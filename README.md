@@ -28,6 +28,8 @@ The cross-pool migration screen labels timing and amount matches as candidates. 
 
 Token Intelligence also compares source-scoped CoinGecko USD price marks for the same base mint across protocols. It requires two venue IDs, dated captures within 15 minutes and at least $10,000 reported reserve per included pool, then shows the highest-to-lowest relative difference, both source records and missingness. This is a descriptive comparison of observed marks, not a tradable quote. Tokens without comparable evidence show the exact threshold rather than a zero difference.
 
+The token profile initially renders 25 of its up to 250 listed pool rows and reveals further real rows in 25-row steps. The reserve distribution, concentration and price comparison always use the full eligible sample, and the visible-row count states this distinction. This keeps large cross-DEX token profiles navigable on phones without changing their calculations.
+
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
 The settings page can clear the local profile, saved links and update read state after a confirmation. It does not alter published research or server records.

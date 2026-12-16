@@ -1,4 +1,5 @@
 import { CopyAction } from "@/components/actions";
+import { TokenPoolLedger } from "@/components/token-pool-ledger";
 import { mintIdentity } from "@/domain/identity";
 import { tokenReserveDistribution } from "@/domain/token-distribution";
 import {
@@ -155,53 +156,25 @@ export default async function Page({
             monitored directory.
           </Empty>
         ) : (
-          <div className="table-scroll" tabIndex={0}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Pool</th>
-                  <th>Protocol</th>
-                  <th>Mint role</th>
-                  <th>Pool reserve</th>
-                  <th>Share</th>
-                  <th>Observation</th>
-                  <th>Coverage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.pools.map((p) => {
-                  const share = distribution.shares.get(p.address);
-                  return (
-                    <tr key={p.address}>
-                      <td>
-                        <Link href={"/pools/" + p.address}>{p.name}</Link>
-                      </td>
-                      <td>{p.dex}</td>
-                      <td>{p.mint === mint ? "Base" : "Quote"}</td>
-                      <td>{money(p.reserve, true)}</td>
-                      <td>
-                        {share == null
-                          ? "—"
-                          : Number(share) > 0 && Number(share) < 0.01
-                            ? "<0.01%"
-                            : fmt(share) + "%"}
-                      </td>
-                      <td>{stamp(p.captured_at)}</td>
-                      <td>
-                        {p.reserve == null
-                          ? "No reported reserve"
-                          : distribution.shares.has(p.address)
-                            ? "Comparable window"
-                            : p.captured_at
-                              ? "Outside window"
-                              : "No dated snapshot"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <TokenPoolLedger
+            rows={d.pools.map((p) => ({
+              address: p.address,
+              name: p.name,
+              dex: p.dex,
+              role: p.mint === mint ? "Base" : "Quote",
+              reserve: p.reserve,
+              share: distribution.shares.get(p.address) ?? null,
+              capturedAt: p.captured_at,
+              coverage:
+                p.reserve == null
+                  ? "No reported reserve"
+                  : distribution.shares.has(p.address)
+                    ? "Comparable window"
+                    : p.captured_at
+                      ? "Outside window"
+                      : "No dated snapshot",
+            }))}
+          />
         )}
         <SourceFoot>
           Pool reserve includes both assets; it is not the token’s own reserve.

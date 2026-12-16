@@ -9,6 +9,8 @@ Commit `25219a2` deployed READY as `dpl_4ZkQEsFKwr8cuqfebPZqnoAWNqXR`; the relea
 
 The analytical panel now precedes the long raw pool ledger so the cross-DEX finding is reachable near the top of the token page. Commit `f068656` deployed READY as `dpl_7E7TaeaA2NYcK83yH8VkxR9yRSLa`. A browser regression asserts that order; hosted SOL checks at 1440px and 390px returned HTTP 200, zero page errors and no document overflow, with the panel heading at y=422px and y=595px respectively.
 
+The token pool ledger now reveals at most 25 rows initially and offers a working 25-row continuation control for the remaining listed pools. Counts and calculations still use all up to 250 server-selected rows. This addresses the 42,546px full-page SOL screenshot without treating unshown rows as absent. Hosted interaction verification follows deployment.
+
 ## Migration candidate evidence · 16 December
 
 The cross-pool candidate screen now retrieves both finalized RPC receipt associations and both CoinGecko source IDs for each observed withdrawal/deposit pair. A strong candidate requires matched pool-account receipts for both legs in addition to the existing sender, ten-minute and 5% token-amount screens; weaker amount and timing matches remain possible candidates. The reader shows each receipt state and exact transaction link while explicitly withholding a verified migration claim without a separate transfer trail. A PostgreSQL regression inserts a cross-pool pair, verifies its strong classification with two matched receipts, removes one pool association and verifies the downgrade to possible. The live seven-day window currently has no qualifying pairs, so live candidate rendering remains unverified and the feature stays partial.
