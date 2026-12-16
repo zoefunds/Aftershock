@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Observatory information hierarchy · 16 December
+
+A hosted 1440px visual review found that the five Observatory sample links compressed into one dense line, and the reserve label joined the pool count to “pools” without a space. The summary now presents separate protocol, mint, reserve, valuation and anomaly destinations in a responsive grid. The reserve cell shows its capture cutoff on a second line. A browser regression checks that all five destinations have nonoverlapping geometry at 1440px and 390px, with the reserve cell spanning the phone width. Type check, lint, optimized build and the targeted browser workflow passed. Hosted screenshot verification remains pending deployment.
+
 ## Prospective deep-evidence cohort · 16 December
 
 A read-only production audit found 3 active PumpSwap and 3 active Meteora DAMM v2 pools within the 40-pool monitor, although the registry had more than 300 discovered pools on each venue. The current seven-day resilience input retained 96 distinct-mint events (72 PumpSwap, 24 DAMM v2) and 26 complete SOL-adjusted responses. No retained PumpSwap event had a complete withdrawal-intensity estimate, and no retained DAMM v2 event had twelve continuous pre-event five-minute price bars; the matching method therefore has zero eligible cross-DEX pairs. Later events and incomplete historical baselines cannot be made complete by relabeling them.

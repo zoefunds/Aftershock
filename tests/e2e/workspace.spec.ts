@@ -42,6 +42,36 @@ test("application routes keep readable layouts across desktop and phone", async 
   }
 });
 
+test("Observatory summary keeps separate readable metrics at desktop and phone widths", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/observatory");
+    const links = page.locator(".sample-strip a");
+    await expect(links).toHaveCount(5);
+    await expect(page.getByText(/of \d+ pools · within 1h of/)).toBeVisible();
+    const boxes = await links.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const r = node.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      }),
+    );
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++)
+        expect(
+          boxes[i].left < boxes[j].right &&
+            boxes[i].right > boxes[j].left &&
+            boxes[i].top < boxes[j].bottom &&
+            boxes[i].bottom > boxes[j].top,
+        ).toBe(false);
+    if (width === 390) {
+      expect(boxes[2].left).toBeLessThanOrEqual(boxes[0].left + 1);
+      expect(boxes[2].right).toBeGreaterThanOrEqual(boxes[1].right - 1);
+    }
+  }
+});
+
 test("system status explains monitored market coverage on a phone", async ({
   page,
 }) => {

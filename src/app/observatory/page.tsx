@@ -150,15 +150,28 @@ export default async function Observatory({
         />
       </div>
       <div className="sample-strip">
-        <Link href="/dex">{eco.protocols} monitored protocols</Link>
-        <Link href="/tokens">{eco.tokens} unique mints</Link>
-        <Link href="/integrity">Inspect valuation flags ↗</Link>
-        <Link href="/markets">
-          {money(eco.reserve, true)} reported reserves · {eco.priced} /{" "}
-          {eco.pools}
-          pools within 1h of {stamp(eco.as_of)}
+        <Link href="/dex">
+          <strong>{eco.protocols}</strong>
+          <span>Monitored protocols</span>
         </Link>
-        <Link href={"/markets?anomaly=yes" + dexQuery}>Price anomalies ↗</Link>
+        <Link href="/tokens">
+          <strong>{eco.tokens}</strong>
+          <span>Unique base mints</span>
+        </Link>
+        <Link className="sample-reserve" href="/markets">
+          <strong>{money(eco.reserve, true)} reported reserves</strong>
+          <span>
+            {eco.priced} of {eco.pools} pools · within 1h of {stamp(eco.as_of)}
+          </span>
+        </Link>
+        <Link href="/integrity">
+          <strong>Valuation flags ↗</strong>
+          <span>Inspect USD evidence</span>
+        </Link>
+        <Link href={"/markets?anomaly=yes" + dexQuery}>
+          <strong>Price anomalies ↗</strong>
+          <span>Browse screened markets</span>
+        </Link>
       </div>
       <div className="overview-grid">
         <Panel
