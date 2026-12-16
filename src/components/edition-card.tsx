@@ -22,7 +22,12 @@ export function EditionCard({
       </h2>
       {edition.mint && (
         <p className="edition-mint" title={edition.mint}>
-          Mint {short(edition.mint)} · full address in edition
+          {edition.symbol && (
+            <span className="edition-symbol">
+              {edition.symbol.slice(0, 32)} · observed label
+            </span>
+          )}
+          <span>Mint {short(edition.mint)} · full address in edition</span>
         </p>
       )}
       <p>
@@ -31,7 +36,12 @@ export function EditionCard({
       <Link
         className="text-action"
         href={"/reports/market/" + edition.id}
-        aria-label={action + ": " + edition.title}
+        aria-label={
+          action +
+          ": " +
+          edition.title +
+          (edition.mint ? " · mint " + edition.mint : "")
+        }
       >
         {action} →
       </Link>

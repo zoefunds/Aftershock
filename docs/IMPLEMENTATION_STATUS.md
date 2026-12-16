@@ -2,6 +2,12 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Lifecycle research discoverability · 16 December
+
+A live Research Lab screenshot showed two different lifecycle editions with the same generic heading and four narrow desktop columns. The report index now adds the observed token label beside the canonical mint, identifies it as an observed label, and gives each card link a mint-specific accessible name. The grid uses wider card tracks. Published Reports search now matches title, exact mint text or observed symbol without changing immutable research inputs or results. An isolated PostgreSQL check publishes a lifecycle edition and finds it by lowercase symbol and full mint. The targeted 20-check integration suite, type check, lint and optimized build passed. Hosted card and search verification remain pending deployment.
+
+A separate live read tested 25 routes at each of 320px, 768px and 2560px. All 75 returned HTTP 200 without document overflow or clipped primary headings and controls under the measured conditions. This geometry sweep does not certify every visual detail or assistive technology.
+
 ## Market discovery filter hierarchy · 16 December
 
 A hosted 390px Markets screenshot showed seven filter fields occupying the first viewport before any market result. Protocol and token/pool search remain visible; reserve, market cap, maximum age, monitoring and price movement now live in a native expandable **More filters** section. An advanced-filter deep link opens that section with the selected values, and normal form submission retains the URL state. A mobile browser regression verifies the first real market card enters the initial viewport, expansion, two advanced filter submissions, reset, and no lost filter values. Type check, lint, optimized build and all 28 browser workflows passed. Commit `556cadc` deployed READY as `dpl_EDcoMx6bWkgAvSrSSUnCYRehYtE7`. The hosted 390px screenshot placed the first real market card at y=653px inside the initial 844px viewport. Opening the advanced section, applying a $1,000 reserve minimum and reloading retained the URL value and expanded state. HTTP 200, no document overflow and no page exceptions were observed.

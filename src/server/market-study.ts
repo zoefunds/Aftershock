@@ -127,8 +127,16 @@ export function marketReports(q = "", drafts = false) {
     as_of: string;
     kind: EditionKind;
     mint: string | null;
+    symbol: string | null;
   }>(
-    `select s.id,s.result->>'title' title,s.result->>'mint' mint,s.as_of,s.kind,p.published_at from market_studies s left join market_publications p on p.study=s.id where ($1 or p.study is not null) and strpos(lower(s.result->>'title'),lower($2))>0 order by s.created_at desc limit 30`,
+    `select s.id,s.result->>'title' title,s.result->>'mint' mint,t.symbol,s.as_of,s.kind,p.published_at
+     from market_studies s left join market_publications p on p.study=s.id
+     left join tokens t on t.mint=s.result->>'mint'
+     where ($1 or p.study is not null) and
+       (strpos(lower(s.result->>'title'),lower($2))>0 or
+        strpos(lower(coalesce(s.result->>'mint','')),lower($2))>0 or
+        strpos(lower(coalesce(t.symbol,'')),lower($2))>0)
+     order by s.created_at desc limit 30`,
     [drafts, q.slice(0, 100)],
   );
 }

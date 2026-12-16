@@ -85,6 +85,8 @@ Token Intelligence uses the case-sensitive mint address as identity. Its pool re
 
 The [mint directory](https://after--shock.vercel.app/tokens) searches full mint addresses or observed symbols and paginates base and quote membership at 100 mints per page. Page links keep the search query. Symbols are discovery labels; the mint address remains the canonical identity.
 
+The [Published Reports archive](https://after--shock.vercel.app/reports) also finds frozen lifecycle editions by their canonical mint or observed token label, alongside title search. Edition cards show that label as an observation and retain a shortened mint; the permanent edition exposes the full address and frozen evidence. Labels do not replace mint identity.
+
 Each token profile now places provider-dated pool creations beside the latest collected CoinGecko direct liquidity additions and removals. Milestones link to a qualifying investigation when one exists, or to the exact Solana transaction. A receipt is labeled associated only when the successful stored receipt includes the pool account. The timeline discloses its 150-creation and 60-event bounds and does not claim mint creation, launchpad origin or complete historical coverage.
 
 The Observatory and DEX Intelligence aggregate a shared one-hour cohort ending at the latest active pool capture. Their reported reserve and activity denominators count only monitored pools in that window; older and undated pools remain in the active-pool count and appear as coverage gaps. Protocol shares use the same cutoff across venues. The historical reserve-change table pairs each included pool with an observation 60–90 minutes earlier. USD reserve changes can reflect price movement rather than deposits or withdrawals.

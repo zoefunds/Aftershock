@@ -247,7 +247,10 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
     "insert into protocols(id,name,directory_source,seen_at) values('lifecycle-a','Lifecycle A',$1,now()),('lifecycle-b','Lifecycle B',$1,now())",
     [source],
   );
-  await rows("insert into tokens(mint) values($1),($2)", [mint, quote]);
+  await rows(
+    "insert into tokens(mint,symbol) values($1,'CASESTUDY'),($2,'QUOTE')",
+    [mint, quote],
+  );
   for (const [i, pool] of addresses.entries()) {
     await rows(
       "insert into pools(address,mint,quote,dex,name,created_at,source_id) values($1,$2,$3,$4,$5,now()-($6::int*interval '1 day'),$7)",
@@ -349,7 +352,14 @@ it("freezes, reproduces and publishes a complete multi-venue token lifecycle", a
   ).toMatchObject({
     kind: "lifecycle",
     mint,
+    symbol: "CASESTUDY",
   });
+  expect(
+    (await marketReports("casestudy")).map((edition) => edition.id),
+  ).toContain(id);
+  expect((await marketReports(mint)).map((edition) => edition.id)).toContain(
+    id,
+  );
 });
 
 it("labels real coverage and queued work independently of event eligibility", async () => {
