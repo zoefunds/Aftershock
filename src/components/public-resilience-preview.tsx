@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { publicResiliencePreview } from "@/server/market-study";
 import { fmt, stamp } from "@/domain/display";
 import { Panel, SourceFoot, Stat } from "./ui";
+import { ResilienceCoverage } from "./resilience-coverage";
 
 type Preview = Awaited<ReturnType<typeof publicResiliencePreview>>;
 
@@ -116,6 +117,7 @@ export function PublicResiliencePreview({ data }: { data: Preview }) {
           median. Temporal relationships do not prove causation.
         </SourceFoot>
       </Panel>
+      <ResilienceCoverage result={r} />
       <Panel title="Supporting event sample" kicker="Linked observations">
         {r.observations.length ? (
           <div className="table-scroll" tabIndex={0}>

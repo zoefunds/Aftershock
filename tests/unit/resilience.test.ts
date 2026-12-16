@@ -3,6 +3,7 @@ import {
   summarizeResilience,
   type ResilienceEvent,
 } from "../../src/domain/resilience";
+import { resilienceCoverage } from "../../src/domain/resilience-coverage";
 const trigger = 1800000000;
 function event(id: string, dex: string): ResilienceEvent {
   return {
@@ -47,6 +48,26 @@ it("respects the minimum, matches without replacement, and counts a recovery onl
   expect(new Set(r.comparisons[0].pairs.map((p) => p.first)).size).toBe(5);
   expect(r.groups[0].metrics.minutes).toEqual({ n: 5, median: "10" });
   expect(r.groups[0].metrics.lrr).toEqual({ n: 5, median: "0" });
+  expect(resilienceCoverage(r)).toEqual([
+    {
+      dex: "A",
+      retained: 5,
+      outcome: 5,
+      reserve: 5,
+      intensity: 5,
+      prePath: 5,
+      allInputs: 5,
+    },
+    {
+      dex: "B",
+      retained: 5,
+      outcome: 5,
+      reserve: 5,
+      intensity: 5,
+      prePath: 5,
+      allInputs: 5,
+    },
+  ]);
   expect(
     summarizeResilience([
       ...inputs.slice(0, 9),
@@ -70,4 +91,19 @@ it("preserves missing price windows, no decline, right censoring and incompatibl
   expect(r.groups[0]).toMatchObject({ censored: 1, recovered: 0 });
   expect(r.groups[1].noDecline).toBe(1);
   expect(r.observations[0].volatility).toBeNull();
+  expect(
+    resilienceCoverage(
+      summarizeResilience([{ ...a, reserve: null, lwi: null, closes: [] }]),
+    ),
+  ).toEqual([
+    {
+      dex: "A",
+      retained: 1,
+      outcome: 1,
+      reserve: 0,
+      intensity: 0,
+      prePath: 0,
+      allInputs: 0,
+    },
+  ]);
 });

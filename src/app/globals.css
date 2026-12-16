@@ -282,6 +282,44 @@ svg {
   height: 7px;
   accent-color: var(--accent);
 }
+.resilience-coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.resilience-coverage section {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--elevated);
+  padding: 14px;
+}
+.resilience-coverage h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.resilience-coverage dl {
+  margin: 0;
+}
+.resilience-coverage dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.resilience-coverage dt {
+  color: var(--muted);
+}
+.resilience-coverage dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
 .topbar {
   height: 61px;
   border-bottom: 1px solid var(--border);

@@ -59,6 +59,8 @@ The 2:07 recording documents the original ALM/PumpSwap case and its frozen first
 
 The [cross-DEX resilience edition](https://after--shock.vercel.app/reports/market/c6d89626-b9d0-4d79-874b-d6dfbce7dc77) also illustrates how the analysis handles sparse evidence. It retained 58 distinct base mints from 91 qualifying withdrawals. Zero pairs met the matching criteria, so it publishes the sample and withholds a protocol comparison.
 
+Its matching-input coverage panel shows, per protocol, how many retained events actually have a benchmark-adjusted outcome, prior reserve, complete withdrawal intensity and continuous pre-event price path. This diagnostic is derived from the frozen evidence without changing the edition's published result or digest. The live Research Studio computes the same counts for its changing seven-day window.
+
 **Run the published research check.** With Git and Node 24 installed, these commands work from an empty directory. The check makes three public reads. It verifies the revision SHA-256, checks the frozen study reference, independently recomputes the median from its observed distribution, and checks the linked evidence record and signature.
 
 ```sh

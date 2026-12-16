@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Resilience matching evidence audit · 16 December
+
+A read-only production calculation on the current seven-day window retained 104 earliest-per-mint withdrawals: 76 PumpSwap and 28 Meteora DAMM v2. Only 28 had a SOL-adjusted 30-minute outcome. PumpSwap had 3 strictly prior positive reserve snapshots and no complete positive withdrawal-intensity measures; DAMM v2 had 5 prior reserves, one complete intensity and no continuous one-hour pre-event five-minute price path. The stored cohort therefore supports no full-input cross-DEX pair. These denominators are dated and differ from the published frozen edition. The public working view and frozen edition now derive protocol-level matching-input counts from their own retained event records, showing why the comparison is withheld. This presentation calculation leaves the immutable method-1 result and report digest unchanged. Production rendering remains to be verified after deployment.
+
 ## Evidence backlog transparency · 16 December
 
 The public status page previously showed zero ready jobs beside a much smaller inspected-receipt ratio without revealing unscheduled eligible work. It now computes distinct pool/signature pairs eligible for receipt retrieval or token-balance recheck using the worker's eligibility conditions, displays the count and oldest event timestamp, and explains why this differs from queued jobs and successful receipt signatures. The value is a stored-sample backlog, not a total for Solana. The targeted mobile browser check passed after the production build and lint. Commit `56ae33b` deployed READY as `dpl_7ixgmrDXvHnjMPB66N2rL4vd2cof`; a hosted 390px read displayed 3,245 eligible pairs and the oldest event date, returned HTTP 200 without horizontal overflow, and completed in 0.65 seconds on the second warm read. A first cold read took about five seconds; these are individual lab observations, not a service-level latency guarantee.

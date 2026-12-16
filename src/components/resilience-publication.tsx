@@ -3,6 +3,7 @@ import type { summarizeResilience } from "@/domain/resilience";
 import { fmt, short, stamp } from "@/domain/display";
 import { CopyAction } from "./actions";
 import { Attribution, Header, Panel, SourceFoot, Stat } from "./ui";
+import { ResilienceCoverage } from "./resilience-coverage";
 import type { marketReport } from "@/server/market-study";
 const labels = {
   sol: "SOL-adjusted return · pp",
@@ -57,6 +58,7 @@ export function ResiliencePublication({
           hint="Documented direct liquidity coverage"
         />
       </div>
+      <ResilienceCoverage result={r} />
       <Panel
         title="Can these markets be compared?"
         kicker="Cross-DEX matched withdrawals"
