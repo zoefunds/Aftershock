@@ -120,6 +120,22 @@ export default async function Page({
                 <p>
                   {fmt(x.out_amount, 6)} removed → {fmt(x.in_amount, 6)} added.
                 </p>
+                <p className="muted">
+                  Withdrawal receipt:{" "}
+                  {x.withdrawal_receipt
+                    ? "finalized and matched to the origin pool"
+                    : "pool association not established"}
+                  . Deposit receipt:{" "}
+                  {x.deposit_receipt
+                    ? "finalized and matched to the destination pool"
+                    : "pool association not established"}
+                  .
+                </p>
+                <p className="muted">
+                  CoinGecko source IDs: withdrawal{" "}
+                  <code>{x.withdrawal_source}</code> · deposit{" "}
+                  <code>{x.deposit_source}</code>.
+                </p>
                 <a href={"https://explorer.solana.com/tx/" + x.ws}>
                   Withdrawal transaction ↗
                 </a>{" "}
@@ -132,9 +148,11 @@ export default async function Page({
           </div>
         )}
         <SourceFoot>
-          Inferred candidates. Strong candidates share a sender, differ by at
-          most 5% in token quantity and occur within ten minutes. A verified
-          migration requires a traced transfer between the pools.
+          Inferred candidates. Strong candidates have matched finalized pool
+          receipts for both legs, share a recorded sender, differ by at most 5%
+          in token quantity and occur within ten minutes. A verified migration
+          requires a traced token transfer between the pools; two matched
+          receipts alone do not establish one.
         </SourceFoot>
       </Panel>
       <Panel

@@ -34,6 +34,8 @@ it("rejects invalid candidate timing and amounts", () => {
     outAmount: "3",
     inAmount: "3",
     sameAuthority: true,
+    withdrawalReceipt: false,
+    depositReceipt: false,
   };
   for (const v of ["abc", "Infinity", "NaN", "1e10000", "-1", "0"])
     expect(classifyMigration({ ...input, inAmount: v })).toBe(

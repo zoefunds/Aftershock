@@ -376,10 +376,20 @@ export async function migrations(dex = "", hours = 168) {
     ds: string;
     out_amount: string;
     in_amount: string;
+    withdrawal_receipt: boolean;
+    deposit_receipt: boolean;
+    withdrawal_source: string;
+    deposit_source: string;
   }>(
-    `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(a.actor=b.actor) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds
+    `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(a.actor=b.actor) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds,
+    coalesce(ra.status='found_success' and a.pool=any(ra.accounts),false) withdrawal_receipt,
+    coalesce(rb.status='found_success' and b.pool=any(rb.accounts),false) deposit_receipt,
+    a.source_id withdrawal_source,b.source_id deposit_source
   from liquidity_events a join liquidity_events b on ${migrationPair}
-  join pools p on p.address=a.pool join pools q on q.address=b.pool where a.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1 or q.dex=$1)
+  join pools p on p.address=a.pool join pools q on q.address=b.pool
+  left join rpc_transactions ra on ra.signature=a.signature
+  left join rpc_transactions rb on rb.signature=b.signature
+  where a.t>=now()-$2*interval '1 hour' and ($1='' or p.dex=$1 or q.dex=$1)
   order by a.t desc,a.provider_id,b.provider_id limit 50`,
     [dex, hours],
   );
@@ -391,6 +401,8 @@ export async function migrations(dex = "", hours = 168) {
       sameAuthority: x.same_actor === true,
       outAmount: x.out_amount,
       inAmount: x.in_amount,
+      withdrawalReceipt: x.withdrawal_receipt,
+      depositReceipt: x.deposit_receipt,
     }),
   }));
 }

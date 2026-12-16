@@ -24,6 +24,8 @@ The [Event Replay selector](https://after--shock.vercel.app/event-replay) search
 
 Liquidity Flows shows the twelve most recent direct events first, with a working control to reveal more of the bounded 75-record ledger. At phone widths it presents each event as a readable card; wider screens retain the keyboard-scrollable table. Flagged USD values are labeled in both views and link onward to the Data Integrity sample.
 
+The cross-pool migration screen labels timing and amount matches as candidates. A strong candidate requires both direct-event transactions to have successful finalized receipts associated with their respective pools, in addition to the matching sender, time and quantity tests. Each candidate exposes both CoinGecko source IDs, exact transaction links and the two receipt states. No candidate is labeled a verified migration without a separate transfer trail; an empty screen means no qualifying pair was observed in the selected window.
+
 The [Reader workspace](https://after--shock.vercel.app/workspace) saves report and investigation links in the current browser. Save and remove controls are functional on the public readers. [Reader settings](https://after--shock.vercel.app/settings) store an optional display label and reduced-motion preference in the same browser. This is a device-local reading list and profile, not a hosted or synced account; clearing browser storage removes it. Privileged operator authentication is separate.
 
 The settings page can clear the local profile, saved links and update read state after a confirmation. It does not alter published research or server records.

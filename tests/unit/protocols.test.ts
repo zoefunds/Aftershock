@@ -15,8 +15,13 @@ it("quantifies matching token legs without verifying migration from amount and t
     outAmount: "100",
     inAmount: "98",
     sameAuthority: true,
+    withdrawalReceipt: true,
+    depositReceipt: true,
   };
   expect(classifyMigration(pair)).toBe("Strong migration candidate");
+  expect(classifyMigration({ ...pair, depositReceipt: false })).toBe(
+    "Possible migration",
+  );
   expect(classifyMigration({ ...pair, sameAuthority: false })).toBe(
     "Possible migration",
   );

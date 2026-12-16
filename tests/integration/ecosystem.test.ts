@@ -11,6 +11,7 @@ import {
   poolCapabilities,
   poolOnchainInstructions,
   tokenMarkets,
+  migrations,
 } from "../../src/server/ecosystem";
 import {
   freezeMarkets,
@@ -118,6 +119,62 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
   expect((await marketReport(briefId)).published_at).toBeTruthy();
 });
 
+it("requires matching finalized pool receipts before calling a migration candidate strong", async () => {
+  const poolRows = await rows<{ address: string; source_id: string }>(
+    "select address,source_id from pools where mint=$1 order by address limit 2",
+    [key(11)],
+  );
+  expect(poolRows).toHaveLength(2);
+  const [out, into] = poolRows;
+  const withdrawal = key(241, 64),
+    deposit = key(242, 64);
+  await rows(
+    `insert into liquidity_events(pool,provider_id,signature,actor,t,kind,usd,base_mint,base_amount,source_id)
+     values($1,'migration-out-test',$2,$3,now()-interval '10 minutes','remove',100,$4,100,$5),
+           ($6,'migration-in-test',$7,$3,now()-interval '9 minutes','add',98,$4,98,$8)`,
+    [
+      out.address,
+      withdrawal,
+      key(151),
+      key(11),
+      out.source_id,
+      into.address,
+      deposit,
+      into.source_id,
+    ],
+  );
+  await rows(
+    "insert into rpc_transactions(signature,status,accounts,programs) values($1,'found_success',$2,array[]::text[]),($3,'found_success',$4,array[]::text[])",
+    [withdrawal, [out.address], deposit, [into.address]],
+  );
+  try {
+    const strong = (await migrations("", 24)).find((v) => v.ws === withdrawal);
+    expect(strong).toMatchObject({
+      classification: "Strong migration candidate",
+      withdrawal_receipt: true,
+      deposit_receipt: true,
+      withdrawal_source: out.source_id,
+      deposit_source: into.source_id,
+    });
+    await rows(
+      "update rpc_transactions set accounts=array[]::text[] where signature=$1",
+      [deposit],
+    );
+    const partial = (await migrations("", 24)).find((v) => v.ws === withdrawal);
+    expect(partial).toMatchObject({
+      classification: "Possible migration",
+      withdrawal_receipt: true,
+      deposit_receipt: false,
+    });
+  } finally {
+    await rows(
+      "delete from liquidity_events where provider_id in ('migration-out-test','migration-in-test')",
+    );
+    await rows("delete from rpc_transactions where signature=any($1::text[])", [
+      [withdrawal, deposit],
+    ]);
+  }
+});
 it("paginates the market directory without losing filters or repeating pools", async () => {
   const source = await first<{
     mint: string;
