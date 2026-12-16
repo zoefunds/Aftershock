@@ -9,9 +9,13 @@ Commit `25219a2` deployed READY as `dpl_4ZkQEsFKwr8cuqfebPZqnoAWNqXR`; the relea
 
 The analytical panel now precedes the long raw pool ledger so the cross-DEX finding is reachable near the top of the token page. Commit `f068656` deployed READY as `dpl_7E7TaeaA2NYcK83yH8VkxR9yRSLa`. A browser regression asserts that order; hosted SOL checks at 1440px and 390px returned HTTP 200, zero page errors and no document overflow, with the panel heading at y=422px and y=595px respectively.
 
-The token pool ledger now reveals at most 25 rows initially and offers a working 25-row continuation control for the remaining listed pools. Counts and calculations still use all up to 250 server-selected rows. This addresses the 42,546px full-page SOL screenshot without treating unshown rows as absent. Hosted interaction verification follows deployment.
+The token pool ledger now reveals at most 25 rows initially and offers a working 25-row continuation control for the remaining listed pools. Counts and calculations still use all up to 250 server-selected rows. This addresses the 42,546px full-page SOL screenshot without treating unshown rows as absent.
 
-The token lifecycle reader now displays the earliest source-dated milestone and the latest 20 milestones first, with a working 20-row earlier-history control and an explicit hidden count. All up to 150 pool creations and 60 latest direct events remain in the available chronology; the initial page simply renders fewer rows. Hosted interaction verification follows deployment.
+Commit `e0ace9b` deployed READY as `dpl_CFyxV4renSwoDpSpxMbKKJPVos7b` after formatting, lint, typecheck, 60 unit, 42 PostgreSQL integration, production build and 20 browser workflows passed. On the live SOL profile, both 1440px and 390px browsers revealed 25 → 50 → 75 actual pool rows with a status reading 75 of 250, HTTP 200, no page errors and no horizontal overflow. The initial 390px page height fell from the previously observed 42,546px to 23,772px; the remaining height came largely from the uncollapsed lifecycle chronology.
+
+The token lifecycle reader now displays the earliest source-dated milestone and the latest 20 milestones first, with a working 20-row earlier-history control and an explicit hidden count. All up to 150 pool creations and 60 latest direct events remain in the available chronology; the initial page simply renders fewer rows.
+
+Commit `078e85a` deployed READY as `dpl_CixnTYESbN2MYtW98SdTMi9es5Pn`. Hosted SOL checks at 1440px and 390px rendered 21 of 210 milestones initially, retained the earliest row, then showed 41 after one click and all 210 after repeated clicks; the continuation control disappeared when exhausted. Both widths returned HTTP 200 without page errors or document overflow. The initial mobile profile is now substantially shorter; the user may still expand the full evidence ledger.
 
 ## Migration candidate evidence · 16 December
 

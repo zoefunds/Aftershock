@@ -32,8 +32,11 @@ export function TokenLifecycleTimeline({ rows }: { rows: TokenMilestone[] }) {
   return (
     <>
       <p className="sub" role="status" aria-live="polite">
-        Showing {shown} of {rows.length} source-dated milestones: the earliest
-        observed and the latest records.
+        Showing {shown} of {rows.length} source-dated milestones:{" "}
+        {hidden > 0
+          ? "the earliest observed and the latest records"
+          : "the complete stored sequence"}
+        .
       </p>
       {rows[0] && renderRow(rows[0], 0)}
       {hidden > 0 && (
