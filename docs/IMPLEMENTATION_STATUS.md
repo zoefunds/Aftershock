@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Public navigation and responsive release sweep · 16 December
+
+The live Vercel deployment returned HTTP 200 for all 19 primary public routes, including the landing page, observatory, markets, DEX intelligence, investigations, replay, flows, token intelligence, research, studio, reports, guide, updates, reader workspace and settings, integrity, methodology, status and help. A browser sweep at 390, 768 and 1440 CSS pixels found no document-level horizontal overflow on those routes. Source inspection found no placeholder `href="#"`, empty click handlers, `TODO`, `FIXME`, or “Coming soon” strings in the app/components tree. This is a route and layout smoke check, not proof that every nested record or every data-dependent interaction is complete. The remaining scope is tracked in the priority table below.
+
 ## Cross-DEX token price marks · 16 December
 
 Token Intelligence now computes a descriptive highest-to-lowest CoinGecko USD price-mark difference across distinct base-mint pools, with source scope, positive price, at least $10,000 reported pool reserve, a 15-minute comparable window and two venue IDs required. It shows the two pool links, both original source IDs, sample denominators and freshness. Missing comparison evidence is not represented as zero, and the UI disclaims executable spreads. Unit tests cover quote-role and incorrectly scoped source exclusion, low reserve, stale capture, pool deduplication and a same-protocol missing state. A read-only production database check for SOL found 14 comparable pools across six venue identifiers and a 0.3212% observed mark difference at that point in time; this dynamic result is not a frozen research claim.
