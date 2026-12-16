@@ -30,6 +30,7 @@ import {
   ScanLine,
   SquareActivity,
   X,
+  ChevronDown,
 } from "lucide-react";
 const navigation = [
   { name: "Observatory", href: "/observatory", icon: Activity },
@@ -56,6 +57,9 @@ const resources = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
     [collapsed, setCollapsed] = useState(false),
+    [referenceOpen, setReferenceOpen] = useState(() =>
+      resources.some((item) => path.startsWith(item.href)),
+    ),
     [time, setTime] = useState("UTC");
   const search = useRef<HTMLDialogElement>(null),
     menu = useRef<HTMLDialogElement>(null);
@@ -113,7 +117,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           title={name}
           aria-label={name}
           aria-current={active ? "page" : undefined}
-          onClick={() => menu.current?.close()}
+          onClick={() => {
+            menu.current?.close();
+            if (resources.some((item) => item.href === href))
+              setReferenceOpen(true);
+          }}
         >
           <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
           <span>{name}</span>
@@ -150,8 +158,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <nav aria-label="Workspace">
         <div className="nav-label">Workspace</div>
         {links(navigation)}
-        <div className="nav-label second">Reference</div>
-        {links(resources)}
+        <button
+          className="nav-label nav-section-toggle second"
+          type="button"
+          aria-expanded={referenceOpen}
+          aria-controls="reference-links"
+          onClick={() => setReferenceOpen((open) => !open)}
+        >
+          <span>Reference</span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+        <div
+          id="reference-links"
+          className="nav-section-links"
+          hidden={!referenceOpen && !collapsed}
+        >
+          {links(resources)}
+        </div>
       </nav>
       <div className="sidebar-foot">
         <Layers3 size={16} />

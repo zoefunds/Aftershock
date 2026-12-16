@@ -1,6 +1,9 @@
 import { it, expect } from "vitest";
 import bs58 from "bs58";
-import { decodeLiquidityInstructions as decode } from "../../src/domain/decoder";
+import {
+  decodeLiquidityInstructions as decode,
+  tokenAccountDeltas,
+} from "../../src/domain/decoder";
 import { key } from "../fixtures";
 it("requires the official program, discriminator, pool position, layout and consistent vault token deltas", () => {
   const pool = key(1),
@@ -31,4 +34,44 @@ it("requires the official program, discriminator, pool position, layout and cons
     call([{ ...ix, data: bs58.encode(bytes.subarray(0, 8)) }], "0"),
   ).toHaveLength(0);
   expect(decode([ix], keys, pool, [], [])[0].directionMatched).toBe(false);
+});
+it("preserves exact owner-scoped token-account changes without inferring transfers", () => {
+  const account = key(45),
+    mint = key(46),
+    owner = key(47);
+  const balance = (amount: string, accountOwner = owner) => ({
+    accountIndex: 1,
+    mint,
+    owner: accountOwner,
+    uiTokenAmount: { amount, decimals: 6 },
+  });
+  expect(
+    tokenAccountDeltas(
+      [key(1), account],
+      [balance("9007199254740993")],
+      [balance("9007199254741093")],
+    ),
+  ).toMatchObject([
+    {
+      account,
+      mint,
+      owner,
+      deltaRaw: "100",
+      rawBefore: "9007199254740993",
+      rawAfter: "9007199254741093",
+    },
+  ]);
+  expect(
+    tokenAccountDeltas([key(1), account], [balance("100")], [balance("100")]),
+  ).toEqual([]);
+  expect(
+    tokenAccountDeltas(
+      [key(1), account],
+      [balance("100")],
+      [balance("90", key(48))],
+    ),
+  ).toEqual([]);
+  expect(tokenAccountDeltas([key(1), account], [], [balance("100")])).toEqual(
+    [],
+  );
 });

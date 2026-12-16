@@ -378,11 +378,18 @@ export async function migrations(dex = "", hours = 168) {
     deposit_receipt: boolean;
     withdrawal_source: string;
     deposit_source: string;
+    shared_token_account: string | null;
   }>(
     `select a.pool outgoing,b.pool incoming,a.t withdrawal,b.t deposit,a.signature ws,b.signature ds,a.base_mint mint,a.base_amount out_amount,b.base_amount in_amount,(nullif(trim(a.actor),'')=nullif(trim(b.actor),'')) same_actor,p.name origin,p.dex odex,q.name destination,q.dex ddex,extract(epoch from b.t-a.t)::int seconds,
     coalesce(ra.status='found_success' and a.pool=any(ra.accounts),false) withdrawal_receipt,
     coalesce(rb.status='found_success' and b.pool=any(rb.accounts),false) deposit_receipt,
-    a.source_id withdrawal_source,b.source_id deposit_source
+    a.source_id withdrawal_source,b.source_id deposit_source,
+    (select d.account from rpc_token_deltas d join rpc_token_deltas e
+      on e.account=d.account and e.mint=d.mint and e.owner=d.owner and e.decimals=d.decimals
+      where d.signature=a.signature and e.signature=b.signature and d.mint=a.base_mint
+        and d.delta_raw>0 and e.delta_raw<0
+        and e.delta_raw*-1 between d.delta_raw*0.8 and d.delta_raw/0.8
+      order by d.account limit 1) shared_token_account
   from liquidity_events a join liquidity_events b on ${migrationPair}
   join pools p on p.address=a.pool join pools q on q.address=b.pool
   left join rpc_transactions ra on ra.signature=a.signature

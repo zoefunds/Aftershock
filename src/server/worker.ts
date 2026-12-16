@@ -91,7 +91,8 @@ export async function scheduleEventEvidence(max = 4) {
     `select e.pool,e.signature
      from liquidity_events e left join rpc_transactions r on r.signature=e.signature
      where e.signature is not null and (r.signature is null or
-       (r.status not in ('found_success','found_failed','mismatch') and r.retrieved_at<now()-interval '1 day'))
+       (r.status not in ('found_success','found_failed','mismatch') and r.retrieved_at<now()-interval '1 day') or
+       (r.status='found_success' and r.token_balances_checked_at is null))
        and not exists(select 1 from jobs j where j.key='verify-event:' || e.pool || ':' || e.signature || ':' || $2)
      group by e.pool,e.signature
      order by max(e.t) desc,e.pool,e.signature limit $1`,

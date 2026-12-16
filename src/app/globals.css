@@ -156,14 +156,38 @@ svg {
   margin: 0 10px 8px;
 }
 .nav-label.second {
-  margin-top: 13px;
+  margin-top: 16px;
+}
+.nav-section-toggle {
+  width: calc(100% - 20px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.nav-section-toggle:hover {
+  color: var(--text);
+}
+.nav-section-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.nav-section-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nav-section-links[hidden] {
+  display: none;
 }
 .nav-link {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
-  margin: 0;
+  min-height: 36px;
+  margin: 1px 0;
   padding: 0 10px;
   color: var(--muted);
   font-size: 13.5px;
@@ -771,6 +795,7 @@ footer {
     .brand strong,
     .scope,
     .nav-label,
+    .nav-section-toggle,
     .nav-link span,
     .nav-link i,
     .sidebar-foot span
@@ -790,6 +815,9 @@ footer {
   grid-column: 1 / -1;
 }
 .shell.collapsed > aside nav {
+  display: flex;
+}
+.collapsed aside .nav-section-links {
   display: flex;
 }
 .collapsed aside .nav-link,

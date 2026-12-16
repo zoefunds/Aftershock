@@ -1,6 +1,10 @@
 # Implementation status
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Transaction account evidence and navigation · 16 December
+
+Finalized Solana RPC receipts now retain exact raw token-account balance deltas when both pre- and post-balances, mint, owner and decimals agree. Migration candidates can expose a shared account with a comparable gain in the withdrawal transaction and loss in the deposit transaction. That account-state observation is supplemental evidence; the classifier still requires a separately traced transfer path for a verified migration, and no live verified migration is claimed. Migration 018 adds the private evidence table and receipt backfill checkpoints without rewriting earlier rows. The worker rechecks successful historical receipts that have not been inspected for token balances. The main sidebar keeps research routes visible, folds supporting reference routes on demand and retains the persistent icon-rail collapse control. Production migration, deployment and hosted checks remain pending.
+
 ## Token directory mobile coverage · 16 December
 
 The hosted 390px Token Intelligence directory rendered 100 narrow table rows over 7,215px, with only the symbol column visible; the pool and venue counts were offscreen. It now retains mint-based server pagination at 100 per page but initially reveals 20, with further real rows in steps of 20. Mobile rows show the symbol, shortened canonical mint, distinct pool count and venue count together. The desktop table remains available, and a visible-row count distinguishes the initial rendering from the full server page. A browser regression covers the phone row and metrics; the existing search and exhausted-page workflow, lint and production build passed. A hosted 20-to-40 check and layout capture remain pending deployment.

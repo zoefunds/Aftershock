@@ -70,6 +70,22 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
           meta: {
             err: null,
             loadedAddresses: { readonly: [pool], writable: [] },
+            preTokenBalances: [
+              {
+                accountIndex: 0,
+                mint: key(97),
+                owner: key(98),
+                uiTokenAmount: { amount: "9007199254740993", decimals: 6 },
+              },
+            ],
+            postTokenBalances: [
+              {
+                accountIndex: 0,
+                mint: key(97),
+                owner: key(98),
+                uiTokenAmount: { amount: "9007199254741043", decimals: 6 },
+              },
+            ],
           },
         },
       });
@@ -84,10 +100,23 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       });
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(
-        await first("select status from rpc_transactions where signature=$1", [
-          signature,
-        ]),
-      ).toMatchObject({ status: "found_success" });
+        await first(
+          "select account,mint,owner,delta_raw::text,decoder_version from rpc_token_deltas where signature=$1",
+          [signature],
+        ),
+      ).toMatchObject({
+        account: key(99),
+        mint: key(97),
+        owner: key(98),
+        delta_raw: "50",
+        decoder_version: "rpc-token-balance/1",
+      });
+      expect(
+        await first(
+          "select status,token_balance_count,token_balances_checked_at from rpc_transactions where signature=$1",
+          [signature],
+        ),
+      ).toMatchObject({ status: "found_success", token_balance_count: 1 });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -184,6 +213,39 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       await rows(
         "delete from liquidity_events where provider_id in ('receipt-newest-test','receipt-older-test')",
       );
+    }
+  });
+  it("schedules a finalized receipt once when token-account evidence has not been checked", async () => {
+    const pool = key(1),
+      sig = key(235, 64);
+    const source = await first<{ id: string }>(
+      "select id from source_records limit 1",
+    );
+    await rows(
+      "insert into liquidity_events(pool,provider_id,signature,t,kind,usd,source_id) values($1,'balance-backfill-test',$2,now(),'add',10,$3)",
+      [pool, sig, source!.id],
+    );
+    await rows(
+      "insert into rpc_transactions(signature,status,accounts,programs) values($1,'found_success',$2,array[]::text[])",
+      [sig, [pool]],
+    );
+    try {
+      await scheduleEventEvidence(100);
+      expect(
+        await first(
+          "select kind from jobs where kind='verify_event' and payload->>'signature'=$1",
+          [sig],
+        ),
+      ).toMatchObject({ kind: "verify_event" });
+    } finally {
+      await rows(
+        "delete from jobs where kind='verify_event' and payload->>'signature'=$1",
+        [sig],
+      );
+      await rows(
+        "delete from liquidity_events where provider_id='balance-backfill-test'",
+      );
+      await rows("delete from rpc_transactions where signature=$1", [sig]);
     }
   });
   it("reclaims only expired raw archives before enforcing storage headroom", async () => {

@@ -136,6 +136,23 @@ export default async function Page({
                   <code>{x.withdrawal_source}</code> · deposit{" "}
                   <code>{x.deposit_source}</code>.
                 </p>
+                {x.shared_token_account && (
+                  <p className="muted">
+                    The same owner-controlled token account gained this mint in
+                    the withdrawal receipt and lost a comparable quantity in the
+                    deposit receipt:{" "}
+                    <a
+                      href={
+                        "https://explorer.solana.com/address/" +
+                        x.shared_token_account
+                      }
+                    >
+                      {short(x.shared_token_account)} ↗
+                    </a>
+                    . These net account changes support the candidate; they do
+                    not prove an uninterrupted transfer path.
+                  </p>
+                )}
                 <a href={"https://explorer.solana.com/tx/" + x.ws}>
                   Withdrawal transaction ↗
                 </a>{" "}

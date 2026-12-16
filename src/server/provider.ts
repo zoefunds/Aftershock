@@ -4,6 +4,7 @@ import {
   instructionSchema,
   balanceSchema,
   decodeLiquidityInstructions,
+  tokenAccountDeltas,
 } from "../domain/decoder";
 import { z } from "zod";
 import { setTimeout as delay } from "node:timers/promises";
@@ -413,6 +414,14 @@ export function classifyTx(raw: unknown, sig: string, pool: string) {
             tx.meta?.postTokenBalances ?? [],
           )
         : [],
+    tokenDeltas:
+      status === "found_success" && tx
+        ? tokenAccountDeltas(
+            accounts,
+            tx.meta?.preTokenBalances ?? [],
+            tx.meta?.postTokenBalances ?? [],
+          )
+        : [],
     semantic: "not_checked",
   };
 }
@@ -483,6 +492,31 @@ export async function rpcEvidence(sig: string, pool: string) {
         JSON.stringify(instruction.vaults),
         instruction.directionMatched,
       ],
+    );
+  for (const delta of result.tokenDeltas)
+    await rows(
+      `insert into rpc_token_deltas(signature,account,mint,owner,token_program,raw_before,raw_after,delta_raw,decimals,decoder_version)
+       values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       on conflict(signature,account,mint) do update set checked_at=now(),owner=excluded.owner,token_program=excluded.token_program,
+       raw_before=excluded.raw_before,raw_after=excluded.raw_after,delta_raw=excluded.delta_raw,decimals=excluded.decimals,
+       decoder_version=excluded.decoder_version`,
+      [
+        sig,
+        delta.account,
+        delta.mint,
+        delta.owner,
+        delta.tokenProgram,
+        delta.rawBefore,
+        delta.rawAfter,
+        delta.deltaRaw,
+        delta.decimals,
+        delta.version,
+      ],
+    );
+  if (result.status === "found_success")
+    await rows(
+      "update rpc_transactions set token_balances_checked_at=now(),token_balance_count=$2 where signature=$1",
+      [sig, result.tokenDeltas.length],
     );
   return result;
 }

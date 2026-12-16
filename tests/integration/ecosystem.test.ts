@@ -157,6 +157,18 @@ it("requires matching finalized pool receipts before calling a migration candida
       withdrawal_source: out.source_id,
       deposit_source: into.source_id,
     });
+    expect(strong?.shared_token_account).toBeNull();
+    const sharedAccount = key(152);
+    await rows(
+      `insert into rpc_token_deltas(signature,account,mint,owner,raw_before,raw_after,delta_raw,decimals,decoder_version)
+       values($1,$3,$4,$5,0,100000000,100000000,6,'rpc-token-balance/1'),
+             ($2,$3,$4,$5,100000000,2000000,-98000000,6,'rpc-token-balance/1')`,
+      [withdrawal, deposit, sharedAccount, key(11), key(151)],
+    );
+    const withAccount = (await migrations("", 24)).find(
+      (v) => v.ws === withdrawal,
+    );
+    expect(withAccount?.shared_token_account).toBe(sharedAccount);
     await rows(
       "update rpc_transactions set accounts=array[]::text[] where signature=$1",
       [deposit],
@@ -187,6 +199,9 @@ it("requires matching finalized pool receipts before calling a migration candida
     await rows(
       "delete from liquidity_events where provider_id in ('migration-out-test','migration-in-test')",
     );
+    await rows("delete from rpc_token_deltas where signature=any($1::text[])", [
+      [withdrawal, deposit],
+    ]);
     await rows("delete from rpc_transactions where signature=any($1::text[])", [
       [withdrawal, deposit],
     ]);

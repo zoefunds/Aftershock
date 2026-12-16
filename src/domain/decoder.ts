@@ -64,6 +64,8 @@ export const instructionSchema = z.object({
 export const balanceSchema = z.object({
   accountIndex: z.number().int().nonnegative(),
   mint: address,
+  owner: address.optional(),
+  programId: address.optional(),
   uiTokenAmount: z.object({
     amount: z
       .string()
@@ -76,6 +78,47 @@ export const balanceSchema = z.object({
   }),
 });
 type Balance = z.infer<typeof balanceSchema>;
+export const tokenDeltaVersion = "rpc-token-balance/1";
+/** A matched pre/post account delta is not, by itself, a token transfer or migration. */
+export function tokenAccountDeltas(
+  keys: string[],
+  before: Balance[],
+  after: Balance[],
+) {
+  return after.flatMap((post) => {
+    const pre = before.find(
+      (value) =>
+        value.accountIndex === post.accountIndex && value.mint === post.mint,
+    );
+    const account = keys[post.accountIndex];
+    if (
+      !pre ||
+      !account ||
+      !pre.owner ||
+      !post.owner ||
+      pre.owner !== post.owner ||
+      pre.uiTokenAmount.decimals !== post.uiTokenAmount.decimals ||
+      (pre.programId && post.programId && pre.programId !== post.programId)
+    )
+      return [];
+    const delta =
+      BigInt(post.uiTokenAmount.amount) - BigInt(pre.uiTokenAmount.amount);
+    if (delta === 0n) return [];
+    return [
+      {
+        account,
+        mint: post.mint,
+        owner: post.owner,
+        tokenProgram: post.programId ?? pre.programId ?? null,
+        rawBefore: pre.uiTokenAmount.amount,
+        rawAfter: post.uiTokenAmount.amount,
+        deltaRaw: String(delta),
+        decimals: post.uiTokenAmount.decimals,
+        version: tokenDeltaVersion,
+      },
+    ];
+  });
+}
 export function decodeLiquidityInstructions(
   instructions: z.infer<typeof instructionSchema>[],
   keys: string[],
