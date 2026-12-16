@@ -962,6 +962,9 @@ label {
   border-top: 1px solid var(--border);
   margin: 0;
 }
+.content > .studio-public-form {
+  padding-inline: 0;
+}
 .filters label:first-child {
   flex: 1;
   min-width: 170px;
@@ -2218,6 +2221,17 @@ time {
   .filters :is(select, input):not([type="checkbox"]) {
     width: 100%;
     min-width: 0;
+  }
+}
+@media (max-width: 360px) {
+  .topbar b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .search-trigger span {
+    display: none;
   }
 }
 

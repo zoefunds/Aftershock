@@ -69,6 +69,21 @@ test("public reader builds a source-linked working study without signing in", as
   ).toBeVisible();
 });
 
+test("compact Research Studio keeps its question and header controls readable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/studio");
+  const question = page.getByLabel("Research question");
+  await expect(question).toBeVisible();
+  expect((await question.boundingBox())!.width).toBeGreaterThan(230);
+  expect((await page.locator(".topbar b").boundingBox())!.height).toBeLessThan(
+    22,
+  );
+  await page.getByRole("button", { name: "Search workspace" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("public Studio discloses insufficient resilience and lifecycle coverage", async ({
   page,
 }) => {

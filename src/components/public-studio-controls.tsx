@@ -14,7 +14,7 @@ export function PublicStudioControls({
 }) {
   const [kind, setKind] = useState<PublicQuestion>(question ?? "activity");
   return (
-    <form className="filters" action="/studio">
+    <form className="filters studio-public-form" action="/studio">
       <label>
         Research question
         <select
