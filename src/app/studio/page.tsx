@@ -153,8 +153,8 @@ export default async function Page({
         <div className="content">
           <p className="studio-supporting-copy">
             Reviewed editions examine resilience, protocol activity,
-            fragmentation, token lifecycle and pool influence. Each retains
-            its sample, method and source records.
+            fragmentation, token lifecycle and pool influence. Each retains its
+            sample, method and source records.
           </p>
           <div className="studio-editions">
             {editions.map((e) => (

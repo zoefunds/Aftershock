@@ -14,6 +14,8 @@ First-time readers can follow the [four-step investigation guide](https://after-
 
 The [Research Studio](https://after--shock.vercel.app/studio) offers public working analyses from the latest stored cohort. They display the observation window, missing data and sources. Reviewed editions remain separately available at permanent report URLs; publication requires operator review.
 
+The [System Status](https://after--shock.vercel.app/status) page reports how many finalized Solana receipts have actually been inspected for token-account balance changes. Receipt checks use bounded batches shared between recent investigated cases and older unchecked events. Uninspected receipts have unknown balance evidence, and account changes alone do not prove a migration.
+
 [Research updates](https://after--shock.vercel.app/updates) is a public, database-backed feed of recent qualifying investigations and reviewed publications. Its URL filters switch between the two streams. Readers can filter to unread items, mark shown items read, or open an item to mark it read; read state stays in the current browser. It is not a personalized push notification service; each entry links to its evidence or immutable report.
 
 Investigation headlines with a flagged CoinGecko USD valuation say that the valuation is flagged instead of presenting the reported amount as verified. The investigation reader still shows the original reported value, the screen result, reasons and source record for audit.

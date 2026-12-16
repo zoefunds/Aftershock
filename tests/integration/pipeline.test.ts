@@ -300,6 +300,51 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       );
     }
   });
+  it("reserves receipt checks for old unchecked events while keeping investigated events current", async () => {
+    const pool = key(1);
+    const source = await first<{ id: string }>(
+      "select id from source_records limit 1",
+    );
+    const ids = Array.from({ length: 8 }, (_, i) => `receipt-fairness-${i}`);
+    const signatures = Array.from({ length: 8 }, (_, i) => key(240 + i, 64));
+    try {
+      for (let i = 0; i < 8; i++) {
+        const old = i < 4;
+        const when = old
+          ? new Date(Date.UTC(2010, 0, i + 1)).toISOString()
+          : new Date(Date.UTC(2100, 0, i - 3)).toISOString();
+        await rows(
+          "insert into liquidity_events(pool,provider_id,signature,t,kind,usd,source_id) values($1,$2,$3,$4,'add',10,$5)",
+          [pool, ids[i], signatures[i], when, source!.id],
+        );
+        if (!old)
+          await rows(
+            "insert into investigations(event_key,pool,provider_id,t0,severity) values($1,$2,$3,$4,'small')",
+            [ids[i], pool, ids[i], when],
+          );
+      }
+      expect(await scheduleEventEvidence(8)).toBe(8);
+      const scheduled = await rows<{ signature: string }>(
+        "select payload->>'signature' signature from jobs where kind='verify_event' and payload->>'signature'=any($1::text[])",
+        [signatures],
+      );
+      expect(scheduled.map((row) => row.signature).sort()).toEqual(
+        signatures.sort(),
+      );
+    } finally {
+      await rows(
+        "delete from jobs where kind='verify_event' and payload->>'signature'=any($1::text[])",
+        [signatures],
+      );
+      await rows("delete from investigations where event_key=any($1::text[])", [
+        ids,
+      ]);
+      await rows(
+        "delete from liquidity_events where provider_id=any($1::text[])",
+        [ids],
+      );
+    }
+  });
   it("schedules a finalized receipt once when token-account evidence has not been checked", async () => {
     const pool = key(1),
       sig = key(235, 64);

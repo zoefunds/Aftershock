@@ -184,7 +184,9 @@ test("desktop navigation fits a tall viewport and keeps compact views accessible
     if (height === 900) expect(fit.fits).toBe(true);
     else await expect(page.locator('aside a[href="/help"]')).toBeAttached();
     await expect(
-      page.locator(".shell > aside").getByRole("button", { name: "Collapse sidebar" }),
+      page
+        .locator(".shell > aside")
+        .getByRole("button", { name: "Collapse sidebar" }),
     ).toBeInViewport();
   }
   await page.getByRole("button", { name: "Collapse sidebar" }).click();

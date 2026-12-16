@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Receipt evidence backfill fairness · 16 December
+
+The hosted System Status page at approximately 11:01 UTC showed 106 of 779 successful finalized Solana receipts inspected for token-account balance changes, with 402 nonzero account changes stored. The scheduler had zero due tasks, 324 successful attempts and zero failed attempts during the preceding hour; both providers reported recent success. Its receipt selector previously filled each eight-event batch by investigated priority and newest timestamp, allowing older unchecked receipts to remain behind a continuing event stream. It now reserves four slots for recent/investigated events and four for the oldest eligible receipt pairs, filling unused slots from the remainder. Same-day scheduled keys remain excluded and the per-cycle maximum stays eight, so the change does not increase RPC requests per cycle. An isolated PostgreSQL regression demonstrates both cohorts entering a single batch. The pipeline integration file passed 27 checks, the 63-unit suite, lint, optimized build, subsequent typecheck and formatting check passed. Production catch-up awaits observation after deployment; the current evidence ratio is not described as complete coverage.
+
 ## Research Studio mobile hierarchy · 16 December
 
 An anonymous rendered check of the live Research Studio at 390px showed its explanatory paragraphs competing visually with the main action and filling most of the first viewport. The public working-analysis and edition introductions now use shorter, accurate copy and a shared 14px muted supporting style. The observation-window, missingness, source and publication distinctions remain stated. TypeScript, lint, optimized build and the two targeted Studio browser workflows passed. Commit `7f14caf` deployed READY as `dpl_HaFZSwcC44CKBzLYFr3R9ZKWBihh`. The hosted 390px check confirmed 14px supporting copy, the working-analysis action within the first viewport and no horizontal overflow.
