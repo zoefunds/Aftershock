@@ -26,6 +26,36 @@ export async function coverage(
   );
 }
 type PoolRecord = { p: z.infer<typeof poolSchema>; source: string; at: string };
+export function monitorOrder(
+  groups: { address: string; dex: string }[][],
+  directEvents: Set<string>,
+  max: number,
+) {
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  const add = (address: string) => {
+    if (!seen.has(address)) {
+      seen.add(address);
+      ordered.push(address);
+    }
+  };
+  for (const group of groups) if (group[0]) add(group[0].address);
+  const directGroups = groups.filter(
+    (group) => group.length > 0 && directEvents.has(group[0].dex),
+  );
+  const quota = Math.min(
+    8,
+    1 +
+      Math.floor(
+        Math.max(0, max - groups.length) / Math.max(1, directGroups.length),
+      ),
+  );
+  for (const group of directGroups)
+    for (const record of group.slice(0, quota)) add(record.address);
+  for (let i = 0; i < Math.max(0, ...groups.map((group) => group.length)); i++)
+    for (const group of groups) if (group[i]) add(group[i].address);
+  return ordered;
+}
 export async function saveMarkets(records: PoolRecord[]) {
   if (!records.length) return;
   const input = JSON.stringify(
@@ -138,16 +168,25 @@ export async function discover(bucket: string) {
       );
     }
   }
-  const all = new Map<string, PoolRecord>();
-  for (let i = 0; i < Math.max(0, ...groups.map((g) => g.length)); i++)
-    for (const group of groups) {
-      const record = group[i];
-      if (record && !all.has(record.p.attributes.address))
-        all.set(record.p.attributes.address, record);
-    }
-  if (!all.size) throw new ProviderError("DISCOVERY_EMPTY", true);
   const max = limit("MONITOR_POOL_LIMIT", 40, 1, 250),
-    addresses = [...all.keys()];
+    verified = new Set(
+      (
+        await rows<{ id: string }>(
+          "select id from protocols where direct_events",
+        )
+      ).map((row) => row.id),
+    ),
+    addresses = monitorOrder(
+      groups.map((group) =>
+        group.map((record) => ({
+          address: record.p.attributes.address,
+          dex: record.p.relationships.dex.data.id,
+        })),
+      ),
+      verified,
+      max,
+    );
+  if (!addresses.length) throw new ProviderError("DISCOVERY_EMPTY", true);
   return transaction(async () => {
     const cohort = await first(
       "insert into monitor_cohorts(as_of,criteria) values($1,$2) on conflict(as_of) do nothing returning id",
@@ -157,7 +196,8 @@ export async function discover(bucket: string) {
           network: "solana",
           dexes: sample.map((p) => p.id),
           failed: failures,
-          sort: "round robin across DEXes, descending provider 24h volume within each",
+          sort: "one pool per discovered DEX, then up to eight per verified direct-event DEX, then round robin by provider 24h volume",
+          directEventQuota: 8,
           pageCap: 1,
           limit: max,
           prospective: false,
@@ -180,8 +220,8 @@ export async function discover(bucket: string) {
     for (const p of deep) await scheduleLiquidity(p.address, bucket);
     return {
       cohort: cohort.id,
-      discovered: all.size,
-      selected: Math.min(max, all.size),
+      discovered: addresses.length,
+      selected: Math.min(max, addresses.length),
       protocols: groups.filter((g) => g.length).length,
       failures,
     };

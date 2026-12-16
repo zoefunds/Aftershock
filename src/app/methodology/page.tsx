@@ -2,6 +2,11 @@ import { Header, Panel, Attribution } from "@/components/ui";
 export const metadata = { title: "Methodology" };
 const methods = [
   [
+    "Prospective market sample",
+    "40 monitored pools · protocol breadth plus verified-event quota",
+    "Each discovery round includes a first pool from every sampled DEX, up to eight volume-ranked pools from each verified direct-event venue, then fills remaining slots round-robin. The cohort records its exact order and limitations. This deliberate forensic oversampling does not estimate Solana-wide protocol shares; earlier frozen studies retain their original selection.",
+  ],
+  [
     "Withdrawal detection",
     "USD ≥ 5,000 or (USD ≥ 500 and reliable LWI ≥ 20%)",
     "Each removal uses the combined token-leg USD value reported by CoinGecko. A large event exceeds or equals $25,000 or 50% reliable intensity. Each pool and provider event ID contributes once.",

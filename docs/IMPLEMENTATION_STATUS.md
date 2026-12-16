@@ -2,6 +2,12 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Prospective deep-evidence cohort · 16 December
+
+A read-only production audit found 3 active PumpSwap and 3 active Meteora DAMM v2 pools within the 40-pool monitor, although the registry had more than 300 discovered pools on each venue. The current seven-day resilience input retained 96 distinct-mint events (72 PumpSwap, 24 DAMM v2) and 26 complete SOL-adjusted responses. No retained PumpSwap event had a complete withdrawal-intensity estimate, and no retained DAMM v2 event had twelve continuous pre-event five-minute price bars; the matching method therefore has zero eligible cross-DEX pairs. Later events and incomplete historical baselines cannot be made complete by relabeling them.
+
+Prospective discovery now keeps one pool per sampled DEX, reserves up to eight selected pools per verified direct-event venue, then fills the bounded monitor round-robin. The cohort records the revised selection and exact membership. This increases the chance of pre-event reserve and price capture on supported forensic venues without altering frozen research. The sample is deliberately tilted toward direct-event venues and remains unsuitable for a Solana-wide share claim. The pure selection regressions, 63 unit checks, 46 isolated integration checks, type check, lint and production build passed. Hosted cohort and workload verification remain pending deployment and the next discovery run.
+
 ## Monitored coverage reader · 16 December
 
 System Status now queries active pools and distinct base mints directly for fresh snapshots, closed seven-day candles, the latest complete or partial trade window, and holder observations with or without a reported count. It shows explicit denominators and explains that missing evidence is not zero activity. An isolated PostgreSQL case added an unobserved active pool and confirmed the pool denominator increased without inflating covered counts or the distinct-mint denominator. The targeted 26-check integration suite, type check, lint, production build and 390px browser workflow passed.
