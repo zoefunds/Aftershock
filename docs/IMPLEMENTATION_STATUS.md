@@ -3,7 +3,7 @@
 
 ## Market directory follow-up · 16 December
 
-Production discovery had 2,989 registered pools. Public Markets pages 1, 2 and 30 returned HTTP 200 with 100, 100 and 89 linked pools; page 30 correctly offered no next link. A manually requested page 31 exposed a misleading "No matching markets" message. The page now distinguishes an out-of-range page from zero matches and links back while preserving filters. A browser regression covers the state; the corrected production build and all 12 browser workflows passed locally. Deployment verification follows.
+Production discovery had 2,989 registered pools. Public Markets pages 1, 2 and 30 returned HTTP 200 with 100, 100 and 89 linked pools; page 30 correctly offered no next link. A manually requested page 31 exposed a misleading "No matching markets" message. The page now distinguishes an out-of-range page from zero matches and links back while preserving filters. A browser regression covers the state; the corrected production build and all 12 browser workflows passed locally. Commit `70fa625` deployed READY as `dpl_HM3qA7woo7VDQs396rgbnTBQDRTp`. The public page 31 displayed the corrected explanation and previous-page link, page 30 retained its terminal state, and public readiness returned HTTP 200.
 
 ## Final evidence and presentation pass · 15 December
 
