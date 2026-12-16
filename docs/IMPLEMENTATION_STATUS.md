@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Sidebar layout refinement · 16 December
+
+The desktop navigation now gives its route links a dedicated scroll region and keeps the collapse control outside it. This preserves access to all destinations and the control at shorter viewport heights. The existing compact icon rail and saved collapse preference remain functional. The mobile dialog retains its independent page scroll. The shared navigation uses one icon size and consistent link spacing; page title and body typography remain on the locally bundled Inter scale. TypeScript, lint, optimized production build and desktop/phone navigation browser checks passed. This is a shared-shell improvement; a page-by-page visual design audit remains ongoing.
+
 ## Official track compliance recheck · 16 December
 
 The [official Analytics, Data & Media listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data) was rechecked after the published 1–15 December build window; it showed submissions in review. The current post-window software audit is recorded in [HACKATHON_COMPLIANCE.md](../HACKATHON_COMPLIANCE.md). A fresh public clone passed the keyless brief verifier without installing dependencies. All five public report-verifier modes passed; the production readiness route returned HTTP 200, anonymous cron and operator-job routes returned 401, GitHub reported the repository public, `pnpm audit --prod` found no known vulnerabilities, and a redacted Gitleaks scan passed over 176 commits. On the current checkout, 63 unit, 46 PostgreSQL integration and 28 browser workflows passed. The accepted-host video URL, entrant eligibility and final Earn submission receipt remain owner-controlled and unverified here. Post-window engineering changes are not represented as having been present in a filed entry.

@@ -155,7 +155,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <small>MAINNET BETA</small>
         </div>
       </div>
-      <nav aria-label="Workspace">
+      <nav className="sidebar-nav" aria-label="Workspace">
         <div className="nav-label">Workspace</div>
         {links(navigation)}
         <button
@@ -207,19 +207,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </a>
       <aside>
         {nav}
-        <button
-          className="sidebar-collapse"
-          onClick={toggleNavigation}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={17} aria-hidden="true" />
-          ) : (
-            <PanelLeftClose size={17} aria-hidden="true" />
-          )}
-          <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
-        </button>
+        <div className="sidebar-bottom">
+          <button
+            className="sidebar-collapse"
+            onClick={toggleNavigation}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={17} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={17} aria-hidden="true" />
+            )}
+            <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
+          </button>
+        </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
