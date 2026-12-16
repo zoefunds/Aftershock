@@ -63,7 +63,7 @@ The sponsor encourages public progress updates. The public repository records de
 
 ## Additional evidence for judging
 
-Direct CoinGecko liquidity events outside the investigation threshold now enter a bounded finalized Solana RPC verification queue. The [worker](src/server/worker.ts) stores the exact receipt and pool-account association; [Research Studio](src/server/market-study.ts) reads that evidence for token lifecycle coverage. An isolated PostgreSQL test verifies a standalone deposit without creating an investigation, and one stored event returned a matched finalized mainnet receipt. This expands transaction evidence while keeping CoinGecko event classification primary. Hosted receipt coverage is subject to RPC availability and is not claimed complete.
+Direct CoinGecko liquidity events outside the investigation threshold now enter a bounded finalized Solana RPC verification queue. The [worker](src/server/worker.ts) stores the exact receipt and pool-account association; [Research Studio](src/server/market-study.ts) reads that evidence for token lifecycle coverage. An isolated PostgreSQL test verifies a standalone deposit without creating an investigation. The 05:00 UTC production scheduler cycle on 16 December created and completed four such jobs, all with matching finalized receipts; the public ORDYNALS lifecycle working view also showed 37 of 37 matching receipts after a separate bounded verification pass. This expands transaction evidence while keeping CoinGecko event classification primary. Hosted coverage remains partial and depends on RPC availability.
 
 | Criterion | Implementation and check | Status |
 | --- | --- | --- |
