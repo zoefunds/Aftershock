@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Cross-pool measured-response readout · 16 December
+
+The existing synchronized replay now exposes each selected pool's observed price response through the playhead. It calculates raw and SOL-adjusted returns from closed CoinGecko price observations within ten minutes of the event baseline and current playhead, and displays both source record IDs and close times. Stale, missing or pre-event-only observations produce explicit unavailable states. This is a descriptive comparison, not a propagation or migration finding. Focused unit tests cover alignment, arithmetic, provenance and missing data. The replay browser workflow opens the new readout and checks its explanation. The calculation is documented in `docs/METHODOLOGY.md`.
+
 ## Sidebar and shared layout review · 16 December
 
 The desktop sidebar now follows a two-section hierarchy: Workspace and Reference can each collapse independently, and the full rail still collapses to labelled icon links. Reference remains closed unless opened or a reference route is active. The mobile menu exposes the same sections. The shared pagination grid keeps page number centered between previous and next actions, including when only one action exists, with a stacked arrangement on narrow phones. The existing Inter font and modest shared heading scale remain in use. Browser checks cover all 18 top-level public routes at 320, 390, 768, 1440 and 1920px for HTTP success, visible headings and document overflow; sidebar interactions and the existing keyboard search accessibility check are included. TypeScript, lint and the optimized build passed. Commit `c79f55d` deployed READY as `dpl_ASGEJaBGPG57mnKzNe2BpR37poh5`. A hosted Markets read at 390px and 1440px returned HTTP 200 without document overflow, and the Reference toggle exposed Methodology. These checks establish layout behavior across those viewports, not a claim that every sub-page has had a subjective visual review.

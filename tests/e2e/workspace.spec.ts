@@ -475,6 +475,12 @@ test("discover, filter, scrub historical evidence and inspect a versioned report
   await expect(
     page.getByText(/Observations through the replay playhead/),
   ).toContainText("UTC");
+  await page.getByText(/Measured pool responses through playhead/).click();
+  await expect(
+    page.getByText(
+      /Shared timing or token exposure does not establish causation/,
+    ),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();

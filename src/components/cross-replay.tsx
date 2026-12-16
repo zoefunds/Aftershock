@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CrossReplay } from "@/server/cross-replay";
 import { Panel, Empty, SourceFoot } from "./ui";
 import { fmt, money, stamp, short } from "@/domain/display";
+import { crossPoolResponses } from "@/domain/cross-pool-response";
 const palette = [
   "#44e6ba",
   "#ffbd75",
@@ -40,6 +41,13 @@ export function CrossPoolReplay({
     to = Math.min(data.hi, range[1]);
   const visible = data.pools.filter(
     (p) => selected.includes(p.address) && (!venue || p.dex === venue),
+  );
+  const responses = crossPoolResponses(
+    visible,
+    data.bars,
+    data.sol,
+    data.t0,
+    cursor,
   );
   const series = visible.map((p) => ({
     key: p.address,
@@ -235,6 +243,72 @@ export function CrossPoolReplay({
             </span>
           ))}
         </div>
+        {mode === "price" && (
+          <details className="response-details">
+            <summary>
+              Measured pool responses through playhead (
+              {
+                responses.observations.filter(
+                  (item) => item.status === "Measured",
+                ).length
+              }
+              /{visible.length})
+            </summary>
+            <p className="muted">
+              Each return compares the latest closed USD price within ten
+              minutes before the event with the latest closed USD price within
+              ten minutes of the playhead. The SOL-adjusted figure subtracts the
+              SOL return in percentage points. Shared timing or token exposure
+              does not establish causation.
+            </p>
+            {!visible.length && (
+              <p className="muted">
+                Select at least one pool to inspect its response.
+              </p>
+            )}
+            <div className="response-grid">
+              {responses.observations.map((item) => (
+                <section className="response-card" key={item.address}>
+                  <div className="response-card-head">
+                    <Link href={"/pools/" + item.address}>{item.name}</Link>
+                    <span className="muted">{item.dex}</span>
+                  </div>
+                  <strong>
+                    {item.percent === null
+                      ? item.status
+                      : (Number(item.percent) >= 0 ? "+" : "") +
+                        fmt(item.percent, 2) +
+                        "%"}
+                  </strong>
+                  {item.percent !== null && (
+                    <span className="muted">
+                      SOL-adjusted:{" "}
+                      {item.adjusted === null
+                        ? "benchmark unavailable"
+                        : (Number(item.adjusted) >= 0 ? "+" : "") +
+                          fmt(item.adjusted, 2) +
+                          " pp"}
+                    </span>
+                  )}
+                  {item.baseline && (
+                    <small>
+                      Baseline{" "}
+                      {stamp(new Date(item.baseline.t * 1000).toISOString())} ·
+                      CoinGecko {item.baseline.source}
+                    </small>
+                  )}
+                  {item.outcome && (
+                    <small>
+                      Playhead close{" "}
+                      {stamp(new Date(item.outcome.t * 1000).toISOString())} ·
+                      CoinGecko {item.outcome.source}
+                    </small>
+                  )}
+                </section>
+              ))}
+            </div>
+          </details>
+        )}
         <details>
           <summary>View comparison observations</summary>
           <div className="table-scroll" tabIndex={0}>

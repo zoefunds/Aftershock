@@ -44,8 +44,8 @@ export async function crossReplay(
   );
   const addresses = pools.map((p) => p.address);
   const [bars, reserves, markers, sol] = await Promise.all([
-    rows<{ pool: string; t: number; value: string }>(
-      `select pool,extract(epoch from start_at)::int+seconds t,c value from candles where pool=any($1) and mint=$2 and seconds=300 and start_at>=$3 and start_at+seconds*interval '1 second'<=$4 order by start_at,pool`,
+    rows<{ pool: string; t: number; value: string; source: string }>(
+      `select pool,extract(epoch from start_at)::int+seconds t,c value,source_id source from candles where pool=any($1) and mint=$2 and seconds=300 and start_at>=$3 and start_at+seconds*interval '1 second'<=$4 order by start_at,pool`,
       [addresses, mint, lo, hi],
     ),
     rows<{ pool: string; t: number; value: string }>(
@@ -62,8 +62,8 @@ export async function crossReplay(
       `select * from ((select pool,t,kind,signature,usd from liquidity_events where pool=any($1) and t between $2 and $3 order by t desc limit 100) union all (select pool,t,'trade' kind,signature,usd from trades where pool=any($1) and t between $2 and $3 and usd is not null order by usd desc limit 30)) x order by t,pool`,
       [addresses, lo, hi],
     ),
-    rows<{ t: number; value: string }>(
-      "select extract(epoch from t)::int t,price value from benchmark_points where t between $1 and $2 order by t",
+    rows<{ t: number; value: string; source: string }>(
+      "select extract(epoch from t)::int t,price value,source_id source from benchmark_points where t between $1 and $2 order by t",
       [lo, hi],
     ),
   ]);
