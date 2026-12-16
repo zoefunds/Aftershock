@@ -97,6 +97,21 @@ export function LifecyclePublication({
           hint={d.eligible + " / " + d.selected + " pools within 60 minutes"}
         />
       </div>
+      <Panel
+        title="Canonical token identity"
+        kicker="Solana mint"
+        action={<CopyAction value={d.mint} label="Copy mint address" />}
+      >
+        <div className="content">
+          <p className="code">{d.mint}</p>
+          <Link className="text-action" href={"/tokens/" + d.mint}>
+            Inspect all observed pools for this mint →
+          </Link>
+        </div>
+        <SourceFoot>
+          Pool relationships use the full mint address, not the token symbol.
+        </SourceFoot>
+      </Panel>
       <article className="article-card">
         <Badge tone="green">Observed sequence · not a migration claim</Badge>
         <h2>Finding</h2>
