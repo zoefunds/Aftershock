@@ -2,7 +2,7 @@ import { collectionBudget, siblingJobs, finishSharedJobs } from "./workload";
 import { setTimeout as delay } from "node:timers/promises";
 import { rows, first, limit } from "./db";
 import { enqueue, lease, finish, deferBudget, type Kind } from "./queue";
-import { cg, ProviderError, requestMeter } from "./provider";
+import { cg, ProviderError, requestMeter, rpcEvidence } from "./provider";
 import {
   discover,
   snapshot,
@@ -39,6 +39,7 @@ export async function schedule() {
   }
   const s = bucket(limit("SNAPSHOT_INTERVAL_MIN", 5, 1, 1440));
   await enqueue("snapshot", "snapshot:" + s, {}, 2);
+  await scheduleEventEvidence();
   const active = await rows(
     "select p.address,p.mint,d.direct_events,exists(select 1 from jobs j where j.kind='peer_history' and j.status in ('queued','running') and j.payload ? 'pool' and j.payload->>'pool'=p.address and j.payload->>'mint'=p.mint) pending_price,exists(select 1 from jobs j where j.kind='market_trades' and j.status in ('queued','running') and j.payload ? 'pool' and j.payload->>'pool'=p.address) pending_trades from pools p left join protocols d on d.id=p.dex where p.active order by p.address",
   );
@@ -83,6 +84,25 @@ export async function schedule() {
       );
   }
 }
+/** Verify a bounded set of direct CoinGecko observations beyond selected investigations. */
+export async function scheduleEventEvidence(max = 4) {
+  const events = await rows<{ pool: string; signature: string }>(
+    `select distinct on (e.signature,e.pool) e.pool,e.signature
+     from liquidity_events e left join rpc_transactions r on r.signature=e.signature
+     where e.signature is not null and (r.signature is null or
+       (r.status not in ('found_success','found_failed','mismatch') and r.retrieved_at<now()-interval '1 day'))
+     order by e.signature,e.pool,e.t desc limit $1`,
+    [max],
+  );
+  for (const e of events)
+    await enqueue(
+      "verify_event",
+      `verify-event:${e.pool}:${e.signature}:${bucket(1440)}`,
+      { pool: e.pool, signature: e.signature },
+      6,
+    );
+  return events.length;
+}
 export async function workOne(kinds?: Kind[], cachedRelatedOnly = false) {
   const j = await lease(kinds, cachedRelatedOnly);
   if (!j) return null;
@@ -106,6 +126,17 @@ export async function workOne(kinds?: Kind[], cachedRelatedOnly = false) {
         case "programs":
           await verifyPoolPrograms();
           break;
+        case "verify_event": {
+          const receipt = await rpcEvidence(
+            j.payload.signature,
+            j.payload.pool,
+          );
+          counts = {
+            rpcStatus: receipt.status,
+            poolAssociation: receipt.association,
+          };
+          break;
+        }
         case "discover":
           counts = await discover(j.payload.asOf || bucket(60));
           break;
@@ -248,10 +279,10 @@ export async function scheduledBatch(maxSeconds = 170) {
     // starve the final event horizons needed by published investigations.
     const marketTurns: Kind[] = [
       "enrich",
+      "verify_event",
       "market_trades",
       "enrich",
       "peer_history",
-      "enrich",
       "token_context",
       "enrich",
       "pool_history",
@@ -265,7 +296,14 @@ export async function scheduledBatch(maxSeconds = 170) {
         ? (await workOne(
             mode.atLimit
               ? ["cleanup", "programs"]
-              : ["health", "snapshot", "liquidity", "cleanup", "programs"],
+              : [
+                  "health",
+                  "snapshot",
+                  "liquidity",
+                  "cleanup",
+                  "programs",
+                  "verify_event",
+                ],
           )) || (await workOne(["related_history"], true))
         : (kind && (await workOne([kind]))) || (await workOne());
       if (!r) break;

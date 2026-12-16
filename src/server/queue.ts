@@ -11,6 +11,7 @@ export type Kind =
   | "snapshot"
   | "liquidity"
   | "enrich"
+  | "verify_event"
   | "study"
   | "health"
   | "cleanup";

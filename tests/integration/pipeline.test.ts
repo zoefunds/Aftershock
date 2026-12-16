@@ -14,6 +14,7 @@ import { enqueue, lease, finish } from "../../src/server/queue";
 import { queueHealth } from "../../src/server/workload";
 import { ensureStorageHeadroom } from "../../src/server/storage";
 import { cg, rpcEvidence } from "../../src/server/provider";
+import { scheduleEventEvidence, workOne } from "../../src/server/worker";
 import {
   publish,
   editDraft,
@@ -89,6 +90,67 @@ describe("isolated PostgreSQL and synthetic upstream", () => {
       ).toMatchObject({ status: "found_success" });
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+  it("queues and verifies direct liquidity events outside the investigation sample", async () => {
+    const pool = key(1);
+    const signature = key(231, 64);
+    const source = await first<{ id: string }>(
+      "select id from source_records limit 1",
+    );
+    await rows(
+      "insert into liquidity_events(pool,provider_id,signature,t,kind,usd,source_id) values($1,'standalone-add',$2,now(),'add',10,$3)",
+      [pool, signature, source!.id],
+    );
+    vi.stubGlobal("fetch", async () =>
+      Response.json({
+        result: {
+          slot: 321,
+          blockTime: fixtureTime,
+          transaction: {
+            signatures: [signature],
+            message: { accountKeys: [{ pubkey: pool }], instructions: [] },
+          },
+          meta: { err: null },
+        },
+      }),
+    );
+    try {
+      expect(await scheduleEventEvidence(100)).toBeGreaterThan(0);
+      let verified = false;
+      for (let i = 0; i < 100; i++) {
+        const job = await workOne(["verify_event"]);
+        if (!job) break;
+        if (
+          (
+            await first<{ status: string }>(
+              "select status from rpc_transactions where signature=$1",
+              [signature],
+            )
+          )?.status === "found_success"
+        ) {
+          verified = true;
+          break;
+        }
+      }
+      expect(verified).toBe(true);
+      expect(
+        await first(
+          "select status,accounts from rpc_transactions where signature=$1",
+          [signature],
+        ),
+      ).toMatchObject({ status: "found_success", accounts: [pool] });
+      expect(
+        await first(
+          "select id from investigations where provider_id='standalone-add'",
+        ),
+      ).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+      await rows(
+        "delete from liquidity_events where pool=$1 and provider_id='standalone-add'",
+        [pool],
+      );
     }
   });
   it("reclaims only expired raw archives before enforcing storage headroom", async () => {
