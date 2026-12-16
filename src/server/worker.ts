@@ -85,7 +85,7 @@ export async function schedule() {
   }
 }
 /** Verify a bounded set of direct CoinGecko observations beyond selected investigations. */
-export async function scheduleEventEvidence(max = 8) {
+export async function scheduleEventEvidence(max = 16) {
   const day = bucket(1440);
   const recentSlots = Math.ceil(max / 2);
   const backfillSlots = Math.floor(max / 2);
