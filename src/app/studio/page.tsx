@@ -117,10 +117,10 @@ export default async function Page({
       </Header>
       <Panel title="Build a working analysis" kicker="Public · read-only">
         <div className="content">
-          <p>
-            Choose a question to calculate from the latest stored multi-DEX
-            cohort. The result shows its observation window, missingness and
-            source records. It does not create or publish a report.
+          <p className="studio-supporting-copy">
+            Analyze the latest stored multi-DEX cohort. Results show the
+            observation window, missing data and sources. Working analyses
+            cannot be published.
           </p>
           <PublicStudioControls question={kind} mint={mint} />
         </div>
@@ -151,12 +151,10 @@ export default async function Page({
         ))}
       <Panel title="Market research editions">
         <div className="content">
-          <p>
-            Freeze observations to study withdrawal resilience, protocol
-            activity, token-level liquidity fragmentation, a mint’s observable
-            market lifecycle or the influence of the largest observed pool.
-            Every edition retains its sample, time bounds, calculation method
-            and source references.
+          <p className="studio-supporting-copy">
+            Reviewed editions examine resilience, protocol activity,
+            fragmentation, token lifecycle and pool influence. Each retains
+            its sample, method and source records.
           </p>
           <div className="studio-editions">
             {editions.map((e) => (

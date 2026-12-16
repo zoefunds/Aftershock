@@ -2,6 +2,10 @@
 
 Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md preserves the supplied specification.
 
+## Research Studio mobile hierarchy · 16 December
+
+An anonymous rendered check of the live Research Studio at 390px showed its explanatory paragraphs competing visually with the main action and filling most of the first viewport. The public working-analysis and edition introductions now use shorter, accurate copy and a shared 14px muted supporting style. The observation-window, missingness, source and publication distinctions remain stated. TypeScript, lint, optimized build and the two targeted Studio browser workflows passed. The rendered before-state showed no horizontal overflow; the revised production appearance awaits deployment verification.
+
 ## Sidebar layout refinement · 16 December
 
 The desktop navigation now gives its route links a dedicated scroll region and keeps the collapse control outside it. This preserves access to all destinations and the control at shorter viewport heights. The existing compact icon rail and saved collapse preference remain functional. The mobile dialog retains its independent page scroll. The shared navigation uses one icon size and consistent link spacing; page title and body typography remain on the locally bundled Inter scale. TypeScript, lint, optimized production build and desktop/phone navigation browser checks passed. This is a shared-shell improvement; a page-by-page visual design audit remains ongoing.

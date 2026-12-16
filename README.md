@@ -12,6 +12,8 @@ Start at the [public landing page](https://after--shock.vercel.app). Choose **Op
 
 First-time readers can follow the [four-step investigation guide](https://after--shock.vercel.app/guide). The [help page](https://after--shock.vercel.app/help) connects common coverage and valuation questions to live status, methodology and evidence, and links to the public issue tracker. Public research needs no account or wallet; the protected operator sign-in is for collection and editorial actions.
 
+The [Research Studio](https://after--shock.vercel.app/studio) offers public working analyses from the latest stored cohort. They display the observation window, missing data and sources. Reviewed editions remain separately available at permanent report URLs; publication requires operator review.
+
 [Research updates](https://after--shock.vercel.app/updates) is a public, database-backed feed of recent qualifying investigations and reviewed publications. Its URL filters switch between the two streams. Readers can filter to unread items, mark shown items read, or open an item to mark it read; read state stays in the current browser. It is not a personalized push notification service; each entry links to its evidence or immutable report.
 
 Investigation headlines with a flagged CoinGecko USD valuation say that the valuation is flagged instead of presenting the reported amount as verified. The investigation reader still shows the original reported value, the screen result, reasons and source record for audit.
