@@ -14,6 +14,7 @@ import {
 } from "../../src/server/ecosystem";
 import {
   freezeMarkets,
+  publicMarketPreview,
   marketReport,
   publishMarkets,
   verifyMarketStudy,
@@ -69,6 +70,15 @@ it("discovers new protocols, isolates failure, deduplicates shared pools and fre
     pools: [{ address: expect.any(String) }, { address: expect.any(String) }],
   });
   expect(await marketList({ dex: "new-venue" })).toHaveLength(1);
+  const editionsBeforePreview = await first<{ n: number }>(
+    "select count(*)::int n from market_studies",
+  );
+  const publicPreview = await publicMarketPreview("activity");
+  expect(publicPreview?.result).toMatchObject({ eligible: 6, protocols: 2 });
+  expect(
+    (await first<{ n: number }>("select count(*)::int n from market_studies"))
+      ?.n,
+  ).toBe(editionsBeforePreview?.n);
   expect((await poolCapabilities(key(92)))?.capabilities).toContainEqual([
     "Direct liquidity events",
     "Unsupported",

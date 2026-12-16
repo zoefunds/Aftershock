@@ -46,7 +46,7 @@ const navigation = [
 const resources = [
   { name: "Start here", href: "/guide", icon: Map },
   { name: "Research updates", href: "/updates", icon: Bell },
-  { name: "Reader workspace", href: "/workspace", icon: Bookmark },
+  { name: "Saved research", href: "/workspace", icon: Bookmark },
   { name: "Reader settings", href: "/settings", icon: Settings2 },
   { name: "Data Integrity", href: "/integrity", icon: ScanLine },
   { name: "Methodology", href: "/methodology", icon: BookOpen },

@@ -77,22 +77,11 @@ export function StudioControls({
               value={kind}
               onChange={(event) => setKind(event.target.value)}
             >
-              <option value="resilience">
-                How did markets respond in the 30 minutes after withdrawals?
-              </option>
-              <option value="activity">
-                How does trading volume compare with reserve distribution?
-              </option>
-              <option value="fragmentation">
-                How fragmented are the observed pools for each base mint?
-              </option>
-              <option value="brief">
-                How sensitive is the long-tail market picture to its largest
-                pool?
-              </option>
-              <option value="lifecycle">
-                How has one mint appeared across observed Solana markets?
-              </option>
+              <option value="resilience">Post-withdrawal resilience</option>
+              <option value="activity">DEX reserve and volume</option>
+              <option value="fragmentation">Token pool fragmentation</option>
+              <option value="brief">Largest-pool sensitivity</option>
+              <option value="lifecycle">Token market lifecycle</option>
             </select>
           </label>
           {kind === "lifecycle" && (

@@ -2,6 +2,33 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { key } from "../fixtures";
 
+test("public reader builds a source-linked working study without signing in", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await page.getByLabel("Research question").selectOption("activity");
+  await page.getByRole("button", { name: "Analyze stored evidence" }).click();
+  await expect(page).toHaveURL(/question=activity/);
+  await expect(
+    page.getByText("Working analysis · current stored cohort"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Source coverage" }),
+  ).toBeVisible();
+  await expect(page.locator('a[href^="/pools/"]').first()).toBeVisible();
+  await expect(
+    page.getByText(
+      /not a reviewed publication or a permanent historical snapshot/,
+    ),
+  ).toBeVisible();
+  await page.getByLabel("Research question").selectOption("fragmentation");
+  await page.getByRole("button", { name: "Analyze stored evidence" }).click();
+  await expect(page).toHaveURL(/question=fragmentation/);
+  await expect(
+    page.getByRole("columnheader", { name: "Base mint" }),
+  ).toBeVisible();
+});
+
 test("desktop navigation keeps every destination visible without scrolling", async ({
   page,
 }) => {
@@ -12,7 +39,10 @@ test("desktop navigation keeps every destination visible without scrolling", asy
       const last = aside.querySelector('.nav-link[href="/help"]')!;
       return (
         aside.scrollHeight <= aside.clientHeight &&
-        last.getBoundingClientRect().bottom <= window.innerHeight
+        last.getBoundingClientRect().bottom <= window.innerHeight &&
+        [...aside.querySelectorAll(".nav-link span")].every(
+          (label) => label.getBoundingClientRect().height < 22,
+        )
       );
     });
     expect(fit).toBe(true);

@@ -192,15 +192,30 @@ async function captureMarkets(
   cohortId: string,
   asOf: string,
   kind: MarketStudyKind,
+  requireCoverage = true,
 ) {
   const inputs = await rows<MarketInput>(
     `select p.address pool,p.dex,p.mint,p.quote,p.name,s.source_id source,s.captured_at captured,s.reserve,s.volume from cohort_members m join pools p on p.address=m.pool left join lateral(select * from pool_snapshots s where s.pool=m.pool and s.captured_at<=$2 and s.captured_at>=$2::timestamptz-interval '60 minutes' order by s.captured_at desc limit 1)s on true where m.cohort=$1 and m.selected order by p.address`,
     [cohortId, asOf],
   );
   const result = summarizeMarkets(inputs, kind);
-  if (result.eligible < 2 || result.protocols < 2)
+  if (requireCoverage && (result.eligible < 2 || result.protocols < 2))
     throw new Error("INSUFFICIENT_PROTOCOL_COVERAGE");
   return { inputs, result };
+}
+
+export async function publicMarketPreview(kind: MarketStudyKind) {
+  const cohort = await first<{ id: string; as_of: string }>(
+    "select id,as_of from monitor_cohorts where criteria ? 'dexes' order by as_of desc limit 1",
+  );
+  if (!cohort) return null;
+  const asOf = new Date().toISOString();
+  return {
+    ...(await captureMarkets(cohort.id, asOf, kind, false)),
+    cohort: cohort.id,
+    asOf,
+    cohortAt: cohort.as_of,
+  };
 }
 
 export async function publishedSensitivity(id: string) {

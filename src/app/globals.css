@@ -76,7 +76,7 @@ svg {
 }
 .shell {
   display: grid;
-  grid-template-columns: 219px minmax(0, 1fr);
+  grid-template-columns: 354px minmax(0, 1fr);
   min-height: 100vh;
 }
 .workspace {
@@ -92,7 +92,7 @@ svg {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 0 14px;
+  padding: 0 16px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -112,8 +112,8 @@ svg {
   font-weight: 800;
 }
 .scope {
-  margin: 14px 1px 16px;
-  padding: 9px 10px;
+  margin: 18px 1px 20px;
+  padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   display: flex;
@@ -153,18 +153,18 @@ svg {
 }
 .nav-label {
   color: #96a9bc;
-  margin: 0 10px 5px;
+  margin: 0 10px 8px;
 }
 .nav-label.second {
-  margin-top: 12px;
+  margin-top: 20px;
 }
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 34px;
-  margin: 1px 0;
-  padding: 0 10px;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 8px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 520;
@@ -190,7 +190,7 @@ svg {
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 10px 7px 12px;
+  padding: 13px 7px 15px;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 12px;
@@ -757,7 +757,20 @@ footer {
   display: none;
 }
 .collapsed aside nav {
+  display: block;
   margin-top: 25px;
+}
+.shell > aside nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px 8px;
+}
+.shell > aside .nav-label {
+  grid-column: 1 / -1;
+}
+.shell.collapsed > aside nav {
+  display: block;
 }
 .collapsed aside .nav-link,
 .collapsed aside .brand {
@@ -815,6 +828,9 @@ footer {
 }
 .menu-dialog .nav-label.second {
   margin-top: 8px;
+}
+.menu-dialog nav {
+  display: block;
 }
 .menu-dialog .sidebar-foot {
   margin-top: 10px;
@@ -1078,25 +1094,6 @@ label {
     flex-basis: 100%;
   }
 }
-@media (max-height: 820px) and (min-width: 901px) {
-  .shell > aside .brand {
-    min-height: 48px;
-  }
-  .shell > aside .scope {
-    margin: 8px 1px 10px;
-    padding: 7px 9px;
-  }
-  .shell > aside .nav-link {
-    min-height: 29px;
-    margin: 0;
-  }
-  .shell > aside .nav-label.second {
-    margin-top: 8px;
-  }
-  .shell > aside .sidebar-foot {
-    padding: 8px 7px;
-  }
-}
 .loading {
   padding: 16px 0 30px;
 }
@@ -1174,10 +1171,14 @@ label {
 }
 @media (max-width: 1150px) {
   .shell {
-    grid-template-columns: 185px minmax(0, 1fr);
+    display: block;
   }
-  .shell > aside {
-    padding: 0 12px;
+  .shell > aside,
+  .collapse {
+    display: none;
+  }
+  .mobile-menu {
+    display: inline-flex;
   }
   .overview-grid {
     grid-template-columns: minmax(0, 1.8fr) minmax(215px, 1fr);
@@ -1197,7 +1198,7 @@ label {
     grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr);
   }
   .collapsed {
-    grid-template-columns: 72px minmax(0, 1fr);
+    display: block;
   }
 }
 @media (max-width: 900px) {

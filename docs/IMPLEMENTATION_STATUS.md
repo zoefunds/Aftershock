@@ -3,7 +3,15 @@ Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md p
 
 ## Navigation and spacing · 16 December
 
+The 16 December user screenshot showed that fitting all 18 destinations into one narrow column made the sidebar congested. The revised desktop layout uses two columns of 44px navigation rows with separate workspace and reference sections, so labels remain on one line and all destinations remain visible at 1440×768. The phone menu retains its single-column layout. This correction supersedes the earlier compact one-column treatment; production verification follows.
+
 The sidebar, mobile menu and shared page controls were revised after user screenshots showed a crowded page number and reference links below the fold. The desktop sidebar now fits all workspace and reference destinations at 1440×900 and 1440×768 without scrolling; a 390×844 phone menu also fits every destination. Shorter viewports retain scroll access. Navigation icons use one optical size and stroke, the network scope badge uses a vector icon, and pagination separates its label from buttons with a phone-specific wrapped arrangement. Browser regressions check navigation fit and button/label separation. Visual screenshots were inspected at 1440×768 and 390×844. Commit `9445d07` deployed READY as `dpl_5wHig6bkx17z2NxJJjpCWotuyFn1`. Anonymous production geometry confirmed all links visible at both desktop heights and on the phone menu, with no browser errors. The production Markets page-two controls had 12px gaps on both sides of the page label at desktop width and rendered in two rows at phone width.
+
+## Public Research Studio · 16 December
+
+The Studio formerly made its primary research action look operator-only because draft creation and permanent publication write frozen records. A new public, read-only form now calculates three working questions from the latest stored CoinGecko cohort using the same deterministic domain engine as reviewed editions. It reports selected and comparable denominators, group shares, missingness, source IDs, capture times, pool links and, for the long-tail brief, largest-pool sensitivity. It labels the result changeable and does not insert a study or expose the publication action. An isolated PostgreSQL check confirms the preview leaves the market-studies count unchanged. A browser workflow runs two questions without sign-in and inspects the source table. Operator freeze and publication remain protected. Production verification follows.
+
+
 
 ## Token lifecycle evidence · 16 December
 
