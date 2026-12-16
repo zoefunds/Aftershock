@@ -1,6 +1,25 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("event replay selector filters real cases and clears its scope", async ({
+  page,
+}) => {
+  await page.goto("/event-replay");
+  await expect(
+    page.getByRole("heading", { name: "Event replay" }),
+  ).toBeVisible();
+  await expect(page.locator("a.instrument").first()).toHaveAttribute(
+    "href",
+    /^\/investigations\//,
+  );
+  await page.getByLabel("Pool or mint").fill("no-matching-symbol");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/event-replay\?q=no-matching-symbol/);
+  await expect(page.getByText("No matching investigations")).toBeVisible();
+  await page.getByRole("link", { name: "Clear" }).click();
+  await expect(page.locator("a.instrument").first()).toBeVisible();
+});
+
 test("out-of-range market pages explain the missing page and offer a way back", async ({
   page,
 }) => {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { venues } from "@/server/ecosystem";
 import { events, plain } from "@/server/read";
 import { Feed } from "@/components/feed";
+import { EventFilters } from "@/components/event-filters";
 import { Header, Panel, SourceFoot } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Investigations" };
@@ -27,74 +28,7 @@ export default async function Page({
           </Link>
         }
       >
-        <form className="filters">
-          <label>
-            Pool or mint
-            <input
-              name="q"
-              maxLength={100}
-              defaultValue={q.q}
-              placeholder="Search name or address"
-            />
-          </label>
-          {[
-            [
-              "period",
-              "Period",
-              [
-                ["7d", "Last 7 days"],
-                ["24h", "Last 24 hours"],
-              ],
-            ],
-            [
-              "dex",
-              "DEX",
-              [["", "All DEXes"], ...dexes.map((d) => [d.id, d.name])],
-            ],
-            [
-              "severity",
-              "Magnitude",
-              [
-                ["", "Any magnitude"],
-                ["moderate", "Moderate"],
-                ["large", "Large"],
-              ],
-            ],
-            [
-              "verification",
-              "Transaction",
-              [
-                ["", "All statuses"],
-                ["found_success", "Found onchain"],
-                ["unavailable", "Unavailable"],
-                ["not_checked", "Awaiting check"],
-              ],
-            ],
-            [
-              "sort",
-              "Sort by",
-              [
-                ["latest", "Latest"],
-                ["magnitude", "Withdrawal size"],
-              ],
-            ],
-          ].map(([key, label, options]) => (
-            <label key={String(key)}>
-              {String(label)}
-              <select name={String(key)} defaultValue={q[String(key)]}>
-                {(options as string[][]).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <button className="primary">Apply</button>
-          <Link className="button" href="/investigations">
-            Clear
-          </Link>
-        </form>
+        <EventFilters q={q} dexes={dexes} action="/investigations" />
         <Feed items={result.items} />
         {result.nextCursor && (
           <div className="pagination">
