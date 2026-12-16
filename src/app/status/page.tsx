@@ -105,17 +105,36 @@ export default async function Page() {
         kicker="Finalized Solana receipts"
       >
         <div className="content">
-          <p>
-            {evidence?.checked ?? 0} of {evidence?.successful ?? 0} successful
-            finalized receipts have been inspected for comparable token-account
-            balances. {evidence?.changes ?? 0} nonzero account changes are
-            stored. The latest check completed {stamp(evidence?.latest)}.
-          </p>
+          <div className="receipt-coverage">
+            <div>
+              <strong>
+                {(evidence?.checked ?? 0).toLocaleString("en-US")} /{" "}
+                {(evidence?.successful ?? 0).toLocaleString("en-US")}
+              </strong>
+              <span>Finalized receipts inspected</span>
+            </div>
+            <div>
+              <strong>
+                {(evidence?.changes ?? 0).toLocaleString("en-US")}
+              </strong>
+              <span>Nonzero account changes stored</span>
+            </div>
+            <div>
+              <strong>{stamp(evidence?.latest)}</strong>
+              <span>Most recent balance check</span>
+            </div>
+          </div>
+          <progress
+            className="receipt-progress"
+            max={Math.max(1, evidence?.successful ?? 0)}
+            value={evidence?.checked ?? 0}
+            aria-label="Finalized receipts inspected for token-account balance changes"
+          />
           <p className="sub">
             New observations and investigated events are checked first in
-            bounded worker batches. An unchecked receipt means its token-balance
-            evidence is awaiting collection; it does not mean no token movement
-            occurred. Account changes alone do not prove a liquidity migration.
+            bounded batches. An unchecked receipt has unknown balance evidence.
+            Stored account changes do not by themselves prove a liquidity
+            migration.
           </p>
         </div>
       </Panel>
