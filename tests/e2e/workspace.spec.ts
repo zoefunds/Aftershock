@@ -146,6 +146,15 @@ test("token lifecycle distinguishes provider additions and removals with evidenc
   page,
 }) => {
   await page.goto("/tokens/" + key(11));
+  const price = page.getByRole("heading", {
+    name: "Cross-DEX observed price marks",
+  });
+  const reserve = page.getByRole("heading", {
+    name: "Observed pool reserve distribution",
+  });
+  expect((await price.boundingBox())!.y).toBeLessThan(
+    (await reserve.boundingBox())!.y,
+  );
   await expect(page.getByText("Observed liquidity addition")).toBeVisible();
   await expect(
     page.getByText("Observed liquidity removal").first(),
