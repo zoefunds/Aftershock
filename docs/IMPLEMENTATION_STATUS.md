@@ -4,7 +4,7 @@ Updated 16 December 2026. The workspace started empty on 12 December; BUILD.md p
 
 ## Route recovery follow-up · 16 December
 
-The shared loading skeleton already covered asynchronous route transitions. The shared runtime error view now uses the installed Next.js 16 `retry()` boundary contract, shows a concise public message, and links to System Status and Help alongside the retry action. It retains the server digest as a support reference without displaying the server exception. The optimized build, typecheck, lint and 18-route five-viewport browser sweep passed. A production failure was not deliberately induced, so the recovery interaction itself is implementation-checked but not live-failure-verified.
+The shared loading skeleton already covered asynchronous route transitions. The shared runtime error view now uses the installed Next.js 16 `retry()` boundary contract, shows a concise public message, and links to System Status and Help alongside the retry action. It retains the server digest as a support reference without displaying the server exception. The optimized build, typecheck, lint and 18-route five-viewport browser sweep passed. Commit `412f5f0` deployed READY as `dpl_tDcQ1qN3sDJFZjhWaFxYB6CEjj8y`; the public landing page, Markets and readiness endpoint returned HTTP 200 after deployment. A production failure was not deliberately induced, so the recovery interaction itself is implementation-checked but not live-failure-verified.
 
 ## Post-window production release · 16 December, 12:30 UTC
 
